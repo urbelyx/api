@@ -1,0 +1,81 @@
+TaskStatus:
+  type: string
+  description: |
+    new — новая, assigned — назначена, in_progress — в работе,
+    done — выполнена (ждёт подтверждения), closed — закрыта, cancelled — отменена.
+  enum: [new, assigned, in_progress, done, closed, cancelled]
+TaskSource:
+  type: object
+  description: Откуда пришла задача — чтобы не создать её дважды
+  required: [kind]
+  properties:
+    kind:
+      type: string
+      enum: [manual, call, messenger]
+    externalId:
+      type: string
+      description: Номер исходной записи во внешней системе
+TaskCreate:
+  type: object
+  required: [workTypeId, title, address]
+  properties:
+    workTypeId:
+      $ref: common.yaml#/Id
+    title:
+      type: string
+      maxLength: 500
+    address:
+      $ref: '#/TaskAddress'
+    applicantPhone:
+      type: string
+      description: Видят только те, кому нужен для связи
+    serviceId:
+      $ref: common.yaml#/Id
+TaskAddress:
+  type: object
+  required: [houseId]
+  properties:
+    houseId:
+      $ref: common.yaml#/Id
+    premise:
+      type: string
+      description: Помещение или квартира
+    entrance:
+      type: string
+Task:
+  allOf:
+    - $ref: '#/TaskCreate'
+    - type: object
+      required: [id, orgId, status, source, createdAt]
+      properties:
+        id:
+          $ref: common.yaml#/Id
+        orgId:
+          $ref: common.yaml#/Id
+        status:
+          $ref: '#/TaskStatus'
+        source:
+          $ref: '#/TaskSource'
+        assigneeId:
+          $ref: common.yaml#/Id
+        dueAt:
+          type: string
+          format: date-time
+          description: Срок по панели видов работ
+        externalDueAt:
+          type: string
+          format: date-time
+          description: Срок внешней системы, только для показа рядом
+        createdAt:
+          type: string
+          format: date-time
+TaskPage:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Task'
+    nextCursor:
+      type: string

@@ -1,0 +1,34 @@
+me:
+  get:
+    operationId: getMe
+    summary: Кто я, моя организация, мои роли и права
+    tags: [rights]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Текущий пользователь
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/rights.yaml#/Me
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+catalog:
+  get:
+    operationId: getRightsCatalog
+    summary: Все права и роли по умолчанию
+    tags: [rights]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Справочник прав
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/rights.yaml#/Catalog
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

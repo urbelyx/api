@@ -1,0 +1,53 @@
+# Роли по умолчанию. Организация может завести свои роли из тех же прав.
+# Черновик: состав ролей и прав ещё утверждает владелец.
+- code: worker
+  title: Работник
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: tasks.view, scope: own }
+    - { permission: tasks.complete, scope: own }
+- code: dispatcher
+  title: Диспетчер
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: tasks.view, scope: org }
+    - { permission: tasks.create, scope: org }
+    - { permission: tasks.assign, scope: org }
+    - { permission: tasks.cancel, scope: org }
+- code: master
+  title: Мастер
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: tasks.view, scope: service }
+    - { permission: tasks.create, scope: service }
+    - { permission: tasks.assign, scope: service }
+    - { permission: tasks.complete, scope: service }
+    - { permission: tasks.confirm, scope: service }
+- code: chief
+  title: Начальник службы
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: tasks.view, scope: service }
+    - { permission: tasks.create, scope: service }
+    - { permission: tasks.assign, scope: service }
+    - { permission: tasks.confirm, scope: service }
+    - { permission: tasks.cancel, scope: service }
+    - { permission: journal.view, scope: service }
+    - { permission: people.manage, scope: service }
+- code: director
+  title: Директор
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: tasks.view, scope: org }
+    - { permission: tasks.confirm, scope: org }
+    - { permission: tasks.cancel, scope: org }
+    - { permission: debts.view, scope: org }
+    - { permission: journal.view, scope: org }
+    - { permission: people.manage, scope: org }
+- code: admin
+  title: Администратор организации
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: people.manage, scope: org }
+    - { permission: settings.manage, scope: org }
+    - { permission: journal.view, scope: org }

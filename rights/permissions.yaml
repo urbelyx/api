@@ -1,0 +1,36 @@
+# Справочник прав. Код права = <раздел>.<действие>.
+# scopes — какие охваты допустимы: own (своё), service (своя служба), org (вся организация).
+# Каждый закрытый запрос договора ссылается на одно право через x-permission.
+- code: self.view
+  title: Видеть себя и свои права
+  scopes: [own]
+- code: tasks.view
+  title: Видеть задачи
+  scopes: [own, service, org]
+- code: tasks.create
+  title: Создавать задачи вручную
+  scopes: [service, org]
+- code: tasks.assign
+  title: Назначать и переназначать исполнителя
+  scopes: [service, org]
+- code: tasks.complete
+  title: Отмечать выполнение с фото
+  scopes: [own, service]
+- code: tasks.confirm
+  title: Подтверждать выполнение и закрывать
+  scopes: [service, org]
+- code: tasks.cancel
+  title: Отменять задачи
+  scopes: [service, org]
+- code: debts.view
+  title: Видеть долги по домам и счетам
+  scopes: [org]
+- code: journal.view
+  title: Видеть журнал действий
+  scopes: [service, org]
+- code: people.manage
+  title: Управлять сотрудниками и их ролями
+  scopes: [service, org]
+- code: settings.manage
+  title: Менять настройки организации (виды работ, сроки, службы)
+  scopes: [org]

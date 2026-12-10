@@ -1,0 +1,80 @@
+openapi: 3.1.0
+info:
+  title: Договор платформы
+  version: 0.1.0
+  description: |
+    Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
+    Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
+    Права и роли — в папке `rights/`. Сначала меняется договор, потом код.
+security:
+  - bearer: []
+tags:
+  - name: system
+    description: Состояние сервера
+  - name: rights
+    description: Кто я и что мне можно
+  - name: tasks
+    description: Единая задача (черновик)
+paths:
+  /health:
+    $ref: paths/system.yaml#/health
+  /me:
+    $ref: paths/rights.yaml#/me
+  /rights/catalog:
+    $ref: paths/rights.yaml#/catalog
+  /tasks:
+    $ref: paths/tasks.yaml#/tasks
+  /tasks/{taskId}:
+    $ref: paths/tasks.yaml#/task
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Ключ входа. Способ входа (пароль, второй фактор) ещё решается.
+  parameters:
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    Cursor:
+      name: cursor
+      in: query
+      description: Метка продолжения списка из прошлого ответа
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    Error:
+      description: Ошибка
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Unauthorized:
+      description: Нет входа или ключ просрочен
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Forbidden:
+      description: Нет права на действие
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    NotFound:
+      description: Не найдено в своей организации
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error

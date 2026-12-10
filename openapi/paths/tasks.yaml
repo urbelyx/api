@@ -1,0 +1,76 @@
+tasks:
+  get:
+    operationId: listTasks
+    summary: Список задач, видимых по правам
+    tags: [tasks]
+    x-permission: tasks.view
+    x-status: draft
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - name: status
+        in: query
+        schema:
+          $ref: ../schemas/tasks.yaml#/TaskStatus
+    responses:
+      '200':
+        description: Страница задач
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/TaskPage
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  post:
+    operationId: createTask
+    summary: Создать задачу вручную
+    tags: [tasks]
+    x-permission: tasks.create
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/tasks.yaml#/TaskCreate
+    responses:
+      '201':
+        description: Задача создана
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+task:
+  get:
+    operationId: getTask
+    summary: Одна задача
+    tags: [tasks]
+    x-permission: tasks.view
+    x-status: draft
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Задача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

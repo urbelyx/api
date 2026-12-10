@@ -1,0 +1,48 @@
+name: Проверки
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Секреты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Поиск секретов во всей истории
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.0 git /repo --redact --verbose
+
+  contract:
+    name: Договор и права
+    runs-on: ubuntu-latest
+    env:
+      REDOCLY_TELEMETRY: 'off'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Размер файлов
+        run: npm run size
+      - name: Описание договора
+        run: npm run lint
+      - name: Сборка, права, типы
+        run: npm run build
+      - name: Тесты
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contract
+          path: |
+            dist/openapi.json
+            dist/rights.json
+            dist/types.ts

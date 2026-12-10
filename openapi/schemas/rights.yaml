@@ -1,0 +1,69 @@
+Scope:
+  type: string
+  description: |
+    Охват права: `own` — только своё, `service` — своя служба,
+    `org` — вся организация.
+  enum: [own, service, org]
+Grant:
+  type: object
+  required: [permission, scope]
+  properties:
+    permission:
+      type: string
+      description: Код права из `rights/permissions.yaml`
+    scope:
+      $ref: '#/Scope'
+Me:
+  type: object
+  required: [userId, orgId, name, roles, grants]
+  properties:
+    userId:
+      $ref: common.yaml#/Id
+    orgId:
+      $ref: common.yaml#/Id
+    name:
+      type: string
+    roles:
+      type: array
+      items:
+        type: string
+    grants:
+      type: array
+      items:
+        $ref: '#/Grant'
+Permission:
+  type: object
+  required: [code, title, scopes]
+  properties:
+    code:
+      type: string
+    title:
+      type: string
+    scopes:
+      type: array
+      items:
+        $ref: '#/Scope'
+Role:
+  type: object
+  required: [code, title, grants]
+  properties:
+    code:
+      type: string
+    title:
+      type: string
+    grants:
+      type: array
+      items:
+        $ref: '#/Grant'
+Catalog:
+  type: object
+  required: [permissions, roles]
+  properties:
+    permissions:
+      type: array
+      items:
+        $ref: '#/Permission'
+    roles:
+      type: array
+      items:
+        $ref: '#/Role'
