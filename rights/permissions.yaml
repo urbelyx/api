@@ -28,8 +28,17 @@
 - code: journal.view
   title: Видеть журнал действий
   scopes: [service, org]
+- code: people.view
+  title: Видеть сотрудников
+  scopes: [service, org]
 - code: people.manage
   title: Управлять сотрудниками и их ролями
+  scopes: [service, org]
+- code: services.view
+  title: Видеть службы, виды работ и график дежурств
+  scopes: [service, org]
+- code: duty.manage
+  title: Составлять график дежурств
   scopes: [service, org]
 - code: settings.manage
   title: Менять настройки организации (виды работ, сроки, службы)

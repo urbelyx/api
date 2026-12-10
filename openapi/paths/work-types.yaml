@@ -1,0 +1,78 @@
+workTypes:
+  get:
+    operationId: listWorkTypes
+    summary: "Виды работ и их сроки"
+    tags: [work-types]
+    x-permission: services.view
+    responses:
+      '200':
+        description: Список видов работ
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/work-types.yaml#/WorkTypeList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  post:
+    operationId: createWorkType
+    summary: "Добавить вид работ"
+    tags: [work-types]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/work-types.yaml#/WorkTypeCreate
+    responses:
+      '201':
+        description: Вид работ добавлен
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/work-types.yaml#/WorkType
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+workType:
+  patch:
+    operationId: updateWorkType
+    summary: "Изменить вид работ: название, срок, служба"
+    tags: [work-types]
+    x-permission: settings.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/WorkTypeId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/work-types.yaml#/WorkTypeUpdate
+    responses:
+      '200':
+        description: Вид работ изменён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/work-types.yaml#/WorkType
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

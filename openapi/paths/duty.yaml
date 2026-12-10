@@ -1,0 +1,110 @@
+duty:
+  get:
+    operationId: listDutyShifts
+    summary: "График дежурств службы за период"
+    tags: [services]
+    x-permission: services.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+      - name: from
+        in: query
+        description: Начало периода, по умолчанию сейчас
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        description: Конец периода, по умолчанию через 7 дней
+        schema:
+          type: string
+          format: date-time
+    responses:
+      '200':
+        description: Смены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/services.yaml#/DutyShiftList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  post:
+    operationId: createDutyShift
+    summary: "Поставить смену дежурства"
+    tags: [services]
+    x-permission: duty.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/services.yaml#/DutyShiftCreate
+    responses:
+      '201':
+        description: Смена добавлена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/services.yaml#/DutyShift
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+now:
+  get:
+    operationId: getDutyNow
+    summary: "Кто дежурит в службе сейчас"
+    tags: [services]
+    x-permission: services.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    responses:
+      '200':
+        description: Дежурные сейчас
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/services.yaml#/DutyShiftList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+shift:
+  delete:
+    operationId: deleteDutyShift
+    summary: "Убрать смену из графика"
+    tags: [services]
+    x-permission: duty.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+      - $ref: ../openapi.yaml#/components/parameters/ShiftId
+    responses:
+      '204':
+        description: Смена убрана
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

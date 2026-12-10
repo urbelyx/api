@@ -1,0 +1,89 @@
+DeliveryMode:
+  type: string
+  description: |
+    Как новая задача доходит до исполнителя (решается настройкой каждой службы):
+    on_duty — сразу дежурному по графику; via_master — в очередь службы, исполнителя назначает мастер;
+    manual — в очередь службы, назначает любой с правом назначения.
+    Если дежурного нет, задача остаётся в очереди службы с пометкой «нужен человек».
+  enum: [on_duty, via_master, manual]
+ServiceCreate:
+  type: object
+  required: [title, deliveryMode]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    deliveryMode:
+      $ref: '#/DeliveryMode'
+    isDefault:
+      type: boolean
+      description: Служба по умолчанию для задач без службы. В организации одна
+ServiceUpdate:
+  type: object
+  minProperties: 1
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    deliveryMode:
+      $ref: '#/DeliveryMode'
+    isDefault:
+      type: boolean
+Service:
+  type: object
+  required: [id, orgId, title, deliveryMode, isDefault, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    orgId:
+      $ref: common.yaml#/Id
+    title:
+      type: string
+    deliveryMode:
+      $ref: '#/DeliveryMode'
+    isDefault:
+      type: boolean
+    createdAt:
+      type: string
+      format: date-time
+ServiceList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Service'
+DutyShiftCreate:
+  type: object
+  required: [personId, startsAt, endsAt]
+  properties:
+    personId:
+      $ref: common.yaml#/Id
+    startsAt:
+      type: string
+      format: date-time
+    endsAt:
+      type: string
+      format: date-time
+      description: Позже начала, смена не длиннее 7 суток
+DutyShift:
+  allOf:
+    - $ref: '#/DutyShiftCreate'
+    - type: object
+      required: [id, serviceId]
+      properties:
+        id:
+          $ref: common.yaml#/Id
+        serviceId:
+          $ref: common.yaml#/Id
+DutyShiftList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/DutyShift'

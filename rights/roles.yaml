@@ -6,6 +6,7 @@
     - { permission: self.view, scope: own }
     - { permission: tasks.view, scope: own }
     - { permission: tasks.complete, scope: own }
+    - { permission: services.view, scope: service }
 - code: dispatcher
   title: Диспетчер
   grants:
@@ -14,6 +15,8 @@
     - { permission: tasks.create, scope: org }
     - { permission: tasks.assign, scope: org }
     - { permission: tasks.cancel, scope: org }
+    - { permission: people.view, scope: org }
+    - { permission: services.view, scope: org }
 - code: master
   title: Мастер
   grants:
@@ -23,6 +26,9 @@
     - { permission: tasks.assign, scope: service }
     - { permission: tasks.complete, scope: service }
     - { permission: tasks.confirm, scope: service }
+    - { permission: people.view, scope: service }
+    - { permission: services.view, scope: service }
+    - { permission: duty.manage, scope: service }
 - code: chief
   title: Начальник службы
   grants:
@@ -34,6 +40,9 @@
     - { permission: tasks.cancel, scope: service }
     - { permission: journal.view, scope: service }
     - { permission: people.manage, scope: service }
+    - { permission: people.view, scope: service }
+    - { permission: services.view, scope: service }
+    - { permission: duty.manage, scope: service }
 - code: director
   title: Директор
   grants:
@@ -44,6 +53,8 @@
     - { permission: debts.view, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.manage, scope: org }
+    - { permission: people.view, scope: org }
+    - { permission: services.view, scope: org }
 - code: admin
   title: Администратор организации
   grants:
@@ -51,3 +62,6 @@
     - { permission: people.manage, scope: org }
     - { permission: settings.manage, scope: org }
     - { permission: journal.view, scope: org }
+    - { permission: people.view, scope: org }
+    - { permission: services.view, scope: org }
+    - { permission: duty.manage, scope: org }

@@ -1,7 +1,7 @@
 TaskStatus:
   type: string
   description: |
-    new — новая, assigned — назначена, in_progress — в работе,
+    new — в очереди службы, assigned — назначена, in_progress — в работе,
     done — выполнена (ждёт подтверждения), closed — закрыта, cancelled — отменена.
   enum: [new, assigned, in_progress, done, closed, cancelled]
 TaskSource:
@@ -13,8 +13,35 @@ TaskSource:
       type: string
       enum: [manual, call, messenger]
     externalId:
-      type: string
+      type:
+        - string
+        - 'null'
       description: Номер исходной записи во внешней системе
+TaskAddress:
+  type: object
+  required: [text]
+  properties:
+    houseId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Дом из справочника домов (появится с подключением учётной системы)
+    text:
+      type: string
+      minLength: 1
+      maxLength: 300
+      description: Адрес текстом, пока нет справочника домов
+    premise:
+      type:
+        - string
+        - 'null'
+      maxLength: 50
+      description: Помещение или квартира
+    entrance:
+      type:
+        - string
+        - 'null'
+      maxLength: 20
 TaskCreate:
   type: object
   required: [workTypeId, title, address]
@@ -23,52 +50,74 @@ TaskCreate:
       $ref: common.yaml#/Id
     title:
       type: string
+      minLength: 1
       maxLength: 500
     address:
       $ref: '#/TaskAddress'
     applicantPhone:
       type: string
+      maxLength: 32
       description: Видят только те, кому нужен для связи
     serviceId:
       $ref: common.yaml#/Id
-TaskAddress:
-  type: object
-  required: [houseId]
-  properties:
-    houseId:
-      $ref: common.yaml#/Id
-    premise:
-      type: string
-      description: Помещение или квартира
-    entrance:
-      type: string
 Task:
-  allOf:
-    - $ref: '#/TaskCreate'
-    - type: object
-      required: [id, orgId, status, source, createdAt]
-      properties:
-        id:
-          $ref: common.yaml#/Id
-        orgId:
-          $ref: common.yaml#/Id
-        status:
-          $ref: '#/TaskStatus'
-        source:
-          $ref: '#/TaskSource'
-        assigneeId:
-          $ref: common.yaml#/Id
-        dueAt:
-          type: string
-          format: date-time
-          description: Срок по панели видов работ
-        externalDueAt:
-          type: string
-          format: date-time
-          description: Срок внешней системы, только для показа рядом
-        createdAt:
-          type: string
-          format: date-time
+  type: object
+  required: [id, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, dueAt, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    orgId:
+      $ref: common.yaml#/Id
+    workTypeId:
+      $ref: common.yaml#/Id
+    title:
+      type: string
+    address:
+      $ref: '#/TaskAddress'
+    applicantPhone:
+      type:
+        - string
+        - 'null'
+    serviceId:
+      $ref: common.yaml#/Id
+    status:
+      $ref: '#/TaskStatus'
+    source:
+      $ref: '#/TaskSource'
+    assigneeId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    needsAttention:
+      type: boolean
+      description: Программа не смогла решить сама (например, нет дежурного) — нужен человек
+    attentionReason:
+      type:
+        - string
+        - 'null'
+      description: Код причины, например no_one_on_duty
+    dueAt:
+      type: string
+      format: date-time
+      description: Срок по виду работ
+    externalDueAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      description: Срок внешней системы, только для показа рядом
+    resultNote:
+      type:
+        - string
+        - 'null'
+    createdAt:
+      type: string
+      format: date-time
+    closedAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
 TaskPage:
   type: object
   required: [items]
@@ -78,4 +127,27 @@ TaskPage:
       items:
         $ref: '#/Task'
     nextCursor:
+      type:
+        - string
+        - 'null'
+TaskAssign:
+  type: object
+  required: [assigneeId]
+  properties:
+    assigneeId:
+      $ref: common.yaml#/Id
+TaskComplete:
+  type: object
+  properties:
+    note:
       type: string
+      maxLength: 2000
+      description: Что сделано. Фото — отдельным запросом (позже)
+TaskCancel:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500

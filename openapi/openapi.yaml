@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -13,8 +13,14 @@ tags:
     description: Состояние сервера
   - name: rights
     description: Кто я и что мне можно
+  - name: people
+    description: Сотрудники организации, их роли и службы
+  - name: services
+    description: Службы, порядок доставки задач и график дежурств
+  - name: work-types
+    description: Виды работ и их сроки
   - name: tasks
-    description: Единая задача (черновик)
+    description: Единая задача
 paths:
   /health:
     $ref: paths/system.yaml#/health
@@ -22,10 +28,38 @@ paths:
     $ref: paths/rights.yaml#/me
   /rights/catalog:
     $ref: paths/rights.yaml#/catalog
+  /people:
+    $ref: paths/people.yaml#/people
+  /people/{personId}:
+    $ref: paths/people.yaml#/person
+  /services:
+    $ref: paths/services.yaml#/services
+  /services/{serviceId}:
+    $ref: paths/services.yaml#/service
+  /services/{serviceId}/duty:
+    $ref: paths/duty.yaml#/duty
+  /services/{serviceId}/duty/now:
+    $ref: paths/duty.yaml#/now
+  /services/{serviceId}/duty/{shiftId}:
+    $ref: paths/duty.yaml#/shift
+  /work-types:
+    $ref: paths/work-types.yaml#/workTypes
+  /work-types/{workTypeId}:
+    $ref: paths/work-types.yaml#/workType
   /tasks:
     $ref: paths/tasks.yaml#/tasks
   /tasks/{taskId}:
     $ref: paths/tasks.yaml#/task
+  /tasks/{taskId}/assign:
+    $ref: paths/task-actions.yaml#/assign
+  /tasks/{taskId}/start:
+    $ref: paths/task-actions.yaml#/start
+  /tasks/{taskId}/complete:
+    $ref: paths/task-actions.yaml#/complete
+  /tasks/{taskId}/confirm:
+    $ref: paths/task-actions.yaml#/confirm
+  /tasks/{taskId}/cancel:
+    $ref: paths/task-actions.yaml#/cancel
 components:
   securitySchemes:
     bearer:
@@ -33,6 +67,30 @@ components:
       scheme: bearer
       description: Ключ входа. Способ входа (пароль, второй фактор) ещё решается.
   parameters:
+    PersonId:
+      name: personId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    ServiceId:
+      name: serviceId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    ShiftId:
+      name: shiftId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    WorkTypeId:
+      name: workTypeId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
     TaskId:
       name: taskId
       in: path
@@ -68,6 +126,18 @@ components:
             $ref: schemas/common.yaml#/Error
     Forbidden:
       description: Нет права на действие
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    BadRequest:
+      description: Неверные данные запроса
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Conflict:
+      description: Действие нельзя выполнить в текущем состоянии записи
       content:
         application/json:
           schema:
