@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.4.0
+  version: 0.5.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -23,6 +23,12 @@ tags:
     description: Виды работ и их сроки
   - name: tasks
     description: Единая задача
+  - name: integration
+    description: |
+      Приём данных от агента подключений (учётная система организации и другие).
+      Агент говорит общим языком ядра: подразделения, дома, лицевые счета, долги, обращения.
+      Агент входит не по паролю, а ключом организации из ядра (роль `agent`, ключ можно отозвать).
+      Повтор пачки после обрыва безопасен: записи узнаются по `externalId`.
 paths:
   /health:
     $ref: paths/system.yaml#/health
@@ -70,6 +76,20 @@ paths:
     $ref: paths/task-actions.yaml#/confirm
   /tasks/{taskId}/cancel:
     $ref: paths/task-actions.yaml#/cancel
+  /integration/units:
+    $ref: paths/integration.yaml#/units
+  /integration/houses:
+    $ref: paths/integration.yaml#/houses
+  /integration/accounts:
+    $ref: paths/integration.yaml#/accounts
+  /integration/debt-snapshots:
+    $ref: paths/integration.yaml#/debtSnapshots
+  /integration/calls:
+    $ref: paths/integration.yaml#/calls
+  /integration/heartbeat:
+    $ref: paths/integration.yaml#/heartbeat
+  /integration/state:
+    $ref: paths/integration.yaml#/state
 components:
   securitySchemes:
     bearer:

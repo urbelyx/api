@@ -43,3 +43,6 @@
 - code: settings.manage
   title: Менять настройки организации (виды работ, сроки, службы)
   scopes: [org]
+- code: integration.push
+  title: Передавать данные из внешних систем (только учётка агента подключений)
+  scopes: [org]

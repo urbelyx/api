@@ -65,3 +65,7 @@
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
     - { permission: duty.manage, scope: org }
+- code: agent
+  title: Агент подключений (не человек)
+  grants:
+    - { permission: integration.push, scope: org }

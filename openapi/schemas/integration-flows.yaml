@@ -1,0 +1,247 @@
+# Пачки, долги, звонки, состояние подключения.
+UnitBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: integration.yaml#/Unit
+HouseBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: integration.yaml#/House
+AccountBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: integration.yaml#/Account
+DebtSnapshotBatch:
+  description: |
+    Снимок долгов на месяц расчёта. Части одного снимка несут одинаковые `period` и `cursor`;
+    новый снимок месяца заменяет прежний, только когда пришла его последняя часть (`fullEnd: true`).
+    Если агент упёрся в предел строк, `complete: false` — ядро хранит снимок с пометкой «неполный»
+    и не выдаёт его за полный.
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [period, complete, items]
+      properties:
+        period:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+          description: Месяц расчёта
+          examples: ['2026-11']
+        complete:
+          type: boolean
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Debt'
+Debt:
+  type: object
+  description: Долг лицевого счёта на месяц расчёта. Долг дома ядро считает по счетам дома
+  required: [accountExternalId, amount]
+  properties:
+    accountExternalId:
+      $ref: integration.yaml#/ExternalId
+    amount:
+      type: string
+      pattern: '^-?\d{1,12}(\.\d{1,2})?$'
+      description: Сумма в рублях строкой, без округлений; минус — переплата
+      examples: ['1234.50']
+    overdueMonths:
+      type:
+        - integer
+        - 'null'
+      minimum: 0
+      maximum: 600
+      description: Сколько месяцев долг не гасится, если внешняя система это знает
+CallBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Call'
+CallState:
+  type: string
+  description: |
+    open — ждёт работы; consultation_closed — диспетчер ответил на месте и закрыл (консультация);
+    finished — работа во внешней системе завершена; cancelled — отменена во внешней системе.
+  enum: [open, consultation_closed, finished, cancelled]
+Call:
+  type: object
+  description: |
+    Обращение, записанное диспетчером внешней системы (звонок). Ядро делает из него задачу:
+    `source.kind = call`, `source.externalId = externalId`; повтор того же ключа задачу не дублирует,
+    а обновляет сведения внешней системы (срок, состояние). Вид работ ядро выбирает по `topicCode`
+    своим словарём; неизвестный код — задача с `needsAttention` и причиной `unknown_topic`.
+    Срок задачи — по нашему виду работ, `externalDueAt` только показывается рядом.
+    Что делать с задачей, когда внешняя запись `finished` или `cancelled`, решает правило ядра.
+  required: [externalId, receivedAt, topicCode, address, state]
+  properties:
+    externalId:
+      $ref: integration.yaml#/ExternalId
+    receivedAt:
+      type: string
+      format: date-time
+    topicCode:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: Тема как её записал диспетчер (код или сокращение)
+    topicText:
+      type:
+        - string
+        - 'null'
+      maxLength: 200
+      description: Название темы во внешней системе, если есть
+    text:
+      type:
+        - string
+        - 'null'
+      maxLength: 2000
+      description: Описание обращения
+    address:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        houseExternalId:
+          $ref: integration.yaml#/ExternalRef
+        accountExternalId:
+          $ref: integration.yaml#/ExternalRef
+        premise:
+          type:
+            - string
+            - 'null'
+          maxLength: 50
+        entrance:
+          type:
+            - string
+            - 'null'
+          maxLength: 20
+    applicantPhone:
+      type:
+        - string
+        - 'null'
+      maxLength: 32
+      description: Телефон для связи. Ядро показывает только тем, кому он нужен
+    routedTo:
+      type:
+        - string
+        - 'null'
+      maxLength: 64
+      description: |
+        Куда передал диспетчер внешней системы (её код службы или организации).
+        Службу ядро выбирает своим словарём, иначе служба по умолчанию
+    externalDueAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+    state:
+      $ref: '#/CallState'
+    externalStateCode:
+      type:
+        - string
+        - 'null'
+      maxLength: 64
+      description: Состояние как его хранит внешняя система, для разбора
+    stateChangedAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+Heartbeat:
+  type: object
+  required: [connector, agentVersion, sourceReachable, queueLength]
+  properties:
+    connector:
+      $ref: integration.yaml#/Connector
+    agentVersion:
+      type: string
+      maxLength: 40
+    queryVersion:
+      type: string
+      maxLength: 40
+    sourceReachable:
+      type: boolean
+      description: Удалось ли агенту в последний раз прочитать внешнюю систему
+    queueLength:
+      type: integer
+      minimum: 0
+      description: Сколько пачек ждут отправки в ядро
+    lastError:
+      type:
+        - object
+        - 'null'
+      required: [code, at]
+      properties:
+        code:
+          type: string
+          maxLength: 64
+          description: Код ошибки без персональных данных и паролей
+        at:
+          type: string
+          format: date-time
+IntegrationState:
+  type: object
+  required: [connector, streams]
+  properties:
+    connector:
+      $ref: integration.yaml#/Connector
+    lastHeartbeatAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+    streams:
+      type: array
+      items:
+        type: object
+        required: [stream]
+        properties:
+          stream:
+            $ref: integration.yaml#/Stream
+          cursor:
+            type:
+              - string
+              - 'null'
+            description: Последняя принятая метка продолжения
+          lastReadAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+          lastFullAt:
+            type:
+              - string
+              - 'null'
+            format: date-time
+            description: Когда последний раз пришёл полный список
