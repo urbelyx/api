@@ -12,6 +12,14 @@ TopicCode:
       description: Тема как её пишет диспетчер внешней системы
     workTypeId:
       $ref: common.yaml#/Id
+    onDispatcherClosed:
+      type: string
+      enum: [task, close]
+      default: task
+      description: |
+        Что делать, если диспетчер внешней системы закрыл запись сам (`dispatcher_closed`).
+        task — создать задачу службе (у ИРКЦ так передают работу устно аварийной или электрослужбе);
+        close — сразу закрыть (темы-уведомления, например плановые работы). Неизвестная тема — всегда задача.
 TopicCodeList:
   type: object
   required: [items]

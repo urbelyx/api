@@ -133,6 +133,13 @@ Task:
         - 'null'
       format: date-time
       description: Срок внешней системы, только для показа рядом
+    externalState:
+      type:
+        - string
+        - 'null'
+      description: |
+        Состояние записи во внешней системе (open, transferred, dispatcher_closed, finished, cancelled),
+        только для показа рядом: задачу по нему ядро не закрывает
     resultNote:
       type:
         - string
