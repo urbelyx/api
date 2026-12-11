@@ -88,9 +88,14 @@ CallBatch:
 CallState:
   type: string
   description: |
-    open — ждёт работы; consultation_closed — диспетчер ответил на месте и закрыл (консультация);
-    finished — работа во внешней системе завершена; cancelled — отменена во внешней системе.
-  enum: [open, consultation_closed, finished, cancelled]
+    open — принято, диспетчер ещё не решил;
+    transferred — диспетчер передал в работу службе (`routedTo`);
+    dispatcher_closed — диспетчер закрыл запись сам. Это не обязательно консультация: у ИРКЦ так
+    оформляют и передачу работы устно аварийной или электрослужбе (`routedTo` — кому);
+    finished — работа во внешней системе отмечена выполненной;
+    cancelled — отменена во внешней системе.
+    Что делать с задачей в каждом случае, решает правило ядра.
+  enum: [open, transferred, dispatcher_closed, finished, cancelled]
 Call:
   type: object
   description: |
