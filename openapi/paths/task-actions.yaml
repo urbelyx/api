@@ -114,6 +114,41 @@ confirm:
         $ref: ../openapi.yaml#/components/responses/Conflict
       default:
         $ref: ../openapi.yaml#/components/responses/Error
+classify:
+  post:
+    operationId: classifyTask
+    summary: "Указать вид работ и службу задачи"
+    description: |
+      Для задач с нераспознанной темой. Срок считается заново от создания задачи; задача в очереди доставляется по настройке службы.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/tasks.yaml#/TaskClassify
+    responses:
+      '200':
+        description: Вид работ указан, срок пересчитан
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
 cancel:
   post:
     operationId: cancelTask

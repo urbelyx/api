@@ -1,0 +1,45 @@
+# Словари ядра для обращений из внешних систем.
+TopicCode:
+  type: object
+  required: [connector, topicCode, workTypeId]
+  properties:
+    connector:
+      $ref: integration.yaml#/Connector
+    topicCode:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: Тема как её пишет диспетчер внешней системы
+    workTypeId:
+      $ref: common.yaml#/Id
+TopicCodeList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      maxItems: 2000
+      items:
+        $ref: '#/TopicCode'
+RouteCode:
+  type: object
+  required: [connector, routedTo, serviceId]
+  properties:
+    connector:
+      $ref: integration.yaml#/Connector
+    routedTo:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: Куда передал диспетчер внешней системы (её код)
+    serviceId:
+      $ref: common.yaml#/Id
+RouteCodeList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      maxItems: 2000
+      items:
+        $ref: '#/RouteCode'

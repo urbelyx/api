@@ -23,7 +23,7 @@ npm run check   # размер файлов, проверка описания, 
 ```
 Результат сборки — в `dist/`: `openapi.json` (договор одним файлом), `rights.json` (права, роли и список запросов с правами для ядра), `types.ts` (типы для клиентов).
 
-## Сейчас в договоре (0.5.0)
+## Сейчас в договоре (0.6.0)
 | Раздел | Запросы |
 |---|---|
 | Система | `GET /health` — открыт |
@@ -33,8 +33,8 @@ npm run check   # размер файлов, проверка описания, 
 | Службы | `GET/POST /services`, `GET/PATCH /services/{id}` — порядок доставки задач `deliveryMode`, служба по умолчанию, когда задача поднимается выше `escalation` |
 | График дежурств | `GET/POST /services/{id}/duty`, `GET …/duty/now`, `DELETE …/duty/{shiftId}` |
 | Виды работ | `GET/POST /work-types`, `PATCH /work-types/{id}` — срок в минутах, служба |
-| Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent` |
-| Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`; уровень подъёма `escalationLevel` |
+| Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent`. Словари ядра: `GET/PUT /integration/topic-codes` (тема → вид работ), `/integration/route-codes` (код службы внешней системы → наша служба) |
+| Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel` |
 
 ## Вход (решение владельца 11.12)
 Логин и пароль на сервере. ПИН и отпечаток пальца в приложении только открывают сохранённый ключ на телефоне.

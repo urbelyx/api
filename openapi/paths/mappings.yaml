@@ -1,0 +1,92 @@
+topicCodes:
+  get:
+    operationId: listTopicCodes
+    summary: "Словарь тем обращений: код темы → вид работ"
+    tags: [integration]
+    x-permission: services.view
+    responses:
+      '200':
+        description: Словарь
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/TopicCodeList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  put:
+    operationId: replaceTopicCodes
+    summary: "Заменить словарь тем обращений целиком"
+    description: |
+      Новые обращения с этими кодами получат вид работ. Уже созданные задачи не меняются.
+    tags: [integration]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/mappings.yaml#/TopicCodeList
+    responses:
+      '200':
+        description: Словарь заменён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/TopicCodeList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+routeCodes:
+  get:
+    operationId: listRouteCodes
+    summary: "Словарь служб внешней системы: её код → наша служба"
+    tags: [integration]
+    x-permission: services.view
+    responses:
+      '200':
+        description: Словарь
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/RouteCodeList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  put:
+    operationId: replaceRouteCodes
+    summary: "Заменить словарь служб целиком"
+    tags: [integration]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/mappings.yaml#/RouteCodeList
+    responses:
+      '200':
+        description: Словарь заменён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/RouteCodeList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

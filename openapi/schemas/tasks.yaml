@@ -52,6 +52,10 @@ TaskCreate:
       type: string
       minLength: 1
       maxLength: 500
+    description:
+      type: string
+      maxLength: 2000
+      description: Подробности обращения
     address:
       $ref: '#/TaskAddress'
     applicantPhone:
@@ -69,9 +73,16 @@ Task:
     orgId:
       $ref: common.yaml#/Id
     workTypeId:
-      $ref: common.yaml#/Id
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Пусто, если тема обращения не распознана (needsAttention, причина unknown_topic)
     title:
       type: string
+    description:
+      type:
+        - string
+        - 'null'
     address:
       $ref: '#/TaskAddress'
     applicantPhone:
@@ -167,3 +178,12 @@ TaskCancel:
       type: string
       minLength: 1
       maxLength: 500
+TaskClassify:
+  type: object
+  required: [workTypeId]
+  properties:
+    workTypeId:
+      $ref: common.yaml#/Id
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Если не указана — служба вида работ, иначе служба по умолчанию
