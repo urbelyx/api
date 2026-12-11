@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -11,6 +11,8 @@ security:
 tags:
   - name: system
     description: Состояние сервера
+  - name: auth
+    description: Вход по логину и паролю
   - name: rights
     description: Кто я и что мне можно
   - name: people
@@ -24,6 +26,12 @@ tags:
 paths:
   /health:
     $ref: paths/system.yaml#/health
+  /auth/login:
+    $ref: paths/auth.yaml#/login
+  /auth/logout:
+    $ref: paths/auth.yaml#/logout
+  /auth/password:
+    $ref: paths/auth.yaml#/password
   /me:
     $ref: paths/rights.yaml#/me
   /rights/catalog:
@@ -32,6 +40,8 @@ paths:
     $ref: paths/people.yaml#/people
   /people/{personId}:
     $ref: paths/people.yaml#/person
+  /people/{personId}/credentials:
+    $ref: paths/auth.yaml#/credentials
   /services:
     $ref: paths/services.yaml#/services
   /services/{serviceId}:
@@ -65,7 +75,9 @@ components:
     bearer:
       type: http
       scheme: bearer
-      description: Ключ входа. Способ входа (пароль, второй фактор) ещё решается.
+      description: |
+        Ключ входа из `POST /auth/login`. ПИН и отпечаток пальца в приложении только открывают
+        сохранённый ключ на телефоне, сервер их не видит.
   parameters:
     PersonId:
       name: personId
@@ -138,6 +150,12 @@ components:
             $ref: schemas/common.yaml#/Error
     Conflict:
       description: Действие нельзя выполнить в текущем состоянии записи
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Locked:
+      description: Вход по этому логину временно закрыт после неверных попыток
       content:
         application/json:
           schema:

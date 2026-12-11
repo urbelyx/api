@@ -1,0 +1,103 @@
+login:
+  post:
+    operationId: login
+    summary: "Войти по логину и паролю"
+    description: |
+      Неверный логин и неверный пароль дают одинаковый ответ.
+      После 5 неверных паролей подряд вход по этому логину закрыт на 15 минут.
+    tags: [auth]
+    security: []
+    x-public: true
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth.yaml#/LoginRequest
+    responses:
+      '200':
+        description: Вход выполнен
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/Session
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '429':
+        $ref: ../openapi.yaml#/components/responses/Locked
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+logout:
+  post:
+    operationId: logout
+    summary: "Выйти: ключ входа больше не действует"
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '204':
+        description: Выход выполнен
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+password:
+  post:
+    operationId: changePassword
+    summary: "Сменить свой пароль"
+    description: |
+      Нужен текущий пароль. После смены все другие ключи входа этого человека перестают действовать.
+    tags: [auth]
+    x-permission: self.view
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth.yaml#/PasswordChange
+    responses:
+      '204':
+        description: Пароль изменён, остальные входы закрыты
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+credentials:
+  put:
+    operationId: setCredentials
+    summary: "Задать сотруднику логин и временный пароль"
+    description: |
+      Так же сбрасывается забытый пароль. Все входы сотрудника закрываются, блокировка снимается.
+      При первом входе сотрудник обязан сменить пароль.
+    tags: [auth]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth.yaml#/Credentials
+    responses:
+      '204':
+        description: Логин и временный пароль заданы
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
