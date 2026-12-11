@@ -1,0 +1,37 @@
+# Справочник домов.
+houses:
+  get:
+    operationId: listHouses
+    summary: "Найти дом по адресу (для задачи)"
+    description: |
+      Поиск по словам адреса без учёта сокращений («ул.», «д.», «г.») и регистра. Без `q` — первые дома по адресу.
+    tags: [houses]
+    x-permission: tasks.view
+    parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 200
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+    responses:
+      '200':
+        description: Дома
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/houses.yaml#/HouseRefList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

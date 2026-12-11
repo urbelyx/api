@@ -1,0 +1,51 @@
+# Оповещения жителям по дому (плановые работы, отключения). Публикует бот в домовых чатах — позже.
+HouseNotice:
+  type: object
+  required: [id, houseId, addressText, title, status, source, receivedAt, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    houseId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Дом из копии справочника, если известен
+    addressText:
+      type: string
+    title:
+      type: string
+      description: Тема (вид работ)
+    text:
+      type:
+        - string
+        - 'null'
+    status:
+      type: string
+      enum: [draft]
+      description: draft — черновик для диспетчера; жителям пока ничего не публикуется
+    source:
+      $ref: tasks.yaml#/TaskSource
+    receivedAt:
+      type: string
+      format: date-time
+    untilAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      description: До какого времени действует (срок внешней системы, если есть)
+    externalState:
+      type:
+        - string
+        - 'null'
+    createdAt:
+      type: string
+      format: date-time
+HouseNoticeList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/HouseNotice'

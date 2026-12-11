@@ -1,0 +1,73 @@
+WorkTypeCreate:
+  type: object
+  required: [code, title, dueMinutes]
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z0-9_]{1,50}$'
+      description: Код вида работ, уникален в организации
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    dueMinutes:
+      type: integer
+      minimum: 1
+      maximum: 525600
+      description: Примерный срок выполнения в минутах (час = 60, сутки = 1440)
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Служба, куда обычно уходит этот вид работ
+    notification:
+      type: boolean
+      default: false
+      description: |
+        Оповещение жителям, а не работа (плановые работы и отключения): обращение с этим видом работ
+        становится черновиком оповещения по дому (`GET /notices`), задача не создаётся
+WorkTypeUpdate:
+  type: object
+  minProperties: 1
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    dueMinutes:
+      type: integer
+      minimum: 1
+      maximum: 525600
+    serviceId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    notification:
+      type: boolean
+WorkType:
+  type: object
+  required: [id, orgId, code, title, dueMinutes, notification]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    orgId:
+      $ref: common.yaml#/Id
+    code:
+      type: string
+    title:
+      type: string
+    dueMinutes:
+      type: integer
+    serviceId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    notification:
+      type: boolean
+      description: Оповещение жителям — обращение становится черновиком оповещения по дому, не задачей
+WorkTypeList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/WorkType'

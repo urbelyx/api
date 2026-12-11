@@ -1,0 +1,110 @@
+people:
+  get:
+    operationId: listPeople
+    summary: "Сотрудники, видимые по правам"
+    tags: [people]
+    x-permission: people.view
+    parameters:
+      - name: serviceId
+        in: query
+        description: Только сотрудники этой службы
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: active
+        in: query
+        schema:
+          type: boolean
+    responses:
+      '200':
+        description: Список сотрудников
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people.yaml#/PersonList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  post:
+    operationId: createPerson
+    summary: "Добавить сотрудника"
+    tags: [people]
+    x-permission: people.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/people.yaml#/PersonCreate
+    responses:
+      '201':
+        description: Сотрудник добавлен
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people.yaml#/Person
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+person:
+  get:
+    operationId: getPerson
+    summary: "Один сотрудник"
+    tags: [people]
+    x-permission: people.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '200':
+        description: Сотрудник
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people.yaml#/Person
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  patch:
+    operationId: updatePerson
+    summary: "Изменить сотрудника: роли, службы, активность"
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/people.yaml#/PersonUpdate
+    responses:
+      '200':
+        description: Сотрудник изменён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people.yaml#/Person
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

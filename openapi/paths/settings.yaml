@@ -1,0 +1,46 @@
+# Настройки организации.
+settings:
+  get:
+    operationId: getOrgSettings
+    summary: "Настройки организации"
+    tags: [settings]
+    x-permission: settings.manage
+    responses:
+      '200':
+        description: Настройки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/settings.yaml#/OrgSettings
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  patch:
+    operationId: updateOrgSettings
+    summary: "Изменить настройки организации"
+    tags: [settings]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/settings.yaml#/OrgSettingsUpdate
+    responses:
+      '200':
+        description: Настройки изменены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/settings.yaml#/OrgSettings
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

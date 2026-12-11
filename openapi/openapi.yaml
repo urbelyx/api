@@ -1,0 +1,206 @@
+openapi: 3.1.0
+info:
+  title: Договор платформы
+  version: 0.6.0
+  description: |
+    Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
+    Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
+    Права и роли — в папке `rights/`. Сначала меняется договор, потом код.
+security:
+  - bearer: []
+tags:
+  - name: system
+    description: Состояние сервера
+  - name: auth
+    description: Вход по логину и паролю
+  - name: rights
+    description: Кто я и что мне можно
+  - name: people
+    description: Сотрудники организации, их роли и службы
+  - name: services
+    description: Службы, порядок доставки задач и график дежурств
+  - name: work-types
+    description: Виды работ и их сроки
+  - name: tasks
+    description: Единая задача
+  - name: settings
+    description: Настройки организации
+  - name: houses
+    description: Справочник домов (копия из учётной системы)
+  - name: notices
+    description: Оповещения жителям по дому (плановые работы, отключения)
+  - name: integration
+    description: |
+      Приём данных от агента подключений (учётная система организации и другие).
+      Агент говорит общим языком ядра: подразделения, дома, лицевые счета, долги, обращения.
+      Агент входит не по паролю, а ключом организации из ядра (роль `agent`, ключ можно отозвать).
+      Повтор пачки после обрыва безопасен: записи узнаются по `externalId`.
+paths:
+  /health:
+    $ref: paths/system.yaml#/health
+  /auth/login:
+    $ref: paths/auth.yaml#/login
+  /auth/logout:
+    $ref: paths/auth.yaml#/logout
+  /auth/password:
+    $ref: paths/auth.yaml#/password
+  /me:
+    $ref: paths/rights.yaml#/me
+  /rights/catalog:
+    $ref: paths/rights.yaml#/catalog
+  /people:
+    $ref: paths/people.yaml#/people
+  /people/{personId}:
+    $ref: paths/people.yaml#/person
+  /people/{personId}/credentials:
+    $ref: paths/auth.yaml#/credentials
+  /services:
+    $ref: paths/services.yaml#/services
+  /services/{serviceId}:
+    $ref: paths/services.yaml#/service
+  /services/{serviceId}/duty:
+    $ref: paths/duty.yaml#/duty
+  /services/{serviceId}/duty/now:
+    $ref: paths/duty.yaml#/now
+  /services/{serviceId}/duty/{shiftId}:
+    $ref: paths/duty.yaml#/shift
+  /work-types:
+    $ref: paths/work-types.yaml#/workTypes
+  /work-types/{workTypeId}:
+    $ref: paths/work-types.yaml#/workType
+  /tasks:
+    $ref: paths/tasks.yaml#/tasks
+  /tasks/{taskId}:
+    $ref: paths/tasks.yaml#/task
+  /tasks/{taskId}/assign:
+    $ref: paths/task-actions.yaml#/assign
+  /tasks/{taskId}/start:
+    $ref: paths/task-actions.yaml#/start
+  /tasks/{taskId}/complete:
+    $ref: paths/task-actions.yaml#/complete
+  /tasks/{taskId}/confirm:
+    $ref: paths/task-actions.yaml#/confirm
+  /tasks/{taskId}/classify:
+    $ref: paths/task-actions.yaml#/classify
+  /tasks/{taskId}/cancel:
+    $ref: paths/task-actions.yaml#/cancel
+  /integration/units:
+    $ref: paths/integration.yaml#/units
+  /integration/houses:
+    $ref: paths/integration.yaml#/houses
+  /integration/accounts:
+    $ref: paths/integration.yaml#/accounts
+  /integration/debt-snapshots:
+    $ref: paths/integration.yaml#/debtSnapshots
+  /integration/calls:
+    $ref: paths/integration.yaml#/calls
+  /integration/heartbeat:
+    $ref: paths/integration.yaml#/heartbeat
+  /integration/state:
+    $ref: paths/integration.yaml#/state
+  /integration/topic-codes:
+    $ref: paths/mappings.yaml#/topicCodes
+  /integration/route-codes:
+    $ref: paths/mappings.yaml#/routeCodes
+  /settings:
+    $ref: paths/settings.yaml#/settings
+  /notices:
+    $ref: paths/notices.yaml#/notices
+  /houses:
+    $ref: paths/houses.yaml#/houses
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: |
+        Ключ входа из `POST /auth/login`. ПИН и отпечаток пальца в приложении только открывают
+        сохранённый ключ на телефоне, сервер их не видит.
+  parameters:
+    PersonId:
+      name: personId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    ServiceId:
+      name: serviceId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    ShiftId:
+      name: shiftId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    WorkTypeId:
+      name: workTypeId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
+    Cursor:
+      name: cursor
+      in: query
+      description: Метка продолжения списка из прошлого ответа
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    Error:
+      description: Ошибка
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Unauthorized:
+      description: Нет входа или ключ просрочен
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Forbidden:
+      description: Нет права на действие
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    BadRequest:
+      description: Неверные данные запроса
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Conflict:
+      description: Действие нельзя выполнить в текущем состоянии записи
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    Locked:
+      description: Вход по этому логину временно закрыт после неверных попыток
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    NotFound:
+      description: Не найдено в своей организации
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error

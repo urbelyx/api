@@ -1,0 +1,20 @@
+# Оповещения жителям по дому.
+notices:
+  get:
+    operationId: listNotices
+    summary: "Черновики оповещений по домам, новые сверху (до 200)"
+    tags: [notices]
+    x-permission: tasks.view
+    responses:
+      '200':
+        description: Список
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/notices.yaml#/HouseNoticeList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

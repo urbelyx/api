@@ -1,0 +1,36 @@
+# Настройки организации.
+OrgSettings:
+  type: object
+  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes]
+  properties:
+    honorDispatcherClosed:
+      type: boolean
+      description: |
+        Учитывать отметку «закрыто диспетчером» из учётной системы: задача из такого обращения создаётся
+        уже закрытой. Без галочки (по умолчанию) задача создаётся открытой для службы, которой передали
+    emergencyThreshold:
+      type: integer
+      minimum: 2
+      maximum: 100
+      default: 3
+      description: Сколько обращений по одному дому за окно времени дают пометку «возможная авария»
+    emergencyWindowMinutes:
+      type: integer
+      minimum: 5
+      maximum: 1440
+      default: 60
+      description: Окно времени для «возможной аварии», в минутах
+OrgSettingsUpdate:
+  type: object
+  minProperties: 1
+  properties:
+    honorDispatcherClosed:
+      type: boolean
+    emergencyThreshold:
+      type: integer
+      minimum: 2
+      maximum: 100
+    emergencyWindowMinutes:
+      type: integer
+      minimum: 5
+      maximum: 1440

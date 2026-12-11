@@ -1,0 +1,200 @@
+# Общий язык подключений: что агент присылает ядру. Без названий чужих систем и их таблиц.
+Connector:
+  type: string
+  pattern: '^[a-z][a-z0-9_-]{1,31}$'
+  description: Код подключения, например `accounting` — учётная система организации
+  examples: [accounting]
+ExternalId:
+  type: string
+  minLength: 1
+  maxLength: 64
+  description: Ключ записи во внешней системе. Повтор того же ключа — обновление, а не новая запись
+ExternalRef:
+  oneOf:
+    - $ref: '#/ExternalId'
+    - type: 'null'
+  description: Ссылка на запись другого потока того же подключения
+Stream:
+  type: string
+  description: Поток данных подключения
+  enum: [units, houses, accounts, debts, calls]
+BatchMeta:
+  type: object
+  required: [connector, readAt]
+  properties:
+    connector:
+      $ref: '#/Connector'
+    readAt:
+      type: string
+      format: date-time
+      description: Когда агент прочитал данные во внешней системе
+    queryVersion:
+      type: string
+      maxLength: 40
+      description: Версия списка разрешённых запросов агента
+    cursor:
+      type:
+        - string
+        - 'null'
+      maxLength: 200
+      description: |
+        Метка продолжения для этого потока (непрозрачная строка агента). Ядро хранит последнюю
+        принятую и отдаёт в `GET /integration/state`, чтобы агент продолжил после обрыва.
+    full:
+      type: boolean
+      default: false
+      description: |
+        Пачка — полный список потока на `readAt`. Записи, которых в полном списке нет,
+        ядро помечает неактивными (не удаляет). Полный список можно слать частями:
+        одна метка `cursor` на все части, у последней части `fullEnd: true`.
+    fullEnd:
+      type: boolean
+      default: false
+      description: Последняя часть полного списка
+BatchResult:
+  type: object
+  required: [received, created, updated, unchanged, rejected]
+  properties:
+    received:
+      type: integer
+    created:
+      type: integer
+    updated:
+      type: integer
+    unchanged:
+      type: integer
+    deactivated:
+      type: integer
+      description: Сколько записей помечено неактивными после полного списка
+    rejected:
+      type: array
+      description: Отклонённые записи. Остальные записи пачки приняты
+      items:
+        type: object
+        required: [externalId, code]
+        properties:
+          externalId:
+            type: string
+          code:
+            type: string
+            description: Код причины, например `invalid` или `too_long`
+          message:
+            type: string
+Unit:
+  type: object
+  description: Подразделение обслуживания домов (у ИРКЦ — ЖЭУ)
+  required: [externalId, name, active]
+  properties:
+    externalId:
+      $ref: '#/ExternalId'
+    name:
+      type: string
+      minLength: 1
+      maxLength: 200
+      examples: [ЖЭУ-1]
+    active:
+      type: boolean
+House:
+  type: object
+  required: [externalId, address, active]
+  properties:
+    externalId:
+      $ref: '#/ExternalId'
+    unitExternalId:
+      $ref: '#/ExternalRef'
+    address:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+          description: Адрес дома одной строкой, как его пишет организация
+          examples: [г. Примерный, ул. Лесная, д. 7]
+        settlement:
+          type:
+            - string
+            - 'null'
+          maxLength: 100
+        street:
+          type:
+            - string
+            - 'null'
+          maxLength: 150
+        number:
+          type:
+            - string
+            - 'null'
+          maxLength: 20
+          description: Номер дома с корпусом и литерой
+    fiasId:
+      type:
+        - string
+        - 'null'
+      format: uuid
+      description: Код дома в ФИАС, если есть во внешней системе
+    floors:
+      type:
+        - integer
+        - 'null'
+      minimum: 1
+      maximum: 200
+    entrances:
+      type:
+        - integer
+        - 'null'
+      minimum: 1
+      maximum: 100
+    builtYear:
+      type:
+        - integer
+        - 'null'
+      minimum: 1800
+      maximum: 2100
+    active:
+      type: boolean
+Account:
+  type: object
+  description: |
+    Лицевой счёт. Без ФИО, телефонов, числа прописанных и e-mail: эти сведения в общий язык
+    не входят, пока владелец не решит иначе.
+  required: [externalId, number, houseExternalId, active]
+  properties:
+    externalId:
+      $ref: '#/ExternalId'
+    number:
+      type: string
+      minLength: 1
+      maxLength: 32
+      description: Номер лицевого счёта, как на квитанции
+    houseExternalId:
+      $ref: '#/ExternalId'
+    premise:
+      type:
+        - string
+        - 'null'
+      maxLength: 50
+      description: Квартира или помещение
+    entrance:
+      type:
+        - string
+        - 'null'
+      maxLength: 20
+    floor:
+      type:
+        - string
+        - 'null'
+      maxLength: 10
+    openedOn:
+      type:
+        - string
+        - 'null'
+      format: date
+    closedOn:
+      type:
+        - string
+        - 'null'
+      format: date
+    active:
+      type: boolean

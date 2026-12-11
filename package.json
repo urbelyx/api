@@ -1,0 +1,23 @@
+{
+  "name": "@urbelyx/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Договор платформы: запросы, ответы и права",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "lint": "redocly lint openapi/openapi.yaml",
+    "bundle": "redocly bundle openapi/openapi.yaml -o dist/openapi.json --ext json",
+    "rights": "node scripts/check.mjs",
+    "types": "openapi-typescript dist/openapi.json -o dist/types.ts",
+    "size": "node scripts/check-size.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build": "npm run bundle && npm run rights && npm run types",
+    "check": "npm run size && npm run lint && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.90.0",
+    "openapi-typescript": "7.13.0",
+    "yaml": "2.9.1"
+  }
+}

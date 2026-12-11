@@ -1,0 +1,102 @@
+services:
+  get:
+    operationId: listServices
+    summary: "Службы организации"
+    tags: [services]
+    x-permission: services.view
+    responses:
+      '200':
+        description: Список служб
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/services.yaml#/ServiceList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  post:
+    operationId: createService
+    summary: "Создать службу"
+    tags: [services]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/services.yaml#/ServiceCreate
+    responses:
+      '201':
+        description: Служба создана
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/services.yaml#/Service
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+service:
+  get:
+    operationId: getService
+    summary: "Одна служба"
+    tags: [services]
+    x-permission: services.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    responses:
+      '200':
+        description: Служба
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/services.yaml#/Service
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  patch:
+    operationId: updateService
+    summary: "Изменить службу: название, порядок доставки задач, служба по умолчанию"
+    tags: [services]
+    x-permission: settings.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/services.yaml#/ServiceUpdate
+    responses:
+      '200':
+        description: Служба изменена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/services.yaml#/Service
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

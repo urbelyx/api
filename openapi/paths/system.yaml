@@ -1,0 +1,16 @@
+health:
+  get:
+    operationId: getHealth
+    summary: Сервер жив
+    tags: [system]
+    security: []
+    x-public: true
+    responses:
+      '200':
+        description: Сервер работает
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/Health
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

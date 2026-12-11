@@ -1,0 +1,210 @@
+TaskStatus:
+  type: string
+  description: |
+    new — в очереди службы, assigned — назначена, in_progress — в работе,
+    done — выполнена (ждёт подтверждения), closed — закрыта, cancelled — отменена.
+  enum: [new, assigned, in_progress, done, closed, cancelled]
+TaskSource:
+  type: object
+  description: Откуда пришла задача — чтобы не создать её дважды
+  required: [kind]
+  properties:
+    kind:
+      type: string
+      enum: [manual, call, messenger]
+    externalId:
+      type:
+        - string
+        - 'null'
+      description: Номер исходной записи во внешней системе
+TaskAddress:
+  type: object
+  required: [text]
+  properties:
+    houseId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: |
+        Дом из справочника (`GET /houses`). Если не указан, ядро пробует определить дом по тексту адреса:
+        при единственном совпадении подставляет его
+    text:
+      type: string
+      minLength: 1
+      maxLength: 300
+      description: Адрес текстом, пока нет справочника домов
+    premise:
+      type:
+        - string
+        - 'null'
+      maxLength: 50
+      description: Помещение или квартира
+    entrance:
+      type:
+        - string
+        - 'null'
+      maxLength: 20
+TaskCreate:
+  type: object
+  required: [workTypeId, title, address]
+  properties:
+    workTypeId:
+      $ref: common.yaml#/Id
+    title:
+      type: string
+      minLength: 1
+      maxLength: 500
+    description:
+      type: string
+      maxLength: 2000
+      description: Подробности обращения
+    address:
+      $ref: '#/TaskAddress'
+    applicantPhone:
+      type: string
+      maxLength: 32
+      description: Видят только те, кому нужен для связи
+    serviceId:
+      $ref: common.yaml#/Id
+Task:
+  type: object
+  required: [id, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, escalationLevel, dueAt, receivedAt, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    orgId:
+      $ref: common.yaml#/Id
+    workTypeId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Пусто, если тема обращения не распознана (needsAttention, причина unknown_topic)
+    title:
+      type: string
+    description:
+      type:
+        - string
+        - 'null'
+    address:
+      $ref: '#/TaskAddress'
+    applicantPhone:
+      type:
+        - string
+        - 'null'
+    serviceId:
+      $ref: common.yaml#/Id
+    status:
+      $ref: '#/TaskStatus'
+    source:
+      $ref: '#/TaskSource'
+    assigneeId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    needsAttention:
+      type: boolean
+      description: Программа не смогла решить сама (например, нет дежурного) — нужен человек
+    attentionReason:
+      type:
+        - string
+        - 'null'
+      description: Код причины, например no_one_on_duty
+    escalationLevel:
+      type: integer
+      minimum: 0
+      maximum: 3
+      description: Насколько задача поднялась выше — 0 нет, 1 мастер, 2 начальник службы, 3 директор
+    escalatedAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+    startedAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      description: Когда взяли в работу
+    dueAt:
+      type: string
+      format: date-time
+      description: Срок по виду работ
+    externalDueAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      description: Срок внешней системы, только для показа рядом
+    receivedAt:
+      type: string
+      format: date-time
+      description: Когда поступило обращение (для ручной задачи — время создания)
+    emergencyGroup:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: |
+        «Возможная авария»: по одному дому за короткое время пришло много обращений из любых источников
+        (порог и окно — настройки организации). Задачи группы помечены одним номером и поднимаются срочно
+        (не ниже начальника службы). Каждое обращение остаётся своей задачей
+    externalState:
+      type:
+        - string
+        - 'null'
+      description: |
+        Состояние записи во внешней системе (open, transferred, dispatcher_closed, finished, cancelled),
+        только для показа рядом: задачу по нему ядро не закрывает
+    resultNote:
+      type:
+        - string
+        - 'null'
+    createdAt:
+      type: string
+      format: date-time
+    closedAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+TaskPage:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Task'
+    nextCursor:
+      type:
+        - string
+        - 'null'
+TaskAssign:
+  type: object
+  required: [assigneeId]
+  properties:
+    assigneeId:
+      $ref: common.yaml#/Id
+TaskComplete:
+  type: object
+  properties:
+    note:
+      type: string
+      maxLength: 2000
+      description: Что сделано. Фото — отдельным запросом (позже)
+TaskCancel:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500
+TaskClassify:
+  type: object
+  required: [workTypeId]
+  properties:
+    workTypeId:
+      $ref: common.yaml#/Id
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Если не указана — служба вида работ, иначе служба по умолчанию

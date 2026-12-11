@@ -1,0 +1,94 @@
+Position:
+  type: string
+  description: Место в службе — worker (исполнитель), master (мастер), chief (начальник службы)
+  enum: [worker, master, chief]
+Membership:
+  type: object
+  required: [serviceId, position]
+  properties:
+    serviceId:
+      $ref: common.yaml#/Id
+    position:
+      $ref: '#/Position'
+PersonCreate:
+  type: object
+  required: [name, roles]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 200
+    phone:
+      type: string
+      maxLength: 32
+      description: Рабочий телефон для связи, видят сотрудники своей организации
+    roles:
+      type: array
+      items:
+        type: string
+      description: Коды ролей из справочника прав
+    memberships:
+      type: array
+      items:
+        $ref: '#/Membership'
+PersonUpdate:
+  type: object
+  minProperties: 1
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 200
+    phone:
+      type:
+        - string
+        - 'null'
+      maxLength: 32
+    roles:
+      type: array
+      items:
+        type: string
+    memberships:
+      type: array
+      items:
+        $ref: '#/Membership'
+    active:
+      type: boolean
+Person:
+  type: object
+  required: [id, orgId, name, roles, memberships, active, hasLogin, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    orgId:
+      $ref: common.yaml#/Id
+    name:
+      type: string
+    phone:
+      type:
+        - string
+        - 'null'
+    roles:
+      type: array
+      items:
+        type: string
+    memberships:
+      type: array
+      items:
+        $ref: '#/Membership'
+    active:
+      type: boolean
+    hasLogin:
+      type: boolean
+      description: Заданы ли логин и пароль
+    createdAt:
+      type: string
+      format: date-time
+PersonList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Person'

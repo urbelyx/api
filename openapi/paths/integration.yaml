@@ -1,0 +1,197 @@
+# Приём данных от агента подключений. Только учётка агента с правом integration.push.
+
+units:
+  post:
+    operationId: pushUnits
+    summary: "Подразделения обслуживания (ЖЭУ)"
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/integration-flows.yaml#/UnitBatch
+    responses:
+      '200':
+        description: Пачка разобрана; отклонённые записи перечислены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration.yaml#/BatchResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+houses:
+  post:
+    operationId: pushHouses
+    summary: "Дома"
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/integration-flows.yaml#/HouseBatch
+    responses:
+      '200':
+        description: Пачка разобрана; отклонённые записи перечислены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration.yaml#/BatchResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+accounts:
+  post:
+    operationId: pushAccounts
+    summary: "Лицевые счета"
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/integration-flows.yaml#/AccountBatch
+    responses:
+      '200':
+        description: Пачка разобрана; отклонённые записи перечислены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration.yaml#/BatchResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+debtSnapshots:
+  post:
+    operationId: pushDebtSnapshot
+    summary: "Снимок долгов по лицевым счетам"
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/integration-flows.yaml#/DebtSnapshotBatch
+    responses:
+      '200':
+        description: Пачка разобрана; отклонённые записи перечислены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration.yaml#/BatchResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+calls:
+  post:
+    operationId: pushCalls
+    summary: "Новые и изменённые обращения из журнала звонков"
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/integration-flows.yaml#/CallBatch
+    responses:
+      '200':
+        description: Пачка разобрана; отклонённые записи перечислены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration.yaml#/BatchResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+heartbeat:
+  post:
+    operationId: pushHeartbeat
+    summary: "Агент жив: версия, очередь, доступна ли внешняя система"
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/integration-flows.yaml#/Heartbeat
+    responses:
+      '204':
+        description: Принято
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+state:
+  get:
+    operationId: getIntegrationState
+    summary: "Что ядро уже приняло от подключения: метки продолжения по потокам"
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    parameters:
+      - name: connector
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/integration.yaml#/Connector
+    responses:
+      '200':
+        description: Состояние подключения
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration-flows.yaml#/IntegrationState
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
