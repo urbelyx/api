@@ -36,7 +36,7 @@ npm run check   # размер файлов, проверка описания, 
 | Настройки | `GET/PATCH /settings` — галочка «учитывать отметку „закрыто диспетчером“», порог и окно «возможной аварии» |
 | Дома | `GET /houses?q=` — найти дом по адресу; дом задачи определяется по тексту адреса, если не указан |
 | Оповещения | `GET /notices` — черновики оповещений жителям по дому (публикации пока нет) |
-| Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent`. Словари ядра: `GET/PUT /integration/topic-codes` (тема → вид работ), `/integration/route-codes` (код службы внешней системы → наша служба) |
+| Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent`. Словари ядра: `GET/PUT /integration/topic-codes` (тема → вид работ; `applyToOpen` — применить к открытым задачам с нераспознанной темой), `GET /integration/topic-codes/unknown` (темы не из словаря по числу обращений), `/integration/route-codes` (код службы внешней системы → наша служба) |
 | Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
 
 ## Вход (решение владельца 11.12)

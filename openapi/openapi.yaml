@@ -100,6 +100,8 @@ paths:
     $ref: paths/integration.yaml#/state
   /integration/topic-codes:
     $ref: paths/mappings.yaml#/topicCodes
+  /integration/topic-codes/unknown:
+    $ref: paths/mappings.yaml#/unknownTopics
   /integration/route-codes:
     $ref: paths/mappings.yaml#/routeCodes
   /settings:
