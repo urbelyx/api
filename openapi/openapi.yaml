@@ -25,6 +25,8 @@ tags:
     description: Единая задача
   - name: settings
     description: Настройки организации
+  - name: notices
+    description: Оповещения жителям по дому (плановые работы, отключения)
   - name: integration
     description: |
       Приём данных от агента подключений (учётная система организации и другие).
@@ -100,6 +102,8 @@ paths:
     $ref: paths/mappings.yaml#/routeCodes
   /settings:
     $ref: paths/settings.yaml#/settings
+  /notices:
+    $ref: paths/notices.yaml#/notices
 components:
   securitySchemes:
     bearer:

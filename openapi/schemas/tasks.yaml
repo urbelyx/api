@@ -66,7 +66,7 @@ TaskCreate:
       $ref: common.yaml#/Id
 Task:
   type: object
-  required: [id, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, escalationLevel, dueAt, createdAt]
+  required: [id, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, escalationLevel, dueAt, receivedAt, createdAt]
   properties:
     id:
       $ref: common.yaml#/Id
@@ -133,6 +133,18 @@ Task:
         - 'null'
       format: date-time
       description: Срок внешней системы, только для показа рядом
+    receivedAt:
+      type: string
+      format: date-time
+      description: Когда поступило обращение (для ручной задачи — время создания)
+    emergencyGroup:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: |
+        «Возможная авария»: по одному дому за короткое время пришло много обращений из любых источников
+        (порог и окно — настройки организации). Задачи группы помечены одним номером и поднимаются срочно
+        (не ниже начальника службы). Каждое обращение остаётся своей задачей
     externalState:
       type:
         - string
