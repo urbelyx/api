@@ -16,6 +16,11 @@ tasks:
         description: Только задачи, где программа не уверена
         schema:
           type: boolean
+      - name: escalated
+        in: query
+        description: Только задачи, поднятые выше (просрочены или не взяты вовремя)
+        schema:
+          type: boolean
     responses:
       '200':
         description: Страница задач

@@ -62,7 +62,7 @@ TaskCreate:
       $ref: common.yaml#/Id
 Task:
   type: object
-  required: [id, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, dueAt, createdAt]
+  required: [id, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, escalationLevel, dueAt, createdAt]
   properties:
     id:
       $ref: common.yaml#/Id
@@ -96,6 +96,22 @@ Task:
         - string
         - 'null'
       description: Код причины, например no_one_on_duty
+    escalationLevel:
+      type: integer
+      minimum: 0
+      maximum: 3
+      description: Насколько задача поднялась выше — 0 нет, 1 мастер, 2 начальник службы, 3 директор
+    escalatedAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+    startedAt:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      description: Когда взяли в работу
     dueAt:
       type: string
       format: date-time

@@ -23,17 +23,17 @@ npm run check   # размер файлов, проверка описания, 
 ```
 Результат сборки — в `dist/`: `openapi.json` (договор одним файлом), `rights.json` (права, роли и список запросов с правами для ядра), `types.ts` (типы для клиентов).
 
-## Сейчас в договоре (0.3.0)
+## Сейчас в договоре (0.4.0)
 | Раздел | Запросы |
 |---|---|
 | Система | `GET /health` — открыт |
 | Вход | `POST /auth/login` (открыт), `POST /auth/logout`, `POST /auth/password`, `PUT /people/{id}/credentials` — логин и временный пароль |
 | Права | `GET /me`, `GET /rights/catalog` |
 | Сотрудники | `GET/POST /people`, `GET/PATCH /people/{id}` — роли, места в службах (исполнитель, мастер, начальник) |
-| Службы | `GET/POST /services`, `GET/PATCH /services/{id}` — порядок доставки задач `deliveryMode`, служба по умолчанию |
+| Службы | `GET/POST /services`, `GET/PATCH /services/{id}` — порядок доставки задач `deliveryMode`, служба по умолчанию, когда задача поднимается выше `escalation` |
 | График дежурств | `GET/POST /services/{id}/duty`, `GET …/duty/now`, `DELETE …/duty/{shiftId}` |
 | Виды работ | `GET/POST /work-types`, `PATCH /work-types/{id}` — срок в минутах, служба |
-| Задачи | `GET/POST /tasks`, `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel` |
+| Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`; уровень подъёма `escalationLevel` |
 
 ## Вход (решение владельца 11.12)
 Логин и пароль на сервере. ПИН и отпечаток пальца в приложении только открывают сохранённый ключ на телефоне.

@@ -6,6 +6,28 @@ DeliveryMode:
     manual — в очередь службы, назначает любой с правом назначения.
     Если дежурного нет, задача остаётся в очереди службы с пометкой «нужен человек».
   enum: [on_duty, via_master, manual]
+Escalation:
+  type: object
+  description: |
+    Когда задача сама поднимается выше. Уровни: 1 — мастер, 2 — начальник службы, 3 — директор.
+    Не взяли в работу за notTakenMinutes — уровень 1. Срок прошёл — уровень 2.
+    Просрочка больше directorAfterMinutes — уровень 3. null — этот шаг выключен.
+  required: [notTakenMinutes, directorAfterMinutes]
+  properties:
+    notTakenMinutes:
+      type:
+        - integer
+        - 'null'
+      minimum: 1
+      maximum: 10080
+      default: 30
+    directorAfterMinutes:
+      type:
+        - integer
+        - 'null'
+      minimum: 1
+      maximum: 43200
+      default: 1440
 ServiceCreate:
   type: object
   required: [title, deliveryMode]
@@ -19,6 +41,8 @@ ServiceCreate:
     isDefault:
       type: boolean
       description: Служба по умолчанию для задач без службы. В организации одна
+    escalation:
+      $ref: '#/Escalation'
 ServiceUpdate:
   type: object
   minProperties: 1
@@ -31,10 +55,14 @@ ServiceUpdate:
       $ref: '#/DeliveryMode'
     isDefault:
       type: boolean
+    escalation:
+      $ref: '#/Escalation'
 Service:
   type: object
-  required: [id, orgId, title, deliveryMode, isDefault, createdAt]
+  required: [id, orgId, title, deliveryMode, isDefault, escalation, createdAt]
   properties:
+    escalation:
+      $ref: '#/Escalation'
     id:
       $ref: common.yaml#/Id
     orgId:
