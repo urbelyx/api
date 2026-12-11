@@ -34,6 +34,7 @@ npm run check   # размер файлов, проверка описания, 
 | График дежурств | `GET/POST /services/{id}/duty`, `GET …/duty/now`, `DELETE …/duty/{shiftId}` |
 | Виды работ | `GET/POST /work-types`, `PATCH /work-types/{id}` — срок в минутах, служба, признак «оповещение» (обращение становится черновиком оповещения по дому, не задачей) |
 | Настройки | `GET/PATCH /settings` — галочка «учитывать отметку „закрыто диспетчером“», порог и окно «возможной аварии» |
+| Дома | `GET /houses?q=` — найти дом по адресу; дом задачи определяется по тексту адреса, если не указан |
 | Оповещения | `GET /notices` — черновики оповещений жителям по дому (публикации пока нет) |
 | Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent`. Словари ядра: `GET/PUT /integration/topic-codes` (тема → вид работ), `/integration/route-codes` (код службы внешней системы → наша служба) |
 | Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |

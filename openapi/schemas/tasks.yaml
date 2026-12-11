@@ -25,7 +25,9 @@ TaskAddress:
       oneOf:
         - $ref: common.yaml#/Id
         - type: 'null'
-      description: Дом из справочника домов (появится с подключением учётной системы)
+      description: |
+        Дом из справочника (`GET /houses`). Если не указан, ядро пробует определить дом по тексту адреса:
+        при единственном совпадении подставляет его
     text:
       type: string
       minLength: 1

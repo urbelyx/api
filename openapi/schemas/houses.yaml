@@ -1,0 +1,29 @@
+# Справочник домов: копия из учётной системы организации (через агента подключений).
+HouseRef:
+  type: object
+  required: [id, addressText, active]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    addressText:
+      type: string
+      description: Адрес дома одной строкой, как его пишет организация
+    entrances:
+      type:
+        - integer
+        - 'null'
+    floors:
+      type:
+        - integer
+        - 'null'
+    active:
+      type: boolean
+      description: Дом пропал из полного списка учётной системы — неактивен
+HouseRefList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/HouseRef'

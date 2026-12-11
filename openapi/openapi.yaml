@@ -25,6 +25,8 @@ tags:
     description: Единая задача
   - name: settings
     description: Настройки организации
+  - name: houses
+    description: Справочник домов (копия из учётной системы)
   - name: notices
     description: Оповещения жителям по дому (плановые работы, отключения)
   - name: integration
@@ -104,6 +106,8 @@ paths:
     $ref: paths/settings.yaml#/settings
   /notices:
     $ref: paths/notices.yaml#/notices
+  /houses:
+    $ref: paths/houses.yaml#/houses
 components:
   securitySchemes:
     bearer:
