@@ -32,8 +32,9 @@ npm run check   # размер файлов, проверка описания, 
 | Сотрудники | `GET/POST /people`, `GET/PATCH /people/{id}` — роли, места в службах (исполнитель, мастер, начальник) |
 | Службы | `GET/POST /services`, `GET/PATCH /services/{id}` — порядок доставки задач `deliveryMode`, служба по умолчанию, когда задача поднимается выше `escalation` |
 | График дежурств | `GET/POST /services/{id}/duty`, `GET …/duty/now`, `DELETE …/duty/{shiftId}` |
-| Виды работ | `GET/POST /work-types`, `PATCH /work-types/{id}` — срок в минутах, служба |
-| Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent`. Словари ядра: `GET/PUT /integration/topic-codes` (тема → вид работ, что делать с закрытым диспетчером: задача или сразу закрыть), `/integration/route-codes` (код службы внешней системы → наша служба) |
+| Виды работ | `GET/POST /work-types`, `PATCH /work-types/{id}` — срок в минутах, служба, признак «уведомление» (задача из обращения сразу закрыта) |
+| Настройки | `GET/PATCH /settings` — галочка «учитывать отметку „закрыто диспетчером“» |
+| Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent`. Словари ядра: `GET/PUT /integration/topic-codes` (тема → вид работ), `/integration/route-codes` (код службы внешней системы → наша служба) |
 | Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
 
 ## Вход (решение владельца 11.12)

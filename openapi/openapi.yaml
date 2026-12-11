@@ -23,6 +23,8 @@ tags:
     description: Виды работ и их сроки
   - name: tasks
     description: Единая задача
+  - name: settings
+    description: Настройки организации
   - name: integration
     description: |
       Приём данных от агента подключений (учётная система организации и другие).
@@ -96,6 +98,8 @@ paths:
     $ref: paths/mappings.yaml#/topicCodes
   /integration/route-codes:
     $ref: paths/mappings.yaml#/routeCodes
+  /settings:
+    $ref: paths/settings.yaml#/settings
 components:
   securitySchemes:
     bearer:

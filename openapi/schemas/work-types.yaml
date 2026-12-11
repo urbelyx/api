@@ -18,6 +18,12 @@ WorkTypeCreate:
     serviceId:
       $ref: common.yaml#/Id
       description: Служба, куда обычно уходит этот вид работ
+    notification:
+      type: boolean
+      default: false
+      description: |
+        Уведомление, а не работа (например, плановые работы, «подключить электроэнергию»): задача из обращения
+        создаётся сразу закрытой, чтобы не занимать очередь
 WorkTypeUpdate:
   type: object
   minProperties: 1
@@ -34,9 +40,11 @@ WorkTypeUpdate:
       oneOf:
         - $ref: common.yaml#/Id
         - type: 'null'
+    notification:
+      type: boolean
 WorkType:
   type: object
-  required: [id, orgId, code, title, dueMinutes]
+  required: [id, orgId, code, title, dueMinutes, notification]
   properties:
     id:
       $ref: common.yaml#/Id
@@ -52,6 +60,9 @@ WorkType:
       oneOf:
         - $ref: common.yaml#/Id
         - type: 'null'
+    notification:
+      type: boolean
+      description: Уведомление — задача из обращения создаётся сразу закрытой
 WorkTypeList:
   type: object
   required: [items]

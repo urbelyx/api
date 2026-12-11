@@ -1,0 +1,16 @@
+# Настройки организации.
+OrgSettings:
+  type: object
+  required: [honorDispatcherClosed]
+  properties:
+    honorDispatcherClosed:
+      type: boolean
+      description: |
+        Учитывать отметку «закрыто диспетчером» из учётной системы: задача из такого обращения создаётся
+        уже закрытой. Без галочки (по умолчанию) задача создаётся открытой для службы, которой передали
+OrgSettingsUpdate:
+  type: object
+  minProperties: 1
+  properties:
+    honorDispatcherClosed:
+      type: boolean
