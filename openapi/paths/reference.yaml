@@ -1,0 +1,58 @@
+# Справка бота: готовые ответы организации на общие вопросы жителей.
+# Бот отвечает только темами со статусом «согласовано»; ничего не придумывает.
+
+topics:
+  get:
+    operationId: listReferenceTopics
+    summary: "Темы справки"
+    tags: [reference]
+    x-permission: settings.manage
+    x-status: draft
+    responses:
+      '200':
+        description: Все темы организации
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reference.yaml#/ReferenceTopicList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+topic:
+  put:
+    operationId: putReferenceTopic
+    summary: "Создать или изменить тему справки"
+    tags: [reference]
+    x-permission: settings.manage
+    x-status: draft
+    parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/reference.yaml#/TopicCode
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/reference.yaml#/ReferenceTopicUpdate
+    responses:
+      '200':
+        description: Тема сохранена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reference.yaml#/ReferenceTopic
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

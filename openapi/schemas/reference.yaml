@@ -1,0 +1,57 @@
+TopicCode:
+  type: string
+  pattern: '^[a-z0-9_]{1,40}$'
+  examples: [meter_readings]
+ReferenceButton:
+  type: string
+  enum: [new_request, my_requests, main_menu]
+  description: Кнопка под ответом — «Оставить заявку», «Мои заявки», «Главное меню»
+ReferenceTopicUpdate:
+  type: object
+  additionalProperties: false
+  required: [title, status]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+    hint:
+      type:
+        - string
+        - 'null'
+      maxLength: 300
+      description: О чём тема — подсказка для разбора вопроса, без ответа и без данных жителей
+    answer:
+      type:
+        - string
+        - 'null'
+      maxLength: 2000
+      description: Текст ответа. Без ответа тема не может быть согласована
+    buttons:
+      type: array
+      maxItems: 3
+      items:
+        $ref: '#/ReferenceButton'
+    status:
+      type: string
+      enum: [draft, agreed, off]
+      description: "`agreed` — бот отвечает этим текстом; `draft` — ждёт согласования; `off` — бот на эту тему не отвечает"
+ReferenceTopic:
+  allOf:
+    - $ref: '#/ReferenceTopicUpdate'
+    - type: object
+      required: [code, updatedAt]
+      properties:
+        code:
+          $ref: '#/TopicCode'
+        updatedAt:
+          type: string
+          format: date-time
+ReferenceTopicList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/ReferenceTopic'

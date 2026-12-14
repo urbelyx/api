@@ -1,0 +1,164 @@
+# Канал жителей: общий язык между ядром и ботом мессенджера. Без названий полей самого мессенджера.
+Channel:
+  type: string
+  enum: [max]
+  description: Мессенджер
+ChannelEvent:
+  type: object
+  additionalProperties: false
+  required: [eventId, channel, kind, chat, sender, sentAt]
+  properties:
+    eventId:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: Номер события в мессенджере. Повтор — то же событие
+    channel:
+      $ref: '#/Channel'
+    kind:
+      type: string
+      enum: [message, button, started]
+      description: |
+        `message` — житель написал (текст, контакт, вложения); `button` — нажал кнопку;
+        `started` — открыл диалог с ботом впервые или нажал «Начать».
+    chat:
+      type: object
+      additionalProperties: false
+      required: [id, kind]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        kind:
+          type: string
+          enum: [dialog, group]
+          description: Личный диалог с ботом или групповой чат (домовой)
+    sender:
+      type: object
+      additionalProperties: false
+      required: [id]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+    text:
+      type:
+        - string
+        - 'null'
+      maxLength: 4000
+    button:
+      type:
+        - string
+        - 'null'
+      maxLength: 64
+      description: Действие нажатой кнопки — то, что ядро указало в `ButtonAction.action`
+    contact:
+      description: Житель поделился своим номером кнопкой мессенджера
+      oneOf:
+        - type: 'null'
+        - type: object
+          additionalProperties: false
+          required: [phone, verified]
+          properties:
+            phone:
+              type: string
+              minLength: 5
+              maxLength: 32
+            verified:
+              type: boolean
+              description: Мессенджер подтвердил, что это номер самого отправителя
+    attachments:
+      type: array
+      maxItems: 10
+      items:
+        type: object
+        additionalProperties: false
+        required: [kind]
+        properties:
+          kind:
+            type: string
+            enum: [image, video, audio, file, sticker, location, other]
+    sentAt:
+      type: string
+      format: date-time
+ChannelEventAccepted:
+  type: object
+  required: [accepted, duplicate]
+  properties:
+    accepted:
+      type: boolean
+    duplicate:
+      type: boolean
+Button:
+  type: object
+  additionalProperties: false
+  required: [text, kind]
+  properties:
+    text:
+      type: string
+      minLength: 1
+      maxLength: 64
+    kind:
+      type: string
+      enum: [action, contact]
+      description: "`action` — вернёт событие `button` с `action`; `contact` — попросит у жителя номер телефона"
+    action:
+      type:
+        - string
+        - 'null'
+      maxLength: 64
+OutgoingMessage:
+  type: object
+  required: [id, channel, chatId, text, buttons, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    channel:
+      $ref: '#/Channel'
+    chatId:
+      type: string
+    text:
+      type: string
+      maxLength: 4000
+    buttons:
+      type: array
+      description: Ряды кнопок под сообщением
+      items:
+        type: array
+        items:
+          $ref: '#/Button'
+    createdAt:
+      type: string
+      format: date-time
+OutboxPage:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/OutgoingMessage'
+OutboxResult:
+  type: object
+  additionalProperties: false
+  required: [ok]
+  properties:
+    ok:
+      type: boolean
+    error:
+      type:
+        - string
+        - 'null'
+      maxLength: 200
+      description: Причина отказа мессенджера, без текста сообщения
+    retry:
+      type: boolean
+      default: false
+      description: Отказ временный — ядро выдаст сообщение ещё раз
