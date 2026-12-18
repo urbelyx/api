@@ -23,7 +23,7 @@ npm run check   # размер файлов, проверка описания, 
 ```
 Результат сборки — в `dist/`: `openapi.json` (договор одним файлом), `rights.json` (права, роли и список запросов с правами для ядра), `types.ts` (типы для клиентов).
 
-## Сейчас в договоре (0.6.0)
+## Сейчас в договоре (0.7.0)
 | Раздел | Запросы |
 |---|---|
 | Система | `GET /health` — открыт |
@@ -37,6 +37,8 @@ npm run check   # размер файлов, проверка описания, 
 | Дома | `GET /houses?q=` — найти дом по адресу; дом задачи определяется по тексту адреса, если не указан |
 | Оповещения | `GET /notices` — черновики оповещений жителям по дому (публикации пока нет) |
 | Подключения (черновик) | `POST /integration/units`, `/houses`, `/accounts`, `/debt-snapshots`, `/calls` — пачки до 500 записей от агента; `POST /integration/heartbeat`; `GET /integration/state` — метки продолжения. Право `integration.push`, роль `agent`. Словари ядра: `GET/PUT /integration/topic-codes` (тема → вид работ; `applyToOpen` — применить к открытым задачам с нераспознанной темой), `GET /integration/topic-codes/unknown` (темы не из словаря по числу обращений), `/integration/route-codes` (код службы внешней системы → наша служба) |
+| Канал жителей (черновик) | `POST /channel/events` — событие жителя из мессенджера; `GET /channel/outbox` — ответы к отправке (длинный опрос до 25 с); `POST /channel/outbox/{id}/result`. Право `channel.exchange`, роль `messenger` (бот входит ключом организации). Диалог и решения — в ядре |
+| Справка бота (черновик) | `GET /reference/topics`, `PUT /reference/topics/{code}` — готовые ответы организации; бот отвечает только темами «согласовано». Право `settings.manage` |
 | Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
 
 ## Вход (решение владельца 11.12)

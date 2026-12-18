@@ -69,3 +69,7 @@
   title: Агент подключений (не человек)
   grants:
     - { permission: integration.push, scope: org }
+- code: messenger
+  title: Бот мессенджера (не человек)
+  grants:
+    - { permission: channel.exchange, scope: org }

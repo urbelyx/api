@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.6.0
+  version: 0.7.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -35,6 +35,12 @@ tags:
       Агент говорит общим языком ядра: подразделения, дома, лицевые счета, долги, обращения.
       Агент входит не по паролю, а ключом организации из ядра (роль `agent`, ключ можно отозвать).
       Повтор пачки после обрыва безопасен: записи узнаются по `externalId`.
+  - name: channel
+    description: |
+      Канал жителей (мессенджер MAX). Бот входит ключом организации (роль `messenger`), передаёт
+      события жителей и забирает из очереди ответы. Диалог, справку и создание заявки ведёт ядро.
+  - name: reference
+    description: Справка бота — готовые ответы организации на общие вопросы жителей
 paths:
   /health:
     $ref: paths/system.yaml#/health
@@ -110,6 +116,16 @@ paths:
     $ref: paths/notices.yaml#/notices
   /houses:
     $ref: paths/houses.yaml#/houses
+  /channel/events:
+    $ref: paths/channel.yaml#/events
+  /channel/outbox:
+    $ref: paths/channel.yaml#/outbox
+  /channel/outbox/{messageId}/result:
+    $ref: paths/channel.yaml#/outboxResult
+  /reference/topics:
+    $ref: paths/reference.yaml#/topics
+  /reference/topics/{code}:
+    $ref: paths/reference.yaml#/topic
 components:
   securitySchemes:
     bearer:
