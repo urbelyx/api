@@ -21,6 +21,41 @@ TopicCodeList:
       maxItems: 2000
       items:
         $ref: '#/TopicCode'
+    applied:
+      type: integer
+      description: Сколько открытых задач с нераспознанной темой получили вид работ (при `applyToOpen=true`)
+UnknownTopic:
+  type: object
+  required: [connector, topicCode, calls, openTasks, lastAt]
+  properties:
+    connector:
+      $ref: integration.yaml#/Connector
+    topicCode:
+      type: string
+      description: Тема как её пишет диспетчер внешней системы
+    topicText:
+      type:
+        - string
+        - 'null'
+      description: Пример названия темы во внешней системе
+    calls:
+      type: integer
+      description: Сколько обращений пришло с этой темой
+    openTasks:
+      type: integer
+      description: Сколько из них сейчас открытые задачи без вида работ
+    lastAt:
+      type: string
+      format: date-time
+      description: Когда пришло последнее такое обращение
+UnknownTopicList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/UnknownTopic'
 RouteCode:
   type: object
   required: [connector, routedTo, serviceId]

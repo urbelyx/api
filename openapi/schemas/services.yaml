@@ -9,7 +9,7 @@ DeliveryMode:
 Escalation:
   type: object
   description: |
-    Когда задача сама поднимается выше. Уровни: 1 — мастер, 2 — начальник службы, 3 — директор.
+    Когда задача сама поднимается выше. Уровни: 1 — мастер, 2 — начальник участка (службы), 3 — директор.
     Не взяли в работу за notTakenMinutes — уровень 1. Срок прошёл — уровень 2.
     Просрочка больше directorAfterMinutes — уровень 3. null — этот шаг выключен.
   required: [notTakenMinutes, directorAfterMinutes]

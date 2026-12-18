@@ -21,9 +21,17 @@ topicCodes:
     operationId: replaceTopicCodes
     summary: "Заменить словарь тем обращений целиком"
     description: |
-      Новые обращения с этими кодами получат вид работ. Уже созданные задачи не меняются.
+      Новые обращения с этими кодами получат вид работ. С `applyToOpen=true` вид работ получат и открытые
+      задачи с нераспознанной темой, которые ещё в очереди: срок и доставка по службе — заново.
     tags: [integration]
     x-permission: settings.manage
+    parameters:
+      - name: applyToOpen
+        in: query
+        description: Применить словарь к открытым задачам с нераспознанной темой
+        schema:
+          type: boolean
+          default: false
     requestBody:
       required: true
       content:
@@ -39,6 +47,25 @@ topicCodes:
               $ref: ../schemas/mappings.yaml#/TopicCodeList
       '400':
         $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+unknownTopics:
+  get:
+    operationId: listUnknownTopics
+    summary: "Темы обращений, которых нет в словаре, — по числу обращений"
+    tags: [integration]
+    x-permission: services.view
+    responses:
+      '200':
+        description: Нераспознанные темы, самые частые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/UnknownTopicList
       '401':
         $ref: ../openapi.yaml#/components/responses/Unauthorized
       '403':
