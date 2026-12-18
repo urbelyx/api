@@ -19,6 +19,11 @@ HouseRef:
     active:
       type: boolean
       description: Дом пропал из полного списка учётной системы — неактивен
+    serviceId:
+      description: Участок (служба), которому распределяются задачи по дому; пусто — не задан
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
 HouseRefList:
   type: object
   required: [items]
@@ -27,3 +32,23 @@ HouseRefList:
       type: array
       items:
         $ref: '#/HouseRef'
+HouseService:
+  type: object
+  required: [houseId, serviceId]
+  properties:
+    houseId:
+      $ref: common.yaml#/Id
+    serviceId:
+      $ref: common.yaml#/Id
+HouseServiceList:
+  type: object
+  description: |
+    Распределение домов по участкам (службам). Задача из обращения по дому идёт его участку,
+    если внешняя система явно не передала её службе с приоритетом (Аварийной, Электрослужбе).
+  required: [items]
+  properties:
+    items:
+      type: array
+      maxItems: 20000
+      items:
+        $ref: '#/HouseService'

@@ -35,3 +35,49 @@ houses:
         $ref: ../openapi.yaml#/components/responses/Forbidden
       default:
         $ref: ../openapi.yaml#/components/responses/Error
+houseServices:
+  get:
+    operationId: listHouseServices
+    summary: "Распределение домов по участкам"
+    tags: [houses]
+    x-permission: services.view
+    responses:
+      '200':
+        description: Дома с участком
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/houses.yaml#/HouseServiceList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  put:
+    operationId: replaceHouseServices
+    summary: "Заменить распределение домов по участкам целиком"
+    description: Дома, которых нет в списке, остаются без участка. Уже созданные задачи не меняются.
+    tags: [houses]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/houses.yaml#/HouseServiceList
+    responses:
+      '200':
+        description: Распределение заменено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/houses.yaml#/HouseServiceList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

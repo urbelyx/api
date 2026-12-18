@@ -69,6 +69,12 @@ RouteCode:
       description: Куда передал диспетчер внешней системы (её код)
     serviceId:
       $ref: common.yaml#/Id
+    priority:
+      type: boolean
+      default: false
+      description: |
+        Передача важнее участка дома: например, явная передача Аварийной или Электрослужбе.
+        Служба задачи из обращения — такая передача, иначе участок дома, иначе обычная передача, иначе служба по умолчанию.
 RouteCodeList:
   type: object
   required: [items]
@@ -78,3 +84,70 @@ RouteCodeList:
       maxItems: 2000
       items:
         $ref: '#/RouteCode'
+TopicHint:
+  type: object
+  description: |
+    Правило расшифровки ручной темы оператора внешней системы («нет от», «кан.-я») в короткое уточнение к заголовку задачи.
+    Правила проверяются по порядку, берётся первое совпавшее. Если у него указан другой вид работ, чем у обращения,
+    уточнение не ставится (неоднозначно); правило без вида работ подходит к любому. Текст оператора не меняется.
+  required: [pattern, label]
+  properties:
+    pattern:
+      type: string
+      minLength: 1
+      maxLength: 300
+      description: |
+        Образец (регулярное выражение, без учёта регистра, «ё» = «е»). Чтобы образец не мог надолго занять сервер,
+        у группы в скобках нельзя ставить *, + или {n,} (только ? или {n,m}), ссылки назад (\1, \k) запрещены.
+    label:
+      type: string
+      minLength: 1
+      maxLength: 80
+      description: Уточнение, например «Течь трубы отопления»
+    workTypeId:
+      description: К какому виду работ относится; пусто — к любому
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+TopicHintList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      maxItems: 500
+      items:
+        $ref: '#/TopicHint'
+TopicHintCheck:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      maxItems: 2000
+      items:
+        type: object
+        required: [text]
+        properties:
+          text:
+            type: string
+            maxLength: 2000
+          workTypeId:
+            oneOf:
+              - $ref: common.yaml#/Id
+              - type: 'null'
+TopicHintCheckResult:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [label]
+        properties:
+          label:
+            type:
+              - string
+              - 'null'
+            description: Уточнение или null — не распознано или неоднозначно
