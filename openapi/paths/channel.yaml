@@ -1,0 +1,109 @@
+# Канал жителей (мессенджер). Только учётка бота с правом channel.exchange.
+# Бот переводит события мессенджера в общий язык ядра и отправляет жителю то, что ядро положило в очередь.
+# Все решения (что ответить, когда создать заявку) принимает ядро.
+
+events:
+  post:
+    operationId: channelEvent
+    summary: "Событие от жителя: сообщение, нажатие кнопки, начало диалога, контакт"
+    description: |
+      Ядро сохраняет событие и отвечает сразу. Ответ жителю появится в очереди исходящих:
+      ядро ждёт несколько секунд тишины, чтобы разобрать сообщения, написанные по частям, вместе.
+      Повтор того же `eventId` безопасен: второе событие не обрабатывается (`duplicate: true`).
+    tags: [channel]
+    x-permission: channel.exchange
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/channel.yaml#/ChannelEvent
+    responses:
+      '202':
+        description: Событие принято
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/channel.yaml#/ChannelEventAccepted
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+outbox:
+  get:
+    operationId: channelOutbox
+    summary: "Сообщения жителям, которые боту нужно отправить"
+    description: |
+      Сообщения в порядке создания, по одному диалогу — строго по очереди. Выданное сообщение
+      снова попадёт в выдачу, если бот не сообщил результат за 2 минуты.
+      `wait` — сколько секунд ждать, если очередь пуста (длинный опрос).
+    tags: [channel]
+    x-permission: channel.exchange
+    x-status: draft
+    parameters:
+      - name: wait
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 25
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+    responses:
+      '200':
+        description: Сообщения к отправке
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/channel.yaml#/OutboxPage
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+
+outboxResult:
+  post:
+    operationId: channelOutboxResult
+    summary: "Результат отправки сообщения жителю"
+    tags: [channel]
+    x-permission: channel.exchange
+    x-status: draft
+    parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/channel.yaml#/OutboxResult
+    responses:
+      '204':
+        description: Результат записан
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
