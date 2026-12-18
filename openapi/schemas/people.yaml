@@ -1,6 +1,6 @@
 Position:
   type: string
-  description: Место в службе — worker (исполнитель), master (мастер), chief (начальник службы)
+  description: Место в службе — worker (исполнитель), master (мастер), chief (начальник участка ЖЭУ или начальник службы)
   enum: [worker, master, chief]
 Membership:
   type: object

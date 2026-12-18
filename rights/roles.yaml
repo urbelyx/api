@@ -30,7 +30,7 @@
     - { permission: services.view, scope: service }
     - { permission: duty.manage, scope: service }
 - code: chief
-  title: Начальник службы
+  title: Начальник участка (службы)
   grants:
     - { permission: self.view, scope: own }
     - { permission: tasks.view, scope: service }
