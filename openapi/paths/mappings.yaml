@@ -22,7 +22,8 @@ topicCodes:
     summary: "Заменить словарь тем обращений целиком"
     description: |
       Новые обращения с этими кодами получат вид работ. С `applyToOpen=true` вид работ получат и открытые
-      задачи с нераспознанной темой, которые ещё в очереди: срок и доставка по службе — заново.
+      задачи с нераспознанной темой, которые ещё в очереди: служба по правилам распределения, уточнение темы,
+      срок и доставка по службе — заново.
     tags: [integration]
     x-permission: settings.manage
     parameters:
@@ -32,6 +33,14 @@ topicCodes:
         schema:
           type: boolean
           default: false
+      - name: quietBefore
+        in: query
+        description: |
+          Задачи, поступившие раньше этого времени, при применении становятся «тихими» (из прошлого): без доставки,
+          без подъёма к начальству и без «возможной аварии» — только учёт.
+        schema:
+          type: string
+          format: date-time
     requestBody:
       required: true
       content:
@@ -109,6 +118,78 @@ routeCodes:
           application/json:
             schema:
               $ref: ../schemas/mappings.yaml#/RouteCodeList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+topicHints:
+  get:
+    operationId: listTopicHints
+    summary: "Правила расшифровки ручной темы оператора"
+    tags: [integration]
+    x-permission: services.view
+    responses:
+      '200':
+        description: Словарь
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/TopicHintList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  put:
+    operationId: replaceTopicHints
+    summary: "Заменить правила расшифровки целиком (порядок важен)"
+    tags: [integration]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/mappings.yaml#/TopicHintList
+    responses:
+      '200':
+        description: Словарь заменён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/TopicHintList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+topicHintsCheck:
+  post:
+    operationId: checkTopicHints
+    summary: "Проверить правила расшифровки на текстах (ничего не меняет)"
+    tags: [integration]
+    x-permission: services.view
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/mappings.yaml#/TopicHintCheck
+    responses:
+      '200':
+        description: Уточнение для каждого текста в том же порядке
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/mappings.yaml#/TopicHintCheckResult
       '400':
         $ref: ../openapi.yaml#/components/responses/BadRequest
       '401':

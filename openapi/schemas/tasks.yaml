@@ -109,6 +109,12 @@ Task:
         - string
         - 'null'
       description: Код причины, например no_one_on_duty
+    quiet:
+      type: boolean
+      default: false
+      description: |
+        «Тихая» задача из прошлого (обращение пришло до запуска разбора): только учёт —
+        не доставляется, не поднимается к начальству и не входит в «возможную аварию».
     escalationLevel:
       type: integer
       minimum: 0

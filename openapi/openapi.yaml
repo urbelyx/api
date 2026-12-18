@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.7.0
+  version: 0.8.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -110,12 +110,18 @@ paths:
     $ref: paths/mappings.yaml#/unknownTopics
   /integration/route-codes:
     $ref: paths/mappings.yaml#/routeCodes
+  /integration/topic-hints:
+    $ref: paths/mappings.yaml#/topicHints
+  /integration/topic-hints/check:
+    $ref: paths/mappings.yaml#/topicHintsCheck
   /settings:
     $ref: paths/settings.yaml#/settings
   /notices:
     $ref: paths/notices.yaml#/notices
   /houses:
     $ref: paths/houses.yaml#/houses
+  /houses/services:
+    $ref: paths/houses.yaml#/houseServices
   /channel/events:
     $ref: paths/channel.yaml#/events
   /channel/outbox:
