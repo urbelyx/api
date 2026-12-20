@@ -199,3 +199,32 @@ take:
         $ref: ../openapi.yaml#/components/responses/Conflict
       default:
         $ref: ../openapi.yaml#/components/responses/Error
+workload:
+  get:
+    operationId: getTaskWorkload
+    summary: "Нагрузка исполнителей службы: кому назначить"
+    description: |
+      Сотрудники службы с числом открытых задач и отметкой «на смене сейчас». Дежурные первыми, затем по нагрузке.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - name: serviceId
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Нагрузка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-flow.yaml#/Workload
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

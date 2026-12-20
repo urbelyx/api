@@ -6,7 +6,7 @@ houses:
     description: |
       Поиск по словам адреса без учёта сокращений («ул.», «д.», «г.») и регистра. Без `q` — первые дома по адресу.
     tags: [houses]
-    x-permission: tasks.view
+    x-permission: services.view
     parameters:
       - name: q
         in: query

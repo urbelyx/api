@@ -133,3 +133,27 @@ TaskCounts:
     mine:
       type: integer
       description: Открытые, назначенные мне
+Workload:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [personId, name, position, onDuty, open, inProgress]
+        properties:
+          personId:
+            $ref: common.yaml#/Id
+          name:
+            type: string
+          position:
+            $ref: people.yaml#/Position
+          onDuty:
+            type: boolean
+            description: На смене по графику сейчас
+          open:
+            type: integer
+            description: Открытые задачи (назначена и в работе)
+          inProgress:
+            type: integer
