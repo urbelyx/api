@@ -1,0 +1,134 @@
+# Отключение и подключение электроэнергии должникам (docs старой системы: power-jobs). Право power.manage.
+candidates:
+  get:
+    operationId: listPowerCandidates
+    summary: "Кого отключить или подключить"
+    description: |
+      Считаются из последнего снимка долгов, не хранятся. К отключению — долг от 3 месяцев и свет не отключён;
+      к подключению — свет отключён, а долга за прошлые месяцы нет.
+    tags: [power]
+    x-permission: power.manage
+    parameters:
+      - name: kind
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/power.yaml#/PowerKind
+      - name: serviceId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Кандидаты
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/power.yaml#/PowerCandidatePage
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+jobs:
+  get:
+    operationId: listPowerJobs
+    summary: "Задачи по электроэнергии"
+    description: "state: open — в работе; reported — электромонтёр сообщил результат, не внесено в учётную систему; entered — внесено; all"
+    tags: [power]
+    x-permission: power.manage
+    parameters:
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum: [open, reported, entered, all]
+          default: all
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Задачи
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/power.yaml#/PowerJobPage
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: createPowerJob
+    summary: "Выдать задачу электромонтёру"
+    description: |
+      Задача в службу дома (ЖЭУ) с видом работ «Приостановление/Возобновление электроснабжения», срок 5 и 2 дня.
+      Жителю ничего не отправляется, в учётную систему ничего не пишется. По одному помещению — одна открытая задача.
+    tags: [power]
+    x-permission: power.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/power.yaml#/PowerJobInput
+    responses:
+      '201':
+        description: Задача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+entered:
+  post:
+    operationId: markPowerJobEntered
+    summary: "Внесено в учётную систему"
+    tags: [power]
+    x-permission: power.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Задача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/power.yaml#/PowerJob
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

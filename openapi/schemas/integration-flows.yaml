@@ -74,6 +74,12 @@ Debt:
       minimum: 0
       maximum: 600
       description: Сколько месяцев долг не гасится, если внешняя система это знает
+    powerOffSince:
+      type:
+        - string
+        - 'null'
+      format: date
+      description: С какого дня по внешней системе у помещения отключена электроэнергия (за долг)
 CallBatch:
   allOf:
     - $ref: integration.yaml#/BatchMeta

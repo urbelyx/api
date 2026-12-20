@@ -194,6 +194,11 @@ Task:
         - string
         - 'null'
       description: Что сделано (при выполнении или при закрытии без выезда)
+    fieldWork:
+      oneOf:
+        - $ref: power.yaml#/FieldWork
+        - type: 'null'
+      description: Есть у задач по электроэнергии (отключить/подключить) — что сделать и что вернуть
     resolution:
       oneOf:
         - $ref: task-flow.yaml#/TaskResolutionKind
@@ -253,6 +258,9 @@ TaskComplete:
       type: string
       maxLength: 2000
       description: Что сделано. Фото — отдельным запросом `POST /tasks/{taskId}/photos` до отметки. Каждая отметка сохраняется отдельной записью (`GET /tasks/{taskId}/notes`)
+    fieldResult:
+      $ref: power.yaml#/FieldResult
+      description: Для задач по электроэнергии обязателен
     expectedVersion:
       $ref: task-flow.yaml#/ExpectedVersion
 TaskCancel:
