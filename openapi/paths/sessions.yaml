@@ -1,0 +1,121 @@
+mySessions:
+  get:
+    operationId: listMySessions
+    summary: "Мои входы (устройства)"
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Действующие входы, новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/sessions.yaml#/SessionList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+mySession:
+  delete:
+    operationId: endMySession
+    summary: "Завершить свой вход на другом устройстве"
+    tags: [auth]
+    x-permission: self.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/SessionId
+    responses:
+      '204':
+        description: Вход завершён, уведомления на то устройство больше не идут
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+personSessions:
+  get:
+    operationId: listPersonSessions
+    summary: "Входы сотрудника (устройства)"
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '200':
+        description: Действующие входы, новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/sessions.yaml#/SessionList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  delete:
+    operationId: endPersonSessions
+    summary: "Завершить все входы сотрудника (потерян телефон)"
+    description: Пароль не меняется. Если пароль мог узнать посторонний — ещё и выдать временный пароль
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '204':
+        description: Все входы завершены
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+personSession:
+  delete:
+    operationId: endPersonSession
+    summary: "Завершить один вход сотрудника"
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+      - $ref: ../openapi.yaml#/components/parameters/SessionId
+    responses:
+      '204':
+        description: Вход завершён
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+personLogins:
+  get:
+    operationId: listPersonLogins
+    summary: "Попытки входа сотрудника за 30 дней"
+    description: Чтобы заметить подбор пароля. Попытки с несуществующим логином не записываются (не к кому)
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+    responses:
+      '200':
+        description: Попытки, новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/sessions.yaml#/LoginEventList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

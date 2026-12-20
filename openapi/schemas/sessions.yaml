@@ -1,0 +1,57 @@
+# Входы сотрудника (устройства) и журнал попыток входа. Адрес хранится 30 дней.
+SessionInfo:
+  type: object
+  required: [id, client, createdAt, expiresAt, current]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    client:
+      type: string
+      enum: [web, android]
+    createdAt:
+      type: string
+      format: date-time
+    expiresAt:
+      type: string
+      format: date-time
+    lastSeenAt:
+      type: [string, 'null']
+      format: date-time
+      description: Последний запрос (с точностью до 5 минут)
+    ip:
+      type: [string, 'null']
+      description: Адрес последнего запроса (первого, если запросов не было); через 30 дней стирается
+    current:
+      type: boolean
+      description: Это вход, с которого сделан запрос
+SessionList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/SessionInfo'
+LoginEvent:
+  type: object
+  required: [at, result]
+  properties:
+    at:
+      type: string
+      format: date-time
+    result:
+      type: string
+      description: success — вошёл; wrong_password — неверный пароль; locked — вход закрыт после ошибок
+      enum: [success, wrong_password, locked]
+    client:
+      type: [string, 'null']
+    ip:
+      type: [string, 'null']
+LoginEventList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/LoginEvent'
