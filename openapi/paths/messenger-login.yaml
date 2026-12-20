@@ -189,7 +189,9 @@ personTest:
   post:
     operationId: testPersonMessenger
     summary: "Проверить MAX сотрудника"
-    description: Бот пишет сотруднику проверочное сообщение в его MAX. Не привязан — 404; бота нет — сообщение ждёт в очереди.
+    description: |
+      Бот пишет сотруднику проверочное сообщение в его MAX. Не привязан — 404; связан до 0.25 (чат неизвестен) —
+      409 `messenger_relink_required` (сотрудник связывает MAX заново); бота нет — сообщение ждёт в очереди.
     tags: [people]
     x-permission: people.manage
     parameters:
@@ -210,6 +212,8 @@ personTest:
         $ref: ../responses.yaml#/Unauthorized
       '403':
         $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
       '404':
         $ref: ../responses.yaml#/NotFound
       default:
