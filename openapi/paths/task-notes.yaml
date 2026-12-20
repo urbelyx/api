@@ -1,0 +1,58 @@
+# Записи к задаче: промежуточные отчёты исполнителя и все отчёты о выполнении.
+notes:
+  get:
+    operationId: listTaskNotes
+    summary: "Отчёты и записи по задаче"
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Записи
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-flow.yaml#/TaskNoteList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: addTaskNote
+    summary: "Промежуточный отчёт"
+    description: |
+      Исполнитель (или мастер службы) пишет, как идёт работа, не меняя статус задачи и её версию.
+      Только у задачи в работе: назначенной или начатой. Попадает в историю как `note`.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskNoteInput
+    responses:
+      '201':
+        description: Запись добавлена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-flow.yaml#/TaskNote
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

@@ -64,7 +64,8 @@ TaskHistoryItem:
     action:
       type: string
       description: |
-        created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate
+        created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
+        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -162,3 +163,44 @@ Workload:
             description: Открытые задачи (назначена и в работе)
           inProgress:
             type: integer
+TaskNoteInput:
+  type: object
+  required: [text]
+  properties:
+    text:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      description: Что сделано или чего ждём (например, «заменил вентиль, жду прокладку»)
+TaskNote:
+  type: object
+  description: |
+    Запись к задаче. `progress` — промежуточный отчёт исполнителя; `complete` — отчёт при отметке
+    «выполнено» (каждая попытка отдельно); `return` — причина возврата на доработку.
+  required: [id, kind, text, authorId, authorName, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    kind:
+      type: string
+      enum: [progress, complete, return]
+    text:
+      type: string
+    authorId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    authorName:
+      type: [string, 'null']
+    createdAt:
+      type: string
+      format: date-time
+TaskNoteList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      description: Старые сверху
+      items:
+        $ref: '#/TaskNote'
