@@ -19,6 +19,22 @@ myDevice:
         $ref: ../responses.yaml#/Unauthorized
       default:
         $ref: ../responses.yaml#/Error
+resetMyDevice:
+  post:
+    operationId: resetTrustedDevice
+    summary: "Секрет для кодов потерян (очистили данные): телефон снова ждёт подтверждения"
+    description: После нового подтверждения GET /me/trusted-device отдаст новый секрет.
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '204':
+        description: Телефон снова ждёт подтверждения
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
 loginRequests:
   get:
     operationId: listLoginRequests
@@ -45,7 +61,7 @@ loginRequest:
     operationId: decideLoginRequest
     summary: "Ответить на вход в панель: «Да, это я» или «Нет»"
     description: |
-      Только с доверенного телефона. «Нет» пишется в журнал и закрывает этот вход.
+      Только с доверенного телефона. «Нет» или не то число — вход отклонён, запись в журнал.
     tags: [auth]
     x-permission: self.view
     parameters:

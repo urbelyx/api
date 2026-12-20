@@ -69,6 +69,8 @@ paths:
     $ref: paths/trusted-device.yaml#/confirm
   /me/trusted-device:
     $ref: paths/trusted-device.yaml#/myDevice
+  /me/trusted-device/reset:
+    $ref: paths/trusted-device.yaml#/resetMyDevice
   /me/login-requests:
     $ref: paths/trusted-device.yaml#/loginRequests
   /me/login-requests/{requestId}:
