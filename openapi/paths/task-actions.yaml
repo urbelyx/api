@@ -6,6 +6,7 @@ assign:
     x-permission: tasks.assign
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
     requestBody:
       required: true
       content:
@@ -39,6 +40,13 @@ start:
     x-permission: tasks.complete
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskVersionCheck
     responses:
       '200':
         description: Задача в работе
@@ -64,6 +72,7 @@ complete:
     x-permission: tasks.complete
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
     requestBody:
       required: true
       content:
@@ -97,6 +106,13 @@ confirm:
     x-permission: tasks.confirm
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskVersionCheck
     responses:
       '200':
         description: Задача закрыта
@@ -124,6 +140,7 @@ classify:
     x-permission: tasks.assign
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
     requestBody:
       required: true
       content:
@@ -157,6 +174,7 @@ cancel:
     x-permission: tasks.cancel
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
     requestBody:
       required: true
       content:

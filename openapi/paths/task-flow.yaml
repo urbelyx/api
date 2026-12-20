@@ -1,0 +1,201 @@
+# Ход задачи: счётчики, история, закрытие без выезда, передача, возврат, «взять себе».
+counts:
+  get:
+    operationId: countTasks
+    summary: "Счётчики вкладок списка задач"
+    description: |
+      Числа по своим правам, без «тихих» задач. Отбор serviceId — только по одной службе.
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - name: serviceId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Ответ
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-flow.yaml#/TaskCounts
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+history:
+  get:
+    operationId: getTaskHistory
+    summary: "История задачи: кто, что и когда сделал"
+    description: |
+      Из журнала действий, старые сверху. Текстов обращения и телефонов в истории нет.
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Ответ
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-flow.yaml#/TaskHistory
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+resolve:
+  post:
+    operationId: resolveTask
+    summary: "Закрыть без выезда"
+    description: |
+      Когда работа не нужна: консультация или решено по телефону. Из статусов new и assigned.
+      Повтор или ошибка — это отмена (`cancel`), устная передача аварийной — передача (`transfer`).
+    tags: [tasks]
+    x-permission: tasks.resolve
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskResolve
+    responses:
+      '200':
+        description: Задача закрыта без выезда
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+transfer:
+  post:
+    operationId: transferTask
+    summary: "Передать в другую службу"
+    description: |
+      Из new, assigned, in_progress. Исполнитель снимается, задача доставляется по порядку новой службы.
+      Право tasks.assign нужно над прежней и над новой службой. Срок прежний, если вид работ не меняется.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskTransfer
+    responses:
+      '200':
+        description: Задача передана
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+return:
+  post:
+    operationId: returnTask
+    summary: "Вернуть на доработку"
+    description: |
+      Из done обратно тому же исполнителю (статус assigned) с причиной. Срок не продлевается.
+    tags: [tasks]
+    x-permission: tasks.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskReturn
+    responses:
+      '200':
+        description: Задача возвращена исполнителю
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+take:
+  post:
+    operationId: takeTask
+    summary: "Взять задачу себе"
+    description: |
+      Новая задача без исполнителя из очереди службы, в которой состоит сотрудник. Становится назначенной ему.
+      Если её уже взял или назначили другому — 409.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskVersionCheck
+    responses:
+      '200':
+        description: Задача назначена мне
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

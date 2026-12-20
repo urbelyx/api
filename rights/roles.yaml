@@ -14,6 +14,7 @@
     - { permission: tasks.view, scope: org }
     - { permission: tasks.create, scope: org }
     - { permission: tasks.assign, scope: org }
+    - { permission: tasks.resolve, scope: org }
     - { permission: tasks.cancel, scope: org }
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
@@ -37,6 +38,7 @@
     - { permission: tasks.create, scope: service }
     - { permission: tasks.assign, scope: service }
     - { permission: tasks.confirm, scope: service }
+    - { permission: tasks.resolve, scope: service }
     - { permission: tasks.cancel, scope: service }
     - { permission: journal.view, scope: service }
     - { permission: people.manage, scope: service }
@@ -45,11 +47,10 @@
     - { permission: duty.manage, scope: service }
 - code: director
   title: Директор
+  # Только следит (владелец, 18.12): задачи не создаёт, не закрывает и не отменяет.
   grants:
     - { permission: self.view, scope: own }
     - { permission: tasks.view, scope: org }
-    - { permission: tasks.confirm, scope: org }
-    - { permission: tasks.cancel, scope: org }
     - { permission: debts.view, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.manage, scope: org }

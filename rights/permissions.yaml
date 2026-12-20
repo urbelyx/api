@@ -19,6 +19,9 @@
 - code: tasks.confirm
   title: Подтверждать выполнение и закрывать
   scopes: [service, org]
+- code: tasks.resolve
+  title: Закрывать без выезда (консультация, решено по телефону)
+  scopes: [service, org]
 - code: tasks.cancel
   title: Отменять задачи
   scopes: [service, org]
