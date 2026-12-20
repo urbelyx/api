@@ -22,13 +22,13 @@ login:
             schema:
               $ref: ../schemas/auth.yaml#/Session
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '429':
-        $ref: ../openapi.yaml#/components/responses/Locked
+        $ref: ../responses.yaml#/Locked
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 logout:
   post:
     operationId: logout
@@ -39,11 +39,11 @@ logout:
       '204':
         description: Выход выполнен
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 password:
   post:
     operationId: changePassword
@@ -62,13 +62,13 @@ password:
       '204':
         description: Пароль изменён, остальные входы закрыты
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 credentials:
   put:
     operationId: setCredentials
@@ -90,14 +90,14 @@ credentials:
       '204':
         description: Логин и временный пароль заданы
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       '404':
-        $ref: ../openapi.yaml#/components/responses/NotFound
+        $ref: ../responses.yaml#/NotFound
       '409':
-        $ref: ../openapi.yaml#/components/responses/Conflict
+        $ref: ../responses.yaml#/Conflict
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error

@@ -13,11 +13,11 @@ settings:
             schema:
               $ref: ../schemas/settings.yaml#/OrgSettings
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
   patch:
     operationId: updateOrgSettings
     summary: "Изменить настройки организации"
@@ -37,10 +37,10 @@ settings:
             schema:
               $ref: ../schemas/settings.yaml#/OrgSettings
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error

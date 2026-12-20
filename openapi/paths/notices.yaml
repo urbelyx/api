@@ -13,8 +13,8 @@ notices:
             schema:
               $ref: ../schemas/notices.yaml#/HouseNoticeList
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error

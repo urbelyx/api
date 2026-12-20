@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.12.0
+  version: 0.13.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -56,6 +56,10 @@ paths:
     $ref: paths/auth.yaml#/password
   /me:
     $ref: paths/rights.yaml#/me
+  /me/sessions:
+    $ref: paths/sessions.yaml#/mySessions
+  /me/sessions/{sessionId}:
+    $ref: paths/sessions.yaml#/mySession
   /me/device:
     $ref: paths/app.yaml#/device
   /app/version:
@@ -66,6 +70,12 @@ paths:
     $ref: paths/people.yaml#/people
   /people/{personId}:
     $ref: paths/people.yaml#/person
+  /people/{personId}/sessions:
+    $ref: paths/sessions.yaml#/personSessions
+  /people/{personId}/sessions/{sessionId}:
+    $ref: paths/sessions.yaml#/personSession
+  /people/{personId}/logins:
+    $ref: paths/sessions.yaml#/personLogins
   /people/{personId}/credentials:
     $ref: paths/auth.yaml#/credentials
   /services:
@@ -205,6 +215,12 @@ components:
       required: true
       schema:
         $ref: schemas/common.yaml#/Id
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
     PhotoId:
       name: photoId
       in: path
@@ -235,64 +251,3 @@ components:
         minimum: 1
         maximum: 200
         default: 50
-  responses:
-    Error:
-      description: Ошибка
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    Unauthorized:
-      description: Нет входа или ключ просрочен
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    Forbidden:
-      description: Нет права на действие
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    BadRequest:
-      description: Неверные данные запроса
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    Conflict:
-      description: Действие нельзя выполнить в текущем состоянии записи
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    Locked:
-      description: Вход по этому логину временно закрыт после неверных попыток
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    TooLarge:
-      description: Файл больше допустимого
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    BadMediaType:
-      description: Не тот вид файла (нужен JPEG или PNG)
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error
-    UpdateRequired:
-      description: Эта сборка приложения больше не обслуживается — нужно обновиться
-      content:
-        application/json:
-          schema:
-            $ref: schemas/app.yaml#/UpdateRequired
-    NotFound:
-      description: Не найдено в своей организации
-      content:
-        application/json:
-          schema:
-            $ref: schemas/common.yaml#/Error

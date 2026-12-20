@@ -114,11 +114,11 @@ tasks:
             schema:
               $ref: ../schemas/tasks.yaml#/TaskPage
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
   post:
     operationId: createTask
     summary: "Создать задачу вручную"
@@ -143,15 +143,15 @@ tasks:
             schema:
               $ref: ../schemas/tasks.yaml#/Task
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       '409':
-        $ref: ../openapi.yaml#/components/responses/Conflict
+        $ref: ../responses.yaml#/Conflict
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 task:
   get:
     operationId: getTask
@@ -168,10 +168,10 @@ task:
             schema:
               $ref: ../schemas/tasks.yaml#/Task
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       '404':
-        $ref: ../openapi.yaml#/components/responses/NotFound
+        $ref: ../responses.yaml#/NotFound
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error

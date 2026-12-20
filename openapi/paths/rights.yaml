@@ -12,11 +12,11 @@ me:
             schema:
               $ref: ../schemas/rights.yaml#/Me
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '426':
-        $ref: ../openapi.yaml#/components/responses/UpdateRequired
+        $ref: ../responses.yaml#/UpdateRequired
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 catalog:
   get:
     operationId: getRightsCatalog
@@ -31,6 +31,6 @@ catalog:
             schema:
               $ref: ../schemas/rights.yaml#/Catalog
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
