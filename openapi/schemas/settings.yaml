@@ -1,7 +1,7 @@
 # Настройки организации.
 OrgSettings:
   type: object
-  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles]
+  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -22,6 +22,18 @@ OrgSettings:
       description: Окно времени для «возможной аварии», в минутах
     secondFactorRoles:
       $ref: '#/SecondFactorRoles'
+    messengerLogin:
+      type: boolean
+      default: false
+      description: Вход сотрудников в приложение через MAX (сотрудник заранее связывает свой MAX в профиле)
+    aiSuggestions:
+      type: boolean
+      default: false
+      description: Подсказки помощника к задачам (вид работ, служба, текст отчёта); человек принимает или отклоняет
+    residentReplies:
+      type: boolean
+      default: false
+      description: Ответ жителю из карточки задачи (только задачам из чата MAX, отправляет бот)
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -38,6 +50,12 @@ OrgSettingsUpdate:
       maximum: 1440
     secondFactorRoles:
       $ref: '#/SecondFactorRoles'
+    messengerLogin:
+      type: boolean
+    aiSuggestions:
+      type: boolean
+    residentReplies:
+      type: boolean
 SecondFactorRoles:
   type: array
   uniqueItems: true

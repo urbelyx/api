@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.22.0
+  version: 0.23.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -95,6 +95,18 @@ paths:
     $ref: paths/sessions.yaml#/mySession
   /me/device:
     $ref: paths/app.yaml#/device
+  /auth/messenger/channels:
+    $ref: paths/messenger-login.yaml#/channels
+  /auth/messenger/start:
+    $ref: paths/messenger-login.yaml#/start
+  /auth/messenger/poll:
+    $ref: paths/messenger-login.yaml#/poll
+  /me/messenger:
+    $ref: paths/messenger-login.yaml#/myLinks
+  /me/messenger/{channel}:
+    $ref: paths/messenger-login.yaml#/myLink
+  /people/{personId}/messenger/{channel}:
+    $ref: paths/messenger-login.yaml#/personLink
   /app/version:
     $ref: paths/app.yaml#/version
   /rights/catalog:

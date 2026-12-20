@@ -1,0 +1,93 @@
+# Вход сотрудника через MAX и привязка MAX к сотруднику (как в старом приложении). Включается галочкой
+# организации messengerLogin; без неё бот отвечает «вход через MAX выключен», а приложение получает 403.
+MessengerChannel:
+  type: string
+  enum: [max]
+MessengerChannelList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      description: Каналы, через которые можно войти (пусто — вход через мессенджер не настроен на сервере)
+      items:
+        type: object
+        required: [channel, title, botUrl]
+        properties:
+          channel:
+            $ref: '#/MessengerChannel'
+          title:
+            type: string
+          botUrl:
+            type: string
+            description: Адрес бота; ссылка входа — botUrl + `?start=` + start из ответа
+MessengerLoginStart:
+  type: object
+  required: [channel]
+  properties:
+    channel:
+      $ref: '#/MessengerChannel'
+    deviceId:
+      type: string
+      minLength: 16
+      maxLength: 128
+    deviceName:
+      type: string
+      maxLength: 100
+MessengerLoginStarted:
+  type: object
+  required: [requestToken, start, link, expiresAt]
+  properties:
+    requestToken:
+      type: string
+      description: Хранится только в приложении; им же спрашивают, подтвердил ли сотрудник вход
+    start:
+      type: string
+      description: Параметр ссылки (`login_` и 8 цифр)
+    link:
+      type: string
+      description: Готовая ссылка на бота
+    expiresAt:
+      type: string
+      format: date-time
+MessengerLoginPoll:
+  type: object
+  required: [requestToken]
+  properties:
+    requestToken:
+      type: string
+      maxLength: 100
+MessengerLoginPending:
+  type: object
+  required: [state]
+  properties:
+    state:
+      type: string
+      enum: [pending]
+MessengerLinkCode:
+  type: object
+  required: [start, link, expiresAt]
+  properties:
+    start:
+      type: string
+      description: Параметр ссылки (`link_` и 8 цифр)
+    link:
+      type: string
+    expiresAt:
+      type: string
+      format: date-time
+MessengerLinkList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [channel, linkedAt]
+        properties:
+          channel:
+            $ref: '#/MessengerChannel'
+          linkedAt:
+            type: string
+            format: date-time
