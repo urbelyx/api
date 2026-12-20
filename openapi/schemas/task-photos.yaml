@@ -1,0 +1,33 @@
+# Фото к задаче: снимает исполнитель, видят те, кто видит задачу. Жителям не отправляются.
+TaskPhoto:
+  type: object
+  required: [id, taskId, authorId, contentType, sizeBytes, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    taskId:
+      $ref: common.yaml#/Id
+    authorId:
+      $ref: common.yaml#/Id
+    authorName:
+      type: string
+    contentType:
+      type: string
+      enum: [image/jpeg, image/png]
+    sizeBytes:
+      type: integer
+      minimum: 1
+    createdAt:
+      type: string
+      format: date-time
+TaskPhotoList:
+  type: object
+  required: [items, limit]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/TaskPhoto'
+    limit:
+      type: integer
+      description: Сколько фото можно приложить к одной задаче

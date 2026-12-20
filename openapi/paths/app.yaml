@@ -1,0 +1,65 @@
+device:
+  put:
+    operationId: registerDevice
+    summary: "Получать уведомления на этот телефон"
+    description: |
+      Ключ устройства привязывается к текущему входу. После выхода, смены пароля или окончания входа
+      уведомления на это устройство больше не идут. Повтор с тем же ключом безопасен.
+      Уведомления только о работе (без адресов, телефонов и текста жителей) и только сотрудникам.
+    tags: [rights]
+    x-permission: self.view
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/app.yaml#/DeviceRegistration
+    responses:
+      '204':
+        description: Устройство записано
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  delete:
+    operationId: unregisterDevice
+    summary: "Больше не получать уведомления на этот телефон"
+    tags: [rights]
+    x-permission: self.view
+    responses:
+      '204':
+        description: Устройство убрано
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+version:
+  get:
+    operationId: getAppVersion
+    summary: "Последняя и минимальная версия приложения"
+    description: Открыт без входа — приложение проверяет версию до входа
+    tags: [system]
+    security: []
+    x-public: true
+    parameters:
+      - name: platform
+        in: query
+        schema:
+          type: string
+          enum: [android]
+          default: android
+    responses:
+      '200':
+        description: Сведения о версиях
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/app.yaml#/AppVersion
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
