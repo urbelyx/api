@@ -252,7 +252,7 @@ TaskComplete:
     note:
       type: string
       maxLength: 2000
-      description: Что сделано. Фото — отдельным запросом `POST /tasks/{taskId}/photos` до отметки
+      description: Что сделано. Фото — отдельным запросом `POST /tasks/{taskId}/photos` до отметки. Каждая отметка сохраняется отдельной записью (`GET /tasks/{taskId}/notes`)
     expectedVersion:
       $ref: task-flow.yaml#/ExpectedVersion
 TaskCancel:
