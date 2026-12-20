@@ -84,3 +84,12 @@ Limit:
     minimum: 1
     maximum: 200
     default: 50
+MinMonths:
+  name: minMonths
+  in: query
+  description: С какой просрочки (месяцев) считать должником
+  schema:
+    type: integer
+    minimum: 0
+    maximum: 120
+    default: 1
