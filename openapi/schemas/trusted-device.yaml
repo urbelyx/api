@@ -13,7 +13,7 @@ TrustedDeviceState:
       type: [string, 'null']
     waitingFor:
       type: [string, 'null']
-      description: Кто может подтвердить (должность и имя), например «Начальник участка ЖЭУ-1: Иванов И. И.»
+      description: "Кто может подтвердить (должность и имя), например «Начальник участка ЖЭУ-1: Иванов И. И.»"
     message:
       type: string
       description: Готовая строка для экрана (что происходит и что делать)
