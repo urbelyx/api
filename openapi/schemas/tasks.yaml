@@ -64,6 +64,9 @@ TaskCreate:
       type: string
       maxLength: 32
       description: Видят только те, кому нужен для связи
+    servicePhone:
+      type: [string, 'null']
+      description: Телефон службы задачи («Позвонить в ЖЭУ»)
     serviceId:
       $ref: common.yaml#/Id
 Task:

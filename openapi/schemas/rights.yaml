@@ -23,6 +23,9 @@ Me:
       $ref: common.yaml#/Id
     name:
       type: string
+    login:
+      type: [string, 'null']
+      description: Логин для входа (показывать людям вместо внутреннего номера); null — входа по паролю нет
     roles:
       type: array
       items:

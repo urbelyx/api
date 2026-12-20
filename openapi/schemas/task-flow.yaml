@@ -166,6 +166,16 @@ Workload:
             description: Открытые задачи (назначена и в работе)
           inProgress:
             type: integer
+          overdue:
+            type: integer
+            description: Открытые задачи сотрудника с прошедшим сроком
+          review:
+            type: integer
+            description: Выполненные, ждут проверки начальником
+          absentUntil:
+            type: [string, 'null']
+            format: date-time
+            description: До какого времени отсутствует (null — не отсутствует или «не на связи» без срока)
 TaskNoteInput:
   type: object
   required: [text]

@@ -36,7 +36,7 @@ MessengerLoginStart:
       maxLength: 100
 MessengerLoginStarted:
   type: object
-  required: [requestToken, start, link, expiresAt]
+  required: [requestToken, start, link, matchCode, expiresAt]
   properties:
     requestToken:
       type: string
@@ -47,6 +47,10 @@ MessengerLoginStarted:
     link:
       type: string
       description: Готовая ссылка на бота
+    matchCode:
+      type: string
+      pattern: '^\\d{2}$'
+      description: Число, которое приложение показывает; в боте сотрудник нажимает это же число из трёх (защита от чужой ссылки)
     expiresAt:
       type: string
       format: date-time
@@ -90,4 +94,22 @@ MessengerLinkList:
             $ref: '#/MessengerChannel'
           linkedAt:
             type: string
+            format: date-time
+PersonMessengerList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [channel, linkedAt]
+        properties:
+          channel:
+            $ref: '#/MessengerChannel'
+          linkedAt:
+            type: string
+            format: date-time
+          lastTestAt:
+            type: [string, 'null']
             format: date-time
