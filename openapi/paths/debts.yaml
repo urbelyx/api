@@ -77,3 +77,57 @@ houses:
         $ref: ../responses.yaml#/Forbidden
       default:
         $ref: ../responses.yaml#/Error
+premises:
+  get:
+    operationId: listDebtPremises
+    summary: "Должники по квартирам"
+    description: |
+      Помещения с долгом из последнего снимка, страницами — как раздел «Должники» старого приложения.
+      Без ФИО и номеров лицевых счетов. По умолчанию самые большие долги сверху.
+    tags: [debts]
+    x-permission: debts.view
+    parameters:
+      - $ref: ../parameters.yaml#/MinMonths
+      - name: houseId
+        in: query
+        description: Только один дом
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: serviceId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: q
+        in: query
+        description: Слова адреса; номер квартиры через «кв» (`ленина 5 кв 12`)
+        schema:
+          type: string
+          maxLength: 100
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum: [amount, months, address]
+          default: amount
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Помещения
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/debts.yaml#/PremiseDebtPage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error

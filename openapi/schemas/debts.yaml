@@ -117,3 +117,37 @@ HouseDebtPage:
     total:
       type: integer
       description: Сколько домов подходит под отбор
+PremiseDebt:
+  type: object
+  description: Долг одного помещения. Без ФИО и номера лицевого счёта.
+  required: [houseId, address, premise, serviceName, amount, months]
+  properties:
+    houseId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    address:
+      type: string
+      description: Адрес дома; пусто — дом не найден в реестре
+    premise:
+      type: [string, 'null']
+      description: Квартира или помещение
+    serviceName:
+      type: [string, 'null']
+    amount:
+      $ref: '#/Money'
+    months:
+      type: integer
+      description: Месяцев просрочки
+PremiseDebtPage:
+  type: object
+  required: [period, items, total]
+  properties:
+    period:
+      type: [string, 'null']
+    items:
+      type: array
+      items:
+        $ref: '#/PremiseDebt'
+    total:
+      type: integer
