@@ -5,7 +5,8 @@ login:
     description: |
       Неверный логин и неверный пароль дают одинаковый ответ.
       После 5 неверных паролей (или кодов второго шага) подряд вход по этому логину закрыт на 15 минут.
-      Если подключён второй шаг: без `code` — 401 `second_factor_required`, с неверным — 401 `invalid_code`.
+      Второй шаг (панель): без `code` — 202 `LoginChallenge` (ждать подтверждения в приложении Urbelyx),
+      с неверным кодом — 401 `invalid_code`; нет способа подтвердить — 403 `trusted_device_required`.
     tags: [auth]
     security: []
     x-public: true
@@ -22,10 +23,18 @@ login:
           application/json:
             schema:
               $ref: ../schemas/auth.yaml#/Session
+      '202':
+        description: Нужен второй шаг — подтверждение в приложении Urbelyx или код
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/trusted-device.yaml#/LoginChallenge
       '400':
         $ref: ../responses.yaml#/BadRequest
       '401':
         $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
       '429':
         $ref: ../responses.yaml#/Locked
       default:
