@@ -24,10 +24,10 @@ notes:
     operationId: addTaskNote
     summary: "Промежуточный отчёт"
     description: |
-      Исполнитель (или мастер службы) пишет, как идёт работа, не меняя статус задачи и её версию.
-      Только у задачи в работе: назначенной или начатой. Попадает в историю как `note`.
+      Исполнитель (tasks.complete) или проверяющий — мастер, начальник участка (tasks.confirm) — пишет, как идёт работа,
+      не меняя статус задачи и её версию. Только у задачи в работе: назначенной или начатой. Попадает в историю как `note`.
     tags: [tasks]
-    x-permission: tasks.complete
+    x-permission: tasks.view
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
       - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
