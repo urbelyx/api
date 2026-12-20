@@ -1,0 +1,79 @@
+# Долги по последнему полному снимку учётной системы. Только сводки по домам и участкам.
+summary:
+  get:
+    operationId: getDebtSummary
+    summary: "Сводка долгов"
+    description: |
+      По последнему действующему снимку долгов. Переплата считается отдельно и не уменьшает долг.
+      Должник — счёт с долгом больше нуля и просрочкой не меньше `minMonths` (по умолчанию 1:
+      начисление текущего месяца ещё не долг).
+    tags: [debts]
+    x-permission: debts.view
+    parameters:
+      - $ref: ../parameters.yaml#/MinMonths
+    responses:
+      '200':
+        description: Сводка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/debts.yaml#/DebtSummary
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+houses:
+  get:
+    operationId: listDebtHouses
+    summary: "Долги по домам"
+    description: Дома с должниками, страницами. Без квартир и номеров счетов.
+    tags: [debts]
+    x-permission: debts.view
+    parameters:
+      - $ref: ../parameters.yaml#/MinMonths
+      - name: serviceId
+        in: query
+        description: Только дома участка
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: noService
+        in: query
+        description: Только дома без участка
+        schema:
+          type: boolean
+      - name: q
+        in: query
+        description: Слова адреса
+        schema:
+          type: string
+          maxLength: 100
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum: [amount, debtors, address]
+          default: amount
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Дома
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/debts.yaml#/HouseDebtPage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error

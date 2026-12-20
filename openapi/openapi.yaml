@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.16.0
+  version: 0.17.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -52,6 +52,8 @@ tags:
     description: |
       Канал жителей (мессенджер MAX). Бот входит ключом организации (роль `messenger`), передаёт
       события жителей и забирает из очереди ответы. Диалог, справку и создание заявки ведёт ядро.
+  - name: debts
+    description: Долги жителей из учётной системы — сводки по домам и участкам, без личных данных
   - name: reference
     description: Справка бота — готовые ответы организации на общие вопросы жителей
 paths:
@@ -211,6 +213,10 @@ paths:
     $ref: paths/channel.yaml#/outbox
   /channel/outbox/{messageId}/result:
     $ref: paths/channel.yaml#/outboxResult
+  /debts/summary:
+    $ref: paths/debts.yaml#/summary
+  /debts/houses:
+    $ref: paths/debts.yaml#/houses
   /reference/topics:
     $ref: paths/reference.yaml#/topics
   /reference/topics/{code}:
@@ -237,3 +243,4 @@ components:
     Cursor: { $ref: 'parameters.yaml#/Cursor' }
     IdempotencyKey: { $ref: 'parameters.yaml#/IdempotencyKey' }
     Limit: { $ref: 'parameters.yaml#/Limit' }
+    MinMonths: { $ref: 'parameters.yaml#/MinMonths' }
