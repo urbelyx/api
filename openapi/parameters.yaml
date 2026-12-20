@@ -1,0 +1,86 @@
+# Общие параметры запросов.
+PersonId:
+  name: personId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+ServiceId:
+  name: serviceId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+ShiftId:
+  name: shiftId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+WorkTypeId:
+  name: workTypeId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+TaskId:
+  name: taskId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+LoginRequestId:
+  name: requestId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+DeviceId:
+  name: deviceId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+DeviceStateFilter:
+  name: state
+  in: query
+  schema:
+    type: string
+    enum: [pending, approved, all]
+    default: pending
+SessionId:
+  name: sessionId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+PhotoId:
+  name: photoId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
+Cursor:
+  name: cursor
+  in: query
+  description: Метка продолжения списка из прошлого ответа
+  schema:
+    type: string
+IdempotencyKey:
+  name: Idempotency-Key
+  in: header
+  description: |
+    Ключ операции (8–100 знаков, например UUID), чтобы повтор после обрыва связи не выполнил действие дважды.
+    Повтор с тем же ключом возвращает первый ответ. Тот же ключ для другого действия или от другого сотрудника — 409
+  schema:
+    type: string
+    minLength: 8
+    maxLength: 100
+Limit:
+  name: limit
+  in: query
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 200
+    default: 50

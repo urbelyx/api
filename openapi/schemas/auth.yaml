@@ -18,6 +18,15 @@ LoginRequest:
       $ref: '#/Client'
     code:
       $ref: second-factor.yaml#/Code
+    deviceId:
+      type: string
+      minLength: 16
+      maxLength: 100
+      description: Приложение — случайный номер установки (хранится в защищённом хранилище телефона)
+    deviceName:
+      type: string
+      maxLength: 100
+      description: Название телефона для начальника, например «Samsung A52»
 Session:
   type: object
   required: [token, expiresAt, mustChangePassword, mustSetUpSecondFactor]
@@ -31,6 +40,10 @@ Session:
     mustChangePassword:
       type: boolean
       description: Пароль временный — до смены доступны только смена пароля, выход и «кто я»
+    deviceApproval:
+      type: string
+      enum: [not_required, pending, approved, none]
+      description: Приложение — подтверждён ли телефон (см. GET /me/trusted-device)
     mustSetUpSecondFactor:
       type: boolean
       description: Для роли обязателен второй шаг, а он не подключён — до подключения доступны только «кто я», выход, смена пароля и /auth/second-factor/*

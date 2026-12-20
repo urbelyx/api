@@ -26,3 +26,7 @@ CodeLogin:
     client:
       type: string
       enum: [android]
+    deviceId:
+      $ref: auth.yaml#/LoginRequest/properties/deviceId
+    deviceName:
+      $ref: auth.yaml#/LoginRequest/properties/deviceName

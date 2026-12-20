@@ -1,0 +1,215 @@
+# Доверенный телефон и подтверждение входа в панель из приложения Urbelyx.
+myDevice:
+  get:
+    operationId: getTrustedDevice
+    summary: "Мой телефон: подтверждён ли, секрет для кодов (один раз)"
+    description: |
+      Вызывается из приложения. Пока телефон ждёт подтверждения, доступны только этот запрос, «кто я», выход и смена пароля
+      (остальное — 403 `device_approval_required`).
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Состояние телефона
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/trusted-device.yaml#/TrustedDeviceState
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      default:
+        $ref: ../responses.yaml#/Error
+resetMyDevice:
+  post:
+    operationId: resetTrustedDevice
+    summary: "Секрет для кодов потерян (очистили данные): телефон снова ждёт подтверждения"
+    description: После нового подтверждения GET /me/trusted-device отдаст новый секрет.
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '204':
+        description: Телефон снова ждёт подтверждения
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+loginRequests:
+  get:
+    operationId: listLoginRequests
+    summary: "Ждущие подтверждения входы в панель (для экрана «Это вы?»)"
+    description: |
+      Только с доверенного телефона.
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Список
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/trusted-device.yaml#/LoginRequestList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+loginRequest:
+  post:
+    operationId: decideLoginRequest
+    summary: "Ответить на вход в панель: «Да, это я» или «Нет»"
+    description: |
+      Только с доверенного телефона. «Нет» или не то число — вход отклонён, запись в журнал.
+    tags: [auth]
+    x-permission: self.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/LoginRequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/trusted-device.yaml#/LoginDecision
+    responses:
+      '204':
+        description: Готово
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+confirm:
+  post:
+    operationId: confirmLogin
+    summary: "Завершить вход в панель после второго шага"
+    description: |
+      Панель ждёт подтверждения: повторяет запрос раз в 2–3 секунды. Пока ждём — 202. Подтверждено в приложении
+      или указан верный код — 200 и ключ входа (один раз). Отказ, неверный код или истекло — 401
+      (`login_denied`, `invalid_code`, `challenge_expired`). Неверный код считается как неверный пароль.
+    tags: [auth]
+    security: []
+    x-public: true
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/trusted-device.yaml#/ChallengeAnswer
+    responses:
+      '200':
+        description: Вход выполнен
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/Session
+      '202':
+        description: Ещё ждём подтверждения в приложении
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/trusted-device.yaml#/ChallengePending
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '429':
+        $ref: ../responses.yaml#/Locked
+      default:
+        $ref: ../responses.yaml#/Error
+devices:
+  get:
+    operationId: listDevices
+    summary: "Телефоны сотрудников, ждущие подтверждения (или все)"
+    description: |
+      По умолчанию — только ждущие (`state=pending`). Видны сотрудники тех служб, где есть право.
+    tags: [auth]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/DeviceStateFilter
+    responses:
+      '200':
+        description: Список
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/trusted-device.yaml#/DeviceList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+personDevices:
+  get:
+    operationId: listPersonDevices
+    summary: "Телефоны сотрудника"
+    tags: [auth]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '200':
+        description: Список
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/trusted-device.yaml#/DeviceList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+personDevice:
+  delete:
+    operationId: removePersonDevice
+    summary: "Отвязать телефон сотрудника (потерян): входы с него закрываются"
+    tags: [auth]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+      - $ref: ../openapi.yaml#/components/parameters/DeviceId
+    responses:
+      '204':
+        description: Готово
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+approve:
+  post:
+    operationId: approvePersonDevice
+    summary: "Подтвердить телефон сотрудника"
+    description: |
+      Подтверждать лучше при сотруднике (лично или по телефону). Запись в журнал.
+    tags: [auth]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+      - $ref: ../openapi.yaml#/components/parameters/DeviceId
+    responses:
+      '204':
+        description: Готово
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

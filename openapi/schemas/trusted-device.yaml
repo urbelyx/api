@@ -1,0 +1,140 @@
+# Доверенный телефон и подтверждение входа в панель из приложения Urbelyx (второй шаг без сторонних приложений).
+TrustedDeviceState:
+  type: object
+  required: [state]
+  properties:
+    state:
+      type: string
+      description: |
+        not_required — подтверждение телефона не нужно; pending — ждёт подтверждения начальника или администратора;
+        approved — телефон доверенный; none — приложение не передало deviceId при входе (нужна новая версия)
+      enum: [not_required, pending, approved, none]
+    name:
+      type: [string, 'null']
+    waitingFor:
+      type: [string, 'null']
+      description: "Кто может подтвердить (должность и имя), например «Начальник участка ЖЭУ-1: Иванов И. И.»"
+    message:
+      type: string
+      description: Готовая строка для экрана (что происходит и что делать)
+    secret:
+      type: string
+      description: |
+        Секрет для кодов входа в панель (base32, TOTP 6 цифр / 30 с). Отдаётся один раз — в первом ответе
+        после подтверждения; приложение хранит его в защищённом хранилище и само показывает код
+DeviceInfo:
+  type: object
+  required: [id, name, state, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    personId:
+      $ref: common.yaml#/Id
+    personName:
+      type: string
+    name:
+      type: string
+      description: Название телефона (как его передало приложение)
+    state:
+      type: string
+      enum: [pending, approved]
+    createdAt:
+      type: string
+      format: date-time
+    approvedAt:
+      type: [string, 'null']
+      format: date-time
+    lastSeenAt:
+      type: [string, 'null']
+      format: date-time
+DeviceList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/DeviceInfo'
+LoginChallenge:
+  type: object
+  required: [challenge, expiresAt, methods, number]
+  properties:
+    challenge:
+      type: string
+      description: Ключ ожидания подтверждения (только для этого входа, 2 минуты)
+    number:
+      type: string
+      pattern: '^[0-9]{2}$'
+      description: Число для сверки — панель показывает крупно «На телефоне нажмите 47»
+    expiresAt:
+      type: string
+      format: date-time
+    methods:
+      type: array
+      description: app — подтвердить в приложении Urbelyx; code — ввести 6 цифр из приложения Urbelyx (или из приложения-аутентификатора, если подключено)
+      items:
+        type: string
+        enum: [app, code]
+ChallengeAnswer:
+  type: object
+  required: [challenge]
+  properties:
+    challenge:
+      type: string
+      minLength: 20
+      maxLength: 100
+    code:
+      $ref: second-factor.yaml#/Code
+ChallengePending:
+  type: object
+  required: [state]
+  properties:
+    state:
+      type: string
+      enum: [pending]
+LoginRequestInfo:
+  type: object
+  required: [id, client, createdAt, expiresAt, where, choices]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    client:
+      type: string
+      enum: [web]
+    ip:
+      type: [string, 'null']
+    where:
+      type: string
+      description: Готовая строка, откуда вход, например «Панель, Chrome, Windows»
+    choices:
+      type: array
+      description: Три числа, одно из них показано в панели; человек нажимает его
+      minItems: 3
+      maxItems: 3
+      items:
+        type: string
+    createdAt:
+      type: string
+      format: date-time
+    expiresAt:
+      type: string
+      format: date-time
+LoginRequestList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/LoginRequestInfo'
+LoginDecision:
+  type: object
+  required: [decision]
+  properties:
+    decision:
+      type: string
+      enum: [approve, deny]
+    number:
+      type: string
+      pattern: '^[0-9]{2}$'
+      description: Для approve обязательно — нажатое число. Не то число — вход отклоняется (как deny)
