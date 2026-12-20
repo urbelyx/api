@@ -1,0 +1,98 @@
+absences:
+  get:
+    operationId: listAbsences
+    summary: "Отсутствия сотрудников за период"
+    description: Охват service — сотрудники своих служб, org — все
+    tags: [services]
+    x-permission: services.view
+    parameters:
+      - name: personId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: serviceId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: from
+        in: query
+        description: Начало периода, по умолчанию сейчас
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        description: Конец периода, по умолчанию через 31 день
+        schema:
+          type: string
+          format: date-time
+    responses:
+      '200':
+        description: Отсутствия, пересекающие период
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/absences.yaml#/AbsenceList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  post:
+    operationId: createAbsence
+    summary: "Отметить отсутствие сотрудника"
+    description: |
+      Пока сотрудник отсутствует, ядро не отдаёт ему задачи само (дежурство не действует),
+      в нагрузке службы он помечен `absent`. Назначить вручную можно — человек решает сам.
+      Охват service — только сотрудникам своих служб.
+    tags: [services]
+    x-permission: duty.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/absences.yaml#/AbsenceCreate
+    responses:
+      '201':
+        description: Отсутствие записано
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/absences.yaml#/Absence
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+absence:
+  delete:
+    operationId: deleteAbsence
+    summary: "Убрать отметку об отсутствии"
+    tags: [services]
+    x-permission: duty.manage
+    parameters:
+      - name: absenceId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '204':
+        description: Отметка убрана
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

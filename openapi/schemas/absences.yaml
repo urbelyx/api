@@ -1,0 +1,49 @@
+# Отсутствия сотрудников: отпуск, больничный, командировка, отгул. Отсутствующему ядро задачи само не отдаёт.
+AbsenceKind:
+  type: string
+  description: vacation — отпуск, sick — больничный, business_trip — командировка, day_off — отгул, other — другое
+  enum: [vacation, sick, business_trip, day_off, other]
+AbsenceCreate:
+  type: object
+  required: [personId, kind, startsAt, endsAt]
+  properties:
+    personId:
+      $ref: common.yaml#/Id
+    kind:
+      $ref: '#/AbsenceKind'
+    startsAt:
+      type: string
+      format: date-time
+    endsAt:
+      type: string
+      format: date-time
+      description: Не позже чем через 366 дней после начала
+    note:
+      type: string
+      maxLength: 200
+      description: Пояснение без личных подробностей (не диагноз)
+Absence:
+  allOf:
+    - $ref: '#/AbsenceCreate'
+    - type: object
+      required: [id, personName, createdAt]
+      properties:
+        id:
+          $ref: common.yaml#/Id
+        personName:
+          type: string
+        createdBy:
+          oneOf:
+            - $ref: common.yaml#/Id
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+AbsenceList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Absence'
