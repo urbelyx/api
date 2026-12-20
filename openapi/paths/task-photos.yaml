@@ -77,6 +77,13 @@ photo:
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/TaskId
       - $ref: ../openapi.yaml#/components/parameters/PhotoId
+      - name: size
+        in: query
+        description: "`small` — уменьшенная копия JPEG до 480 точек по длинной стороне (для списков и карточки)"
+        schema:
+          type: string
+          enum: [full, small]
+          default: full
     responses:
       '200':
         description: Снимок; не кэшируется
