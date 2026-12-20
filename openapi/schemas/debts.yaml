@@ -139,6 +139,10 @@ PremiseDebt:
     months:
       type: integer
       description: Месяцев просрочки
+    powerOffSince:
+      type: [string, 'null']
+      format: date
+      description: Свет отключён с этого дня (по учётной системе)
 PremiseDebtPage:
   type: object
   required: [period, items, total]

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.21.0
+  version: 0.22.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -54,6 +54,8 @@ tags:
       события жителей и забирает из очереди ответы. Диалог, справку и создание заявки ведёт ядро.
   - name: debts
     description: Долги жителей из учётной системы — сводки по домам и участкам, без личных данных
+  - name: power
+    description: Отключение и подключение электроэнергии должникам — задачи электромонтёру
   - name: reference
     description: Справка бота — готовые ответы организации на общие вопросы жителей
 paths:
@@ -231,6 +233,12 @@ paths:
     $ref: paths/debts.yaml#/houses
   /debts/premises:
     $ref: paths/debts.yaml#/premises
+  /power/candidates:
+    $ref: paths/power.yaml#/candidates
+  /power/jobs:
+    $ref: paths/power.yaml#/jobs
+  /power/jobs/{taskId}/entered:
+    $ref: paths/power.yaml#/entered
   /reference/topics:
     $ref: paths/reference.yaml#/topics
   /reference/topics/{code}:

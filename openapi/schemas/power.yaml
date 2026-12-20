@@ -1,0 +1,181 @@
+# Отключение и подключение электроэнергии должникам: задача электромонтёру ЖЭУ (как в старой системе).
+# Ничего не пишется в учётную систему и ничего не отправляется жителю: «внесено в учётную систему» отмечает человек.
+PowerKind:
+  type: string
+  description: "`cutoff` — приостановить (отключить), `restore` — возобновить (подключить)"
+  enum: [cutoff, restore]
+NoticeMethod:
+  type: string
+  description: Как доставлено письменное уведомление (вручено, заказным письмом, в квитанции, сообщением, иначе)
+  enum: [hand, registered_mail, receipt, message, other]
+PowerOutcome:
+  type: string
+  description: |
+    done — выполнено; no_access — нет доступа к щиту; refused — не пустили; paid — показали оплату;
+    meter_inside — счётчик в квартире; unsafe — опасно; other — другое
+  enum: [done, no_access, refused, paid, meter_inside, unsafe, other]
+PowerCandidate:
+  type: object
+  description: Помещение-кандидат. Без ФИО и номера лицевого счёта; accountId — служебный номер для выдачи задачи.
+  required: [accountId, houseId, address, premise, serviceName, amount, months, powerOffSince, openTaskNumber]
+  properties:
+    accountId:
+      $ref: common.yaml#/Id
+    houseId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    address:
+      type: string
+    premise:
+      type: [string, 'null']
+    serviceName:
+      type: [string, 'null']
+    amount:
+      type: number
+    months:
+      type: integer
+    powerOffSince:
+      type: [string, 'null']
+      format: date
+    openTaskNumber:
+      type: [integer, 'null']
+      description: Уже есть открытая задача по этому помещению (номер) — вторую не выдать
+PowerCandidatePage:
+  type: object
+  required: [kind, items, total]
+  properties:
+    kind:
+      $ref: '#/PowerKind'
+    items:
+      type: array
+      items:
+        $ref: '#/PowerCandidate'
+    total:
+      type: integer
+PowerJobInput:
+  type: object
+  required: [kind, accountId]
+  properties:
+    kind:
+      $ref: '#/PowerKind'
+    accountId:
+      $ref: common.yaml#/Id
+    noticeDeliveredOn:
+      type: string
+      format: date
+      description: Для отключения обязательно; со дня доставки должно пройти 20 дней (раздел XI Правил 354)
+    noticeMethod:
+      $ref: '#/NoticeMethod'
+FieldResult:
+  type: object
+  description: Результат электромонтёра — вместе с отметкой «выполнено»
+  required: [outcome]
+  properties:
+    outcome:
+      $ref: '#/PowerOutcome'
+    meterReading:
+      type: string
+      pattern: '^\d{1,9}([.,]\d{1,3})?$'
+      description: Показание счётчика; обязательно при outcome=done
+    sealNumber:
+      type: string
+      maxLength: 40
+      description: Номер пломбы; обязателен при отключении с outcome=done
+FieldWork:
+  type: object
+  description: Задача по электроэнергии — что сделать и что вернуть
+  required: [kind, action, debt, months, powerOffSince, noticeDeliveredOn, noticeMethod, allowedFrom, requires, outcomes, result, enteredAt]
+  properties:
+    kind:
+      $ref: '#/PowerKind'
+    action:
+      type: string
+      description: «Отключить электроэнергию» или «Подключить электроэнергию»
+    debt:
+      type: number
+      description: Долг на день выдачи
+    months:
+      type: integer
+    powerOffSince:
+      type: [string, 'null']
+      format: date
+    noticeDeliveredOn:
+      type: [string, 'null']
+      format: date
+    noticeMethod:
+      oneOf:
+        - $ref: '#/NoticeMethod'
+        - type: 'null'
+    allowedFrom:
+      type: [string, 'null']
+      format: date
+      description: С какого дня можно отключать
+    requires:
+      type: object
+      required: [meterReading, sealNumber]
+      properties:
+        meterReading:
+          type: boolean
+        sealNumber:
+          type: boolean
+    outcomes:
+      type: array
+      items:
+        type: object
+        required: [code, label]
+        properties:
+          code:
+            $ref: '#/PowerOutcome'
+          label:
+            type: string
+    result:
+      oneOf:
+        - type: 'null'
+        - type: object
+          required: [outcome, meterReading, sealNumber, at]
+          properties:
+            outcome:
+              $ref: '#/PowerOutcome'
+            meterReading:
+              type: [string, 'null']
+            sealNumber:
+              type: [string, 'null']
+            at:
+              type: string
+              format: date-time
+    enteredAt:
+      type: [string, 'null']
+      format: date-time
+      description: Когда человек отметил, что результат внесён в учётную систему
+PowerJob:
+  type: object
+  required: [taskId, number, status, address, serviceName, assigneeName, createdAt, fieldWork]
+  properties:
+    taskId:
+      $ref: common.yaml#/Id
+    number:
+      type: integer
+    status:
+      type: string
+    address:
+      type: string
+    serviceName:
+      type: [string, 'null']
+    assigneeName:
+      type: [string, 'null']
+    createdAt:
+      type: string
+      format: date-time
+    fieldWork:
+      $ref: '#/FieldWork'
+PowerJobPage:
+  type: object
+  required: [items, total]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/PowerJob'
+    total:
+      type: integer

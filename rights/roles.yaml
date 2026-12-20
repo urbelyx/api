@@ -54,6 +54,7 @@
     - { permission: tasks.confirm, scope: org }
     - { permission: tasks.cancel, scope: org }
     - { permission: debts.view, scope: org }
+    - { permission: power.manage, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.manage, scope: org }
     - { permission: people.view, scope: org }
