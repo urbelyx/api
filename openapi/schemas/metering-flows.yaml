@@ -1,0 +1,121 @@
+# Общий язык учёта по приборам: что подключение `metering` присылает ядру.
+# Без названий облака, его операций и внутренних полей моделей приборов (кроме исходных значений как есть).
+Resource:
+  type: string
+  description: Что учитывает прибор
+  enum: [heat, water, other]
+Meter:
+  type: object
+  description: |
+    Прибор учёта в облачной системе. Повтор того же `externalId` — обновление. Подключение дом не выбирает:
+    привязку к дому реестра предлагает ядро и подтверждает человек.
+  required: [externalId, label, resource, active]
+  properties:
+    externalId:
+      $ref: integration.yaml#/ExternalId
+    label:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: Название прибора во внешней системе (обычно адрес и ввод) — для подсказки дома
+    resource:
+      $ref: '#/Resource'
+    modelCode:
+      type: [string, 'null']
+      maxLength: 64
+      description: Модель прибора, общий код подключения (например `vkt7`, `tv7`, `tem104`)
+    serial:
+      type: [string, 'null']
+      maxLength: 64
+    addressText:
+      type: [string, 'null']
+      maxLength: 300
+      description: Адрес установки, если он записан у прибора отдельно
+    active:
+      type: boolean
+MeterBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Meter'
+MeterDayCommon:
+  type: object
+  description: |
+    Общие поля суток. `null` — значения нет в архиве (это не ноль). Единицы фиксированы.
+  properties:
+    heatGcal: { type: [number, 'null'], description: 'Тепловая энергия за сутки, Гкал' }
+    mass1T: { type: [number, 'null'], description: 'Масса по подающему, т' }
+    mass2T: { type: [number, 'null'], description: 'Масса по обратному, т' }
+    volume1M3: { type: [number, 'null'], description: 'Объём по подающему, м³' }
+    volume2M3: { type: [number, 'null'], description: 'Объём по обратному, м³' }
+    t1C: { type: [number, 'null'], description: 'Температура подающего, °C' }
+    t2C: { type: [number, 'null'], description: 'Температура обратного, °C' }
+    p1Mpa: { type: [number, 'null'], description: 'Давление подающего, МПа' }
+    p2Mpa: { type: [number, 'null'], description: 'Давление обратного, МПа' }
+    hoursOk: { type: [number, 'null'], description: 'Время нормальной работы, ч' }
+    hoursFault: { type: [number, 'null'], description: 'Время нештатной работы, ч' }
+    faultCodes:
+      type: array
+      maxItems: 50
+      items: { type: string, maxLength: 32 }
+      description: Коды нештатных ситуаций как в архиве
+MeterDay:
+  type: object
+  description: |
+    Суточная запись одной системы (ввода) прибора. Ключ — прибор, сутки, система.
+    Повтор — обновление (поздний архив, исправление в облаке); прежние значения ядро хранит в истории.
+  required: [meterExternalId, day, system, complete, common, raw]
+  properties:
+    meterExternalId:
+      $ref: integration.yaml#/ExternalId
+    day:
+      type: string
+      format: date
+      description: Сутки по местному времени организации
+    system:
+      type: integer
+      minimum: 1
+      maximum: 9
+      description: Номер системы (ввода) прибора
+    complete:
+      type: boolean
+      description: Подключение нашло в архиве все обязательные поля модели. Неполная строка — `false`
+    common:
+      $ref: '#/MeterDayCommon'
+    raw:
+      type: object
+      description: Исходные значения архива как есть (имя поля → значение), для сверки. Не больше 200 полей
+      maxProperties: 200
+      additionalProperties:
+        type: [string, number, boolean, 'null']
+MeterDayBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/MeterDay'
+        checked:
+          type: array
+          maxItems: 500
+          description: |
+            Приборы и период, которые подключение перечитало в этой пачке. Сутки периода без записи ядро
+            считает пропуском только для этих приборов, а не для всех.
+          items:
+            type: object
+            required: [meterExternalId, from, to]
+            properties:
+              meterExternalId:
+                $ref: integration.yaml#/ExternalId
+              from: { type: string, format: date }
+              to: { type: string, format: date }

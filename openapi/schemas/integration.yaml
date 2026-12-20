@@ -17,7 +17,7 @@ ExternalRef:
 Stream:
   type: string
   description: Поток данных подключения
-  enum: [units, houses, accounts, debts, calls]
+  enum: [units, houses, accounts, debts, calls, meters, meter_days]
 BatchMeta:
   type: object
   required: [connector, readAt]
