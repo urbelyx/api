@@ -41,8 +41,8 @@ LoginEvent:
       format: date-time
     result:
       type: string
-      description: success — вошёл; wrong_password — неверный пароль; locked — вход закрыт после ошибок
-      enum: [success, wrong_password, locked]
+      description: success — вошёл; wrong_password — неверный пароль; wrong_code — неверный код второго шага; locked — вход закрыт после ошибок
+      enum: [success, wrong_password, wrong_code, locked]
     client:
       type: [string, 'null']
     ip:

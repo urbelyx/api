@@ -1,7 +1,7 @@
 # Настройки организации.
 OrgSettings:
   type: object
-  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes]
+  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -20,6 +20,8 @@ OrgSettings:
       maximum: 1440
       default: 60
       description: Окно времени для «возможной аварии», в минутах
+    secondFactorRoles:
+      $ref: '#/SecondFactorRoles'
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -34,3 +36,15 @@ OrgSettingsUpdate:
       type: integer
       minimum: 5
       maximum: 1440
+    secondFactorRoles:
+      $ref: '#/SecondFactorRoles'
+SecondFactorRoles:
+  type: array
+  uniqueItems: true
+  maxItems: 10
+  description: |
+    Роли, для которых второй шаг входа обязателен (например dispatcher, chief, director, admin).
+    Пустой список — второй шаг по желанию самого сотрудника.
+  items:
+    type: string
+    enum: [worker, master, chief, dispatcher, director, admin]

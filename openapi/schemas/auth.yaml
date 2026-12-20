@@ -16,9 +16,11 @@ LoginRequest:
       maxLength: 200
     client:
       $ref: '#/Client'
+    code:
+      $ref: second-factor.yaml#/Code
 Session:
   type: object
-  required: [token, expiresAt, mustChangePassword]
+  required: [token, expiresAt, mustChangePassword, mustSetUpSecondFactor]
   properties:
     token:
       type: string
@@ -29,6 +31,9 @@ Session:
     mustChangePassword:
       type: boolean
       description: Пароль временный — до смены доступны только смена пароля, выход и «кто я»
+    mustSetUpSecondFactor:
+      type: boolean
+      description: Для роли обязателен второй шаг, а он не подключён — до подключения доступны только «кто я», выход, смена пароля и /auth/second-factor/*
 PasswordChange:
   type: object
   required: [currentPassword, newPassword]

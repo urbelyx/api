@@ -1,0 +1,31 @@
+# Второй шаг входа: одноразовый код из приложения-аутентификатора (TOTP, RFC 6238: 6 цифр, 30 секунд, SHA-1).
+SecondFactorSetup:
+  type: object
+  required: [secret, uri]
+  properties:
+    secret:
+      type: string
+      description: Секрет в base32 — для ручного ввода в приложение-аутентификатор. Показывается один раз
+    uri:
+      type: string
+      description: Адрес otpauth:// для QR-кода (тот же секрет)
+SecondFactorCode:
+  type: object
+  required: [code]
+  properties:
+    code:
+      $ref: '#/Code'
+Code:
+  type: string
+  pattern: '^[0-9]{6}$'
+  description: Шесть цифр из приложения-аутентификатора
+SecondFactorState:
+  type: object
+  required: [enabled, required]
+  properties:
+    enabled:
+      type: boolean
+      description: Второй шаг подключён
+    required:
+      type: boolean
+      description: Для роли человека второй шаг обязателен (настройка организации secondFactorRoles)

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.13.0
+  version: 0.14.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -10,6 +10,12 @@ info:
     Приложение присылает в каждом запросе заголовок `X-App-Build` — номер своей сборки (versionCode).
     Если он ниже минимальной сборки (`GET /app/version`), ядро отвечает 426 `app_update_required`
     с телом `UpdateRequired` (где взять новую версию). Без заголовка (веб-панель) проверки нет.
+
+    Второй шаг входа (код из приложения-аутентификатора). Если он подключён, `POST /auth/login` без `code`
+    отвечает 401 `second_factor_required` — клиент спрашивает код и повторяет вход с ним; неверный код —
+    401 `invalid_code` (считается как неверный пароль). Если для роли второй шаг обязателен, а он не подключён,
+    любые запросы, кроме «кто я», выхода, смены пароля и `/auth/second-factor/*`, получают 403
+    `second_factor_setup_required` (как и в ответе входа `mustSetUpSecondFactor: true`).
 security:
   - bearer: []
 tags:
@@ -56,6 +62,12 @@ paths:
     $ref: paths/auth.yaml#/password
   /me:
     $ref: paths/rights.yaml#/me
+  /auth/second-factor:
+    $ref: paths/second-factor.yaml#/state
+  /auth/second-factor/setup:
+    $ref: paths/second-factor.yaml#/setup
+  /auth/second-factor/confirm:
+    $ref: paths/second-factor.yaml#/confirm
   /me/sessions:
     $ref: paths/sessions.yaml#/mySessions
   /me/sessions/{sessionId}:
@@ -76,6 +88,8 @@ paths:
     $ref: paths/sessions.yaml#/personSession
   /people/{personId}/logins:
     $ref: paths/sessions.yaml#/personLogins
+  /people/{personId}/second-factor:
+    $ref: paths/second-factor.yaml#/person
   /people/{personId}/credentials:
     $ref: paths/auth.yaml#/credentials
   /services:
