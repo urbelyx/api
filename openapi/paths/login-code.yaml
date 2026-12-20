@@ -1,0 +1,60 @@
+# Вход работника по коду от мастера.
+issue:
+  post:
+    operationId: issueLoginCode
+    summary: "Выдать работнику код входа в приложение"
+    description: |
+      Только сотруднику с одной ролью «работник» (у кого есть доступ к панели, входит по паролю).
+      Код — 8 цифр, 10 минут, один раз; новый код отменяет прежний неиспользованный. Запись в журнал.
+    tags: [auth]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '200':
+        description: Код выдан
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/login-code.yaml#/LoginCode
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+redeem:
+  post:
+    operationId: loginByCode
+    summary: "Войти в приложение по коду от мастера"
+    description: |
+      Неверный, использованный и просроченный код дают одинаковый ответ 401 `invalid_code`.
+      Попытки ограничены по адресу (429). Ключ — как у входа по паролю в приложении.
+    tags: [auth]
+    security: []
+    x-public: true
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/login-code.yaml#/CodeLogin
+    responses:
+      '200':
+        description: Вход выполнен
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/Session
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '429':
+        $ref: ../responses.yaml#/Locked
+      default:
+        $ref: ../responses.yaml#/Error
