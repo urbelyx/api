@@ -52,6 +52,9 @@
 - code: channel.exchange
   title: Передавать сообщения жителей из мессенджера и забирать ответы (только учётка бота)
   scopes: [org]
+- code: ai.propose
+  title: Предлагать подсказки к задачам (только учётка помощника)
+  scopes: [org]
 - code: power.manage
   title: Выдавать задачи на отключение и подключение электроэнергии должникам
   scopes: [service, org]

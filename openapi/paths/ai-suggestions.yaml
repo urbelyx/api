@@ -1,0 +1,149 @@
+# Подсказки помощника и ответ жителю (договор 0.24.0).
+list:
+  get:
+    operationId: listAiSuggestions
+    summary: "Открытые подсказки по моим задачам"
+    description: Только задачи, где у меня есть право распределять. Галочка организации aiSuggestions выключена — пустой список.
+    tags: [tasks]
+    x-permission: tasks.assign
+    responses:
+      '200':
+        description: Подсказки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-suggestions.yaml#/AiSuggestionList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: proposeAiSuggestion
+    summary: "Помощник предлагает подсказку (только учётка помощника)"
+    tags: [tasks]
+    x-permission: ai.propose
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ai-suggestions.yaml#/AiSuggestionIntake
+    responses:
+      '200':
+        description: Принято
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-suggestions.yaml#/AiSuggestionIntakeResult
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+forTask:
+  get:
+    operationId: listTaskAiSuggestions
+    summary: "Открытые подсказки к задаче"
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Подсказки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-suggestions.yaml#/AiSuggestionList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+decision:
+  post:
+    operationId: decideAiSuggestion
+    summary: "Ответ на подсказку: «Да» или «Нет»"
+    description: |
+      «Да» меняет задачу от имени человека (как «Указать вид работ»), «Нет» — подсказка больше не появится.
+      409 `already_decided` — уже ответил кто-то другой.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - name: suggestionId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ai-suggestions.yaml#/AiSuggestionDecision
+    responses:
+      '200':
+        description: Решено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-suggestions.yaml#/AiSuggestionDecided
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+residentReply:
+  post:
+    operationId: replyToResident
+    summary: "Ответить жителю"
+    description: |
+      Только задачам из чата MAX: бот отправит текст жителю в тот же чат. Галочка организации residentReplies выключена —
+      409 `resident_replies_disabled`; задача не из чата — 409 `no_resident_chat`. Ответ пишется в журнал.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ai-suggestions.yaml#/ResidentReply
+    responses:
+      '202':
+        description: Поставлено в очередь бота
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-suggestions.yaml#/ResidentReplyQueued
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
