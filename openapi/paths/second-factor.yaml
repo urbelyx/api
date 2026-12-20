@@ -1,0 +1,115 @@
+# Второй шаг входа (код из приложения-аутентификатора).
+setup:
+  post:
+    operationId: startSecondFactorSetup
+    summary: "Начать подключение второго шага: получить секрет"
+    description: |
+      Выдаёт новый секрет (прежний неподтверждённый теряется). Второй шаг включается только
+      после `POST /auth/second-factor/confirm` с верным кодом. Если уже подключён — 409.
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Секрет для приложения-аутентификатора
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/second-factor.yaml#/SecondFactorSetup
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+confirm:
+  post:
+    operationId: confirmSecondFactorSetup
+    summary: "Подтвердить подключение второго шага кодом"
+    description: Неверный код — 400 `invalid_code`. Без начатого подключения — 409.
+    tags: [auth]
+    x-permission: self.view
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/second-factor.yaml#/SecondFactorCode
+    responses:
+      '204':
+        description: Второй шаг включён; дальше вход — с кодом
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+state:
+  get:
+    operationId: getSecondFactor
+    summary: "Подключён ли у меня второй шаг и обязателен ли он"
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Состояние
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/second-factor.yaml#/SecondFactorState
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      default:
+        $ref: ../responses.yaml#/Error
+  delete:
+    operationId: disableSecondFactor
+    summary: "Отключить свой второй шаг (если он не обязателен для роли)"
+    description: Нужен текущий код. Обязателен для роли — 409.
+    tags: [auth]
+    x-permission: self.view
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/second-factor.yaml#/SecondFactorCode
+    responses:
+      '204':
+        description: Второй шаг отключён
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+person:
+  delete:
+    operationId: resetPersonSecondFactor
+    summary: "Сбросить второй шаг сотрудника (потерян телефон)"
+    description: |
+      Секрет стирается. Если для роли второй шаг обязателен, при следующем запросе сотрудник
+      подключит его заново. Запись в журнал.
+    tags: [auth]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '204':
+        description: Второй шаг сброшен
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
