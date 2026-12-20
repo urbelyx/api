@@ -1,0 +1,164 @@
+# Вход сотрудника через MAX (галочка организации messengerLogin) и привязка MAX к сотруднику.
+channels:
+  get:
+    operationId: listMessengerChannels
+    summary: "Каналы входа через мессенджер"
+    tags: [auth]
+    x-public: true
+    security: []
+    responses:
+      '200':
+        description: Каналы
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/messenger-login.yaml#/MessengerChannelList
+      default:
+        $ref: ../responses.yaml#/Error
+start:
+  post:
+    operationId: startMessengerLogin
+    summary: "Начать вход через MAX"
+    description: |
+      Приложение открывает ссылку на бота; сотрудник нажимает «Начать», бот узнаёт его по привязанному MAX
+      и подтверждает вход. Ссылка живёт 5 минут. Без привязки или без галочки организации вход не подтверждается.
+    tags: [auth]
+    x-public: true
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/messenger-login.yaml#/MessengerLoginStart
+    responses:
+      '200':
+        description: Ссылка на бота
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/messenger-login.yaml#/MessengerLoginStarted
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '429':
+        $ref: ../responses.yaml#/Locked
+      default:
+        $ref: ../responses.yaml#/Error
+poll:
+  post:
+    operationId: pollMessengerLogin
+    summary: "Подтвердил ли сотрудник вход в MAX"
+    description: |
+      202 — ещё ждём; 200 — вход (ключ выдаётся один раз); 403 `messenger_not_linked` — MAX не привязан к сотруднику,
+      `messenger_login_disabled` — организация не включила вход через MAX; 401 — ссылка устарела.
+    tags: [auth]
+    x-public: true
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/messenger-login.yaml#/MessengerLoginPoll
+    responses:
+      '200':
+        description: Вход
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/Session
+      '202':
+        description: Ждём
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/messenger-login.yaml#/MessengerLoginPending
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '429':
+        $ref: ../responses.yaml#/Locked
+      default:
+        $ref: ../responses.yaml#/Error
+myLinks:
+  get:
+    operationId: listMyMessengers
+    summary: "Мои привязанные мессенджеры"
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Привязки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/messenger-login.yaml#/MessengerLinkList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: linkMyMessenger
+    summary: "Привязать MAX"
+    description: Ссылка на бота на 10 минут; сотрудник нажимает «Начать» в своём MAX — привязка готова.
+    tags: [auth]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Ссылка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/messenger-login.yaml#/MessengerLinkCode
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+myLink:
+  delete:
+    operationId: unlinkMyMessenger
+    summary: "Отвязать мой MAX"
+    tags: [auth]
+    x-permission: self.view
+    parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/messenger-login.yaml#/MessengerChannel
+    responses:
+      '204':
+        description: Отвязан
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      default:
+        $ref: ../responses.yaml#/Error
+personLink:
+  delete:
+    operationId: unlinkPersonMessenger
+    summary: "Отвязать MAX сотрудника"
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+      - name: channel
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/messenger-login.yaml#/MessengerChannel
+    responses:
+      '204':
+        description: Отвязан
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
