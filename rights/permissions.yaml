@@ -43,6 +43,12 @@
 - code: settings.manage
   title: Менять настройки организации (виды работ, сроки, службы)
   scopes: [org]
+- code: metering.view
+  title: Видеть приборы учёта, сутки и сбои
+  scopes: [org]
+- code: metering.manage
+  title: Привязывать приборы к домам, решать по суткам, менять настройки учёта
+  scopes: [org]
 - code: integration.push
   title: Передавать данные из внешних систем (только учётка агента подключений)
   scopes: [org]

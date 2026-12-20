@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.8.0
+  version: 0.9.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -39,6 +39,10 @@ tags:
     description: |
       Канал жителей (мессенджер MAX). Бот входит ключом организации (роль `messenger`), передаёт
       события жителей и забирает из очереди ответы. Диалог, справку и создание заявки ведёт ядро.
+  - name: metering
+    description: |
+      Учёт по приборам (тепло, позже вода): приборы, привязка к дому реестра, суточные записи,
+      решения инженера, события «прибор молчит». Данные приходят от подключения `metering` через `integration`.
   - name: reference
     description: Справка бота — готовые ответы организации на общие вопросы жителей
 paths:
@@ -100,6 +104,26 @@ paths:
     $ref: paths/integration.yaml#/debtSnapshots
   /integration/calls:
     $ref: paths/integration.yaml#/calls
+  /integration/meters:
+    $ref: paths/metering-push.yaml#/meters
+  /integration/meter-days:
+    $ref: paths/metering-push.yaml#/meterDays
+  /metering/meters:
+    $ref: paths/metering.yaml#/meters
+  /metering/meters/{id}/link:
+    $ref: paths/metering.yaml#/meterLink
+  /metering/meters/{id}/unlink:
+    $ref: paths/metering.yaml#/meterUnlink
+  /metering/meters/{id}/days:
+    $ref: paths/metering.yaml#/meterDays
+  /metering/link-suggestions:
+    $ref: paths/metering.yaml#/linkSuggestions
+  /metering/days/{id}/decision:
+    $ref: paths/metering.yaml#/dayDecision
+  /metering/outages:
+    $ref: paths/metering.yaml#/outages
+  /metering/settings:
+    $ref: paths/metering.yaml#/settings
   /integration/heartbeat:
     $ref: paths/integration.yaml#/heartbeat
   /integration/state:

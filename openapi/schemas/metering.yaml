@@ -1,0 +1,171 @@
+# Учёт по приборам для людей: приборы, привязка к дому, сутки, решения инженера, сбои.
+LinkInput:
+  type: string
+  description: heating — отопление, hot_water — горячая вода, combined — один прибор на оба
+  enum: [heating, hot_water, combined]
+MeterLink:
+  type: object
+  required: [houseId, houseAddress, input, from]
+  properties:
+    houseId: { type: string, format: uuid }
+    houseAddress: { type: string }
+    input: { $ref: '#/LinkInput' }
+    from: { type: string, format: date }
+    to: { type: [string, 'null'], format: date, description: 'Пусто — связь действует' }
+    confirmedBy: { type: [string, 'null'], format: uuid }
+MeterView:
+  type: object
+  required: [id, connector, externalId, label, resource, active, links]
+  properties:
+    id: { type: string, format: uuid }
+    connector: { type: string }
+    externalId: { type: string }
+    label: { type: string }
+    resource: { $ref: metering-flows.yaml#/Resource }
+    modelCode: { type: [string, 'null'] }
+    serial: { type: [string, 'null'] }
+    active: { type: boolean }
+    lastDay: { type: [string, 'null'], format: date, description: 'Последние сутки с записью' }
+    openOutage: { type: [string, 'null'], format: uuid, description: 'Открытое событие «прибор молчит»' }
+    links:
+      type: array
+      items: { $ref: '#/MeterLink' }
+MeterList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items: { $ref: '#/MeterView' }
+MeterLinkRequest:
+  type: object
+  description: |
+    Привязать прибор к дому с даты `from`. Прежняя действующая связь прибора закрывается днём раньше.
+    Сутки до `from` остаются за прежним домом.
+  required: [houseId, input, from]
+  properties:
+    houseId: { type: string, format: uuid }
+    input: { $ref: '#/LinkInput' }
+    from: { type: string, format: date }
+MeterUnlinkRequest:
+  type: object
+  description: Прибор снят или привязан ошибочно. Связь закрывается датой `to`, история не удаляется
+  required: [to, reason]
+  properties:
+    to: { type: string, format: date }
+    reason: { type: string, minLength: 1, maxLength: 500 }
+LinkSuggestion:
+  type: object
+  description: Предложение ядра. Связь появляется только после подтверждения человеком
+  required: [meterId, label, houseId, houseAddress, input]
+  properties:
+    meterId: { type: string, format: uuid }
+    label: { type: string }
+    houseId: { type: string, format: uuid }
+    houseAddress: { type: string }
+    input: { $ref: '#/LinkInput' }
+    note: { type: [string, 'null'], description: 'Что смутило, например «в названии есть пометка»' }
+LinkSuggestionList:
+  type: object
+  required: [items, unmatched]
+  properties:
+    items:
+      type: array
+      items: { $ref: '#/LinkSuggestion' }
+    unmatched:
+      type: array
+      description: Приборы без привязки, для которых дом не найден
+      items:
+        type: object
+        required: [meterId, label]
+        properties:
+          meterId: { type: string, format: uuid }
+          label: { type: string }
+DayStatus:
+  type: string
+  description: |
+    ok — полные сутки; incomplete — строка есть, но неполная; missing — прибор перечитан, суток нет;
+    excluded — инженер исключил из итога (видны с причиной); corrected — инженер исправил значения.
+    Ноль — это значение, а не пропуск.
+  enum: [ok, incomplete, missing, excluded, corrected]
+DayDecision:
+  type: object
+  required: [action, reason, by, at]
+  properties:
+    action: { type: string, enum: [exclude, include, correct] }
+    reason: { type: string }
+    common: { oneOf: [{ $ref: metering-flows.yaml#/MeterDayCommon }, { type: 'null' }] }
+    by: { type: string, format: uuid }
+    at: { type: string, format: date-time }
+DayView:
+  type: object
+  required: [day, system, status]
+  properties:
+    id: { type: [string, 'null'], format: uuid, description: 'Пусто у пропуска' }
+    day: { type: string, format: date }
+    system: { type: integer }
+    status: { $ref: '#/DayStatus' }
+    common: { oneOf: [{ $ref: metering-flows.yaml#/MeterDayCommon }, { type: 'null' }], description: 'Как пришло' }
+    raw: { type: [object, 'null'], description: 'Исходные значения архива как есть' }
+    receivedAt: { type: [string, 'null'], format: date-time, description: 'Когда пришло к нам' }
+    revisions: { type: integer, description: 'Сколько раз облако присылало другие значения этих суток' }
+    decision: { oneOf: [{ $ref: '#/DayDecision' }, { type: 'null' }], description: 'Последнее решение инженера' }
+DayList:
+  type: object
+  required: [meterId, from, to, items]
+  properties:
+    meterId: { type: string, format: uuid }
+    from: { type: string, format: date }
+    to: { type: string, format: date }
+    items:
+      type: array
+      items: { $ref: '#/DayView' }
+DayDecisionRequest:
+  type: object
+  description: |
+    exclude — исключить сутки из итога; include — вернуть; correct — свои значения (`common`).
+    Исходные значения не меняются, решение пишется в журнал.
+  required: [action, reason]
+  properties:
+    action: { type: string, enum: [exclude, include, correct] }
+    reason: { type: string, minLength: 1, maxLength: 500 }
+    common: { $ref: metering-flows.yaml#/MeterDayCommon }
+Outage:
+  type: object
+  description: |
+    Событие «прибор молчит». single — молчит один прибор при работающих соседях (одна задача на выезд);
+    mass — молчат многие сразу (сбой связи или облака, задач по домам нет). Закрывается само со свежими сутками.
+  required: [id, kind, startedDay, missingDays]
+  properties:
+    id: { type: string, format: uuid }
+    kind: { type: string, enum: [single, mass] }
+    meterId: { type: [string, 'null'], format: uuid, description: 'Пусто у общего сбоя' }
+    houseId: { type: [string, 'null'], format: uuid }
+    meters: { type: integer, description: 'Сколько приборов молчит (у общего сбоя)' }
+    startedDay: { type: string, format: date }
+    endedDay: { type: [string, 'null'], format: date }
+    missingDays: { type: integer }
+    taskId: { type: [string, 'null'], format: uuid }
+OutageList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items: { $ref: '#/Outage' }
+MeteringSettings:
+  type: object
+  properties:
+    outageDays: { type: integer, minimum: 1, maximum: 30, default: 3, description: 'Сколько суток молчания до события' }
+    massShare:
+      type: number
+      minimum: 0.05
+      maximum: 1
+      default: 0.3
+      description: Доля молчащих приборов подключения, с которой сбой считается общим
+    taskMode:
+      type: string
+      enum: [off, quiet, normal]
+      default: quiet
+      description: off — без задач; quiet — задача только для учёта (без доставки и подъёма); normal — обычная задача
+    workTypeId: { type: [string, 'null'], format: uuid, description: 'Вид работ задачи на выезд (служба и срок — по нему)' }

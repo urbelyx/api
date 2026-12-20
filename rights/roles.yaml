@@ -51,6 +51,7 @@
     - { permission: tasks.confirm, scope: org }
     - { permission: tasks.cancel, scope: org }
     - { permission: debts.view, scope: org }
+    - { permission: metering.view, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.manage, scope: org }
     - { permission: people.view, scope: org }
@@ -65,6 +66,15 @@
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
     - { permission: duty.manage, scope: org }
+- code: engineer
+  title: Инженер учёта по приборам
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: metering.view, scope: org }
+    - { permission: metering.manage, scope: org }
+    - { permission: tasks.view, scope: org }
+    - { permission: tasks.create, scope: org }
+    - { permission: services.view, scope: org }
 - code: agent
   title: Агент подключений (не человек)
   grants:

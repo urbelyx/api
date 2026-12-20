@@ -11,7 +11,8 @@ TaskSource:
   properties:
     kind:
       type: string
-      enum: [manual, call, messenger]
+      enum: [manual, call, messenger, meter]
+      description: meter — устойчивый сбой прибора учёта (`externalId` = номер события)
     externalId:
       type:
         - string

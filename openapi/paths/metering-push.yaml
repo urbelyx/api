@@ -1,0 +1,61 @@
+# Приём от подключения учёта по приборам. Учётка подключения с правом integration.push (роль `agent`).
+meters:
+  post:
+    operationId: pushMeters
+    summary: "Приборы учёта"
+    description: Полный список (`full`) помечает пропавшие приборы неактивными, связи с домами не удаляет.
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/metering-flows.yaml#/MeterBatch
+    responses:
+      '200':
+        description: Пачка разобрана; отклонённые записи перечислены
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration.yaml#/BatchResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+meterDays:
+  post:
+    operationId: pushMeterDays
+    summary: "Суточные записи приборов"
+    description: |
+      Сутки неизвестного прибора отклоняются (`unknown_meter`) — сначала нужен поток приборов.
+      После пачки ядро пересчитывает отметки суток и события «прибор молчит» по приборам из `checked`.
+    tags: [integration]
+    x-permission: integration.push
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/metering-flows.yaml#/MeterDayBatch
+    responses:
+      '200':
+        description: Пачка разобрана; отклонённые записи перечислены (`externalId` = прибор:сутки:система)
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration.yaml#/BatchResult
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

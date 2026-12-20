@@ -1,0 +1,287 @@
+# Учёт по приборам: приборы, привязка к дому, сутки, решения инженера, сбои. Логика — в ядре.
+meters:
+  get:
+    operationId: listMeters
+    summary: "Приборы учёта (все или одного дома)"
+    tags: [metering]
+    x-permission: metering.view
+    x-status: draft
+    parameters:
+      - name: houseId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: linked
+        in: query
+        schema:
+          type: boolean
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/MeterList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+meterLink:
+  put:
+    operationId: linkMeter
+    summary: "Привязать прибор к дому"
+    tags: [metering]
+    x-permission: metering.manage
+    x-status: draft
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/metering.yaml#/MeterLinkRequest
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/MeterView
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+meterUnlink:
+  post:
+    operationId: unlinkMeter
+    summary: "Закрыть привязку прибора"
+    tags: [metering]
+    x-permission: metering.manage
+    x-status: draft
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/metering.yaml#/MeterUnlinkRequest
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/MeterView
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+linkSuggestions:
+  get:
+    operationId: listMeterLinkSuggestions
+    summary: "Предложения привязки приборов без дома"
+    description: По адресу из названия прибора и реестру домов. Связь ставит только человек
+    tags: [metering]
+    x-permission: metering.manage
+    x-status: draft
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/LinkSuggestionList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+meterDays:
+  get:
+    operationId: listMeterDays
+    summary: "Сутки прибора за период"
+    description: Не больше 400 суток. Пропуски показываются строками `missing`
+    tags: [metering]
+    x-permission: metering.view
+    x-status: draft
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/DayList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+dayDecision:
+  post:
+    operationId: decideMeterDay
+    summary: "Решение инженера по суткам"
+    tags: [metering]
+    x-permission: metering.manage
+    x-status: draft
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/metering.yaml#/DayDecisionRequest
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/DayView
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+outages:
+  get:
+    operationId: listMeterOutages
+    summary: "События «прибор молчит»"
+    tags: [metering]
+    x-permission: metering.view
+    x-status: draft
+    parameters:
+      - name: open
+        in: query
+        schema:
+          type: boolean
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/OutageList
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+settings:
+  get:
+    operationId: getMeteringSettings
+    summary: "Настройки учёта по приборам"
+    tags: [metering]
+    x-permission: metering.view
+    x-status: draft
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/MeteringSettings
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  patch:
+    operationId: updateMeteringSettings
+    summary: "Изменить настройки учёта по приборам"
+    tags: [metering]
+    x-permission: metering.manage
+    x-status: draft
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/metering.yaml#/MeteringSettings
+    responses:
+      '200':
+        description: Готово
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/metering.yaml#/MeteringSettings
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
