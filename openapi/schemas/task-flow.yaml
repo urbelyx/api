@@ -1,0 +1,135 @@
+# Ход задачи: закрытие без выезда, передача, возврат, история, счётчики.
+ExpectedVersion:
+  type: integer
+  minimum: 1
+  description: Версия задачи, которую видел человек (`Task.version`). Не совпала — 409 `stale_version`
+TaskVersionCheck:
+  type: object
+  properties:
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+TaskResolutionKind:
+  type: string
+  description: |
+    consultation — консультация, работа не нужна; solved_by_phone — решено по телефону.
+    Передано аварийной или электрикам устно — это не закрытие, а передача (`transfer`)
+  enum: [consultation, solved_by_phone]
+TaskResolve:
+  type: object
+  required: [kind, note]
+  properties:
+    kind:
+      $ref: '#/TaskResolutionKind'
+    note:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      description: Что ответили или что сделано
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+TaskTransfer:
+  type: object
+  required: [serviceId, reason]
+  properties:
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Новая служба (другой ЖЭУ, Аварийная, Электрослужба)
+    workTypeId:
+      $ref: common.yaml#/Id
+      description: Новый вид работ, если тема другая. Срок тогда считается заново от поступления
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+TaskReturn:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500
+      description: Что не так — увидит исполнитель
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+TaskHistoryItem:
+  type: object
+  required: [at, action]
+  properties:
+    at:
+      type: string
+      format: date-time
+    action:
+      type: string
+      description: |
+        created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate
+    actorId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Кто сделал; пусто — программа (приём звонка, подъём по сроку)
+    actorName:
+      type:
+        - string
+        - 'null'
+    fromStatus:
+      oneOf:
+        - $ref: tasks.yaml#/TaskStatus
+        - type: 'null'
+    toStatus:
+      oneOf:
+        - $ref: tasks.yaml#/TaskStatus
+        - type: 'null'
+    assigneeName:
+      type:
+        - string
+        - 'null'
+      description: Кому назначена после действия
+    serviceName:
+      type:
+        - string
+        - 'null'
+      description: Служба после передачи или указания вида работ
+    level:
+      type:
+        - integer
+        - 'null'
+      description: Уровень подъёма (для escalate)
+TaskHistory:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/TaskHistoryItem'
+TaskCounts:
+  type: object
+  description: Счётчики вкладок по своим правам, без «тихих» задач
+  required: [open, needsAttention, unassigned, overdue, inProgress, awaitingConfirm, emergency, mine]
+  properties:
+    open:
+      type: integer
+      description: Открытые (new, assigned, in_progress)
+    needsAttention:
+      type: integer
+      description: Нужен человек (программа не смогла решить)
+    unassigned:
+      type: integer
+      description: Новые без исполнителя
+    overdue:
+      type: integer
+      description: Открытые с прошедшим сроком
+    inProgress:
+      type: integer
+    awaitingConfirm:
+      type: integer
+      description: Выполнены, ждут подтверждения
+    emergency:
+      type: integer
+      description: Открытые с пометкой «возможная авария»
+    mine:
+      type: integer
+      description: Открытые, назначенные мне

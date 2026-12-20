@@ -68,10 +68,33 @@ TaskCreate:
       $ref: common.yaml#/Id
 Task:
   type: object
-  required: [id, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, escalationLevel, dueAt, receivedAt, createdAt]
+  required: [id, number, version, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, escalationLevel, dueAt, receivedAt, createdAt]
   properties:
     id:
       $ref: common.yaml#/Id
+    number:
+      type: integer
+      minimum: 1
+      description: Короткий номер для людей, по порядку в организации («№1495»)
+    version:
+      type: integer
+      minimum: 1
+      description: |
+        Растёт при каждом изменении задачи. Передайте его в действии как `expectedVersion` —
+        если задачу уже изменил другой, ядро ответит 409 `stale_version`, ничего не меняя
+    workTypeTitle:
+      type:
+        - string
+        - 'null'
+      description: Название вида работ
+    serviceName:
+      type: string
+      description: Название службы
+    assigneeName:
+      type:
+        - string
+        - 'null'
+      description: Имя исполнителя
     orgId:
       $ref: common.yaml#/Id
     workTypeId:
@@ -164,6 +187,27 @@ Task:
       type:
         - string
         - 'null'
+      description: Что сделано (при выполнении или при закрытии без выезда)
+    resolution:
+      oneOf:
+        - $ref: task-flow.yaml#/TaskResolutionKind
+        - type: 'null'
+      description: Как закрыта без выезда (`POST /tasks/{id}/resolve`); пусто — обычным порядком
+    cancelReason:
+      type:
+        - string
+        - 'null'
+      description: Причина отмены
+    returnReason:
+      type:
+        - string
+        - 'null'
+      description: Почему последний раз вернули на доработку
+    transferReason:
+      type:
+        - string
+        - 'null'
+      description: Почему последний раз передали в другую службу
     createdAt:
       type: string
       format: date-time
@@ -184,12 +228,18 @@ TaskPage:
       type:
         - string
         - 'null'
+    total:
+      type: integer
+      minimum: 0
+      description: Сколько всего задач по этим отборам
 TaskAssign:
   type: object
   required: [assigneeId]
   properties:
     assigneeId:
       $ref: common.yaml#/Id
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
 TaskComplete:
   type: object
   properties:
@@ -197,6 +247,8 @@ TaskComplete:
       type: string
       maxLength: 2000
       description: Что сделано. Фото — отдельным запросом (позже)
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
 TaskCancel:
   type: object
   required: [reason]
@@ -205,6 +257,8 @@ TaskCancel:
       type: string
       minLength: 1
       maxLength: 500
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
 TaskClassify:
   type: object
   required: [workTypeId]
@@ -214,3 +268,5 @@ TaskClassify:
     serviceId:
       $ref: common.yaml#/Id
       description: Если не указана — служба вида работ, иначе служба по умолчанию
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion

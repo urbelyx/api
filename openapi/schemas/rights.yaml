@@ -31,6 +31,19 @@ Me:
       type: array
       items:
         $ref: '#/Grant'
+    memberships:
+      type: array
+      description: Свои службы и должность в каждой (для отборов «моя служба»)
+      items:
+        type: object
+        required: [serviceId, serviceName]
+        properties:
+          serviceId:
+            $ref: common.yaml#/Id
+          serviceName:
+            type: string
+          position:
+            $ref: people.yaml#/Position
 Permission:
   type: object
   required: [code, title, scopes]

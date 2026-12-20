@@ -4,13 +4,93 @@ tasks:
     summary: "Задачи, видимые по правам"
     tags: [tasks]
     x-permission: tasks.view
+    description: |
+      Метка продолжения (`nextCursor`) действует только с теми же отборами и тем же порядком.
+      `total` — сколько всего задач по этим отборам.
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/Cursor
       - $ref: ../openapi.yaml#/components/parameters/Limit
       - name: status
         in: query
+        description: Один или несколько статусов (`status=new&status=assigned`)
+        style: form
+        explode: true
         schema:
-          $ref: ../schemas/tasks.yaml#/TaskStatus
+          type: array
+          maxItems: 6
+          items:
+            $ref: ../schemas/tasks.yaml#/TaskStatus
+      - name: q
+        in: query
+        description: |
+          Поиск: короткий номер (`1495` или `№1495`), часть адреса, телефона (последние цифры), заголовка или текста обращения
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: serviceId
+        in: query
+        description: Только задачи этой службы (ЖЭУ, Аварийная, Электрослужба и т. п.)
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: assigneeId
+        in: query
+        description: Только задачи этого исполнителя («мои» — свой userId из `GET /me`)
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: unassigned
+        in: query
+        description: Только задачи без исполнителя
+        schema:
+          type: boolean
+      - name: houseId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: source
+        in: query
+        schema:
+          type: string
+          enum: [manual, call, messenger]
+      - name: from
+        in: query
+        description: Обращение поступило не раньше (receivedAt)
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        description: Обращение поступило раньше этого времени (receivedAt)
+        schema:
+          type: string
+          format: date-time
+      - name: overdue
+        in: query
+        description: Только открытые задачи с прошедшим сроком
+        schema:
+          type: boolean
+      - name: quiet
+        in: query
+        description: |
+          «Тихие» задачи из прошлого (только учёт). По умолчанию false — их в списке нет; true — только они
+        schema:
+          type: boolean
+          default: false
+      - name: available
+        in: query
+        description: |
+          Очередь своих служб, которую можно взять себе (`POST /tasks/{id}/take`): новые без исполнителя.
+          Для работника с правом tasks.complete — даже если он видит только свои задачи
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        description: |
+          created — новые сверху (по умолчанию). due — срочные сверху: «возможная авария», затем по сроку
+        schema:
+          type: string
+          enum: [created, due]
+          default: created
       - name: needsAttention
         in: query
         description: Только задачи, где программа не уверена
@@ -47,6 +127,8 @@ tasks:
       Срок: из вида работ. Доставка исполнителю: по порядку службы (deliveryMode).
     tags: [tasks]
     x-permission: tasks.create
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
     requestBody:
       required: true
       content:

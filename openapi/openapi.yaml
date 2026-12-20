@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.8.0
+  version: 0.9.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -76,8 +76,20 @@ paths:
     $ref: paths/work-types.yaml#/workType
   /tasks:
     $ref: paths/tasks.yaml#/tasks
+  /tasks/counts:
+    $ref: paths/task-flow.yaml#/counts
   /tasks/{taskId}:
     $ref: paths/tasks.yaml#/task
+  /tasks/{taskId}/history:
+    $ref: paths/task-flow.yaml#/history
+  /tasks/{taskId}/resolve:
+    $ref: paths/task-flow.yaml#/resolve
+  /tasks/{taskId}/transfer:
+    $ref: paths/task-flow.yaml#/transfer
+  /tasks/{taskId}/return:
+    $ref: paths/task-flow.yaml#/return
+  /tasks/{taskId}/take:
+    $ref: paths/task-flow.yaml#/take
   /tasks/{taskId}/assign:
     $ref: paths/task-actions.yaml#/assign
   /tasks/{taskId}/start:
@@ -177,6 +189,16 @@ components:
       description: Метка продолжения списка из прошлого ответа
       schema:
         type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: |
+        Ключ операции (8–100 знаков, например UUID), чтобы повтор после обрыва связи не выполнил действие дважды.
+        Повтор с тем же ключом возвращает первый ответ. Тот же ключ для другого действия или от другого сотрудника — 409
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 100
     Limit:
       name: limit
       in: query
