@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.9.0
+  version: 0.10.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -78,6 +78,8 @@ paths:
     $ref: paths/tasks.yaml#/tasks
   /tasks/counts:
     $ref: paths/task-flow.yaml#/counts
+  /tasks/workload:
+    $ref: paths/task-flow.yaml#/workload
   /tasks/{taskId}:
     $ref: paths/tasks.yaml#/task
   /tasks/{taskId}/history:
@@ -116,6 +118,8 @@ paths:
     $ref: paths/integration.yaml#/heartbeat
   /integration/state:
     $ref: paths/integration.yaml#/state
+  /integration/status:
+    $ref: paths/integration-status.yaml#/status
   /integration/topic-codes:
     $ref: paths/mappings.yaml#/topicCodes
   /integration/topic-codes/unknown:

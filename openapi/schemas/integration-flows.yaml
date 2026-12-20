@@ -252,3 +252,33 @@ IntegrationState:
               - 'null'
             format: date-time
             description: Когда последний раз пришёл полный список
+IntegrationStatusList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [connector, stale, streams]
+        properties:
+          connector:
+            $ref: integration.yaml#/Connector
+          lastHeartbeatAt:
+            type: [string, 'null']
+            format: date-time
+          sourceReachable:
+            type: [boolean, 'null']
+          stale:
+            type: boolean
+          streams:
+            type: array
+            items:
+              type: object
+              required: [stream]
+              properties:
+                stream:
+                  $ref: integration.yaml#/Stream
+                lastReadAt:
+                  type: [string, 'null']
+                  format: date-time

@@ -131,7 +131,9 @@ Task:
       type:
         - string
         - 'null'
-      description: Код причины, например no_one_on_duty
+      description: |
+        Код причины: unknown_topic — тема не распознана; no_one_on_duty — нет дежурного;
+        no_area — дом не закреплён за участком (или не найден), задача у диспетчера
     quiet:
       type: boolean
       default: false

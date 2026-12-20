@@ -1,0 +1,23 @@
+# Свежесть данных из внешних систем — для людей (полоса «данные СТЭК от …»).
+status:
+  get:
+    operationId: getIntegrationStatus
+    summary: "Свежесть данных подключений"
+    description: |
+      Когда агент последний раз выходил на связь и читал каждый поток. Без меток продолжения и текстов ошибок.
+      `stale` — агент молчит дольше 15 минут или не достаёт до источника.
+    tags: [integration]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Подключения организации
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/integration-flows.yaml#/IntegrationStatusList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
