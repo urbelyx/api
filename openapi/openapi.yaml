@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.11.0
+  version: 0.12.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -78,6 +78,12 @@ paths:
     $ref: paths/duty.yaml#/now
   /services/{serviceId}/duty/{shiftId}:
     $ref: paths/duty.yaml#/shift
+  /absences:
+    $ref: paths/absences.yaml#/absences
+  /absences/{absenceId}:
+    $ref: paths/absences.yaml#/absence
+  /journal:
+    $ref: paths/journal.yaml#/journal
   /work-types:
     $ref: paths/work-types.yaml#/workTypes
   /work-types/{workTypeId}:

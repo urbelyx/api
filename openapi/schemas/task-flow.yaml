@@ -141,7 +141,7 @@ Workload:
       type: array
       items:
         type: object
-        required: [personId, name, position, onDuty, open, inProgress]
+        required: [personId, name, position, onDuty, absent, open, inProgress]
         properties:
           personId:
             $ref: common.yaml#/Id
@@ -151,7 +151,12 @@ Workload:
             $ref: people.yaml#/Position
           onDuty:
             type: boolean
-            description: На смене по графику сейчас
+            description: На смене по графику сейчас (отсутствующий на смене не считается)
+          absent:
+            type: boolean
+            description: Сейчас отсутствует (отпуск, больничный, командировка, отгул)
+          absenceKind:
+            $ref: absences.yaml#/AbsenceKind
           open:
             type: integer
             description: Открытые задачи (назначена и в работе)

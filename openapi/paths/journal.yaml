@@ -1,0 +1,67 @@
+journal:
+  get:
+    operationId: listJournal
+    summary: "Журнал действий"
+    description: |
+      Новые сверху, страницами. Охват org — вся организация; service — записи о задачах своих служб
+      и действия сотрудников своих служб.
+    tags: [people]
+    x-permission: journal.view
+    parameters:
+      - name: actorId
+        in: query
+        description: Кто сделал
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: action
+        in: query
+        description: Действие или раздел целиком (`tasks.assign` или `tasks`)
+        schema:
+          type: string
+          pattern: '^[a-z_]+(\.[a-z_]+)?$'
+          maxLength: 60
+      - name: objectType
+        in: query
+        schema:
+          type: string
+          pattern: '^[a-z_]+$'
+          maxLength: 40
+      - name: objectId
+        in: query
+        description: Одна запись (например, задача или сотрудник)
+        schema:
+          type: string
+          maxLength: 100
+      - name: taskNumber
+        in: query
+        description: Задача по короткому номеру
+        schema:
+          type: integer
+          minimum: 1
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+    responses:
+      '200':
+        description: Записи журнала
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/journal.yaml#/JournalPage
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

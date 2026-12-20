@@ -1,0 +1,41 @@
+# Журнал действий для людей: только чтение. Телефонов, адресов и текстов в журнале нет — только номера записей.
+JournalItem:
+  type: object
+  required: [id, at, action, objectType]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    at:
+      type: string
+      format: date-time
+    actorId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Кто сделал. Пусто — ядро само (подъём по сроку, приём звонков)
+    actorName:
+      type: [string, 'null']
+    action:
+      type: string
+      description: Что сделано, например `tasks.assign`, `auth.login`, `duty.created`
+    objectType:
+      type: string
+      description: С чем — task, person, duty_shift, absence и т. п.
+    objectId:
+      type: [string, 'null']
+    taskNumber:
+      type: [integer, 'null']
+      description: Номер задачи, если запись о задаче
+    details:
+      type: object
+      additionalProperties: true
+JournalPage:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/JournalItem'
+    nextCursor:
+      type: [string, 'null']
