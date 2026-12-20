@@ -162,3 +162,55 @@ personLink:
         $ref: ../responses.yaml#/NotFound
       default:
         $ref: ../responses.yaml#/Error
+personLinks:
+  get:
+    operationId: listPersonMessengers
+    summary: "Привязанные мессенджеры сотрудника"
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '200':
+        description: Привязки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/messenger-login.yaml#/PersonMessengerList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+personTest:
+  post:
+    operationId: testPersonMessenger
+    summary: "Проверить MAX сотрудника"
+    description: Бот пишет сотруднику проверочное сообщение в его MAX. Не привязан — 404; бота нет — сообщение ждёт в очереди.
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+      - name: channel
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/messenger-login.yaml#/MessengerChannel
+    responses:
+      '202':
+        description: Поставлено в очередь бота
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-suggestions.yaml#/ResidentReplyQueued
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error

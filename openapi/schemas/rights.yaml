@@ -23,6 +23,9 @@ Me:
       $ref: common.yaml#/Id
     name:
       type: string
+    login:
+      type: [string, 'null']
+      description: Логин для входа (показывать людям вместо внутреннего номера); null — входа по паролю нет
     roles:
       type: array
       items:
@@ -31,6 +34,17 @@ Me:
       type: array
       items:
         $ref: '#/Grant'
+    features:
+      type: object
+      description: Включённые функции организации (галочки настроек) — чтобы показывать кнопки без права менять настройки
+      required: [messengerLogin, aiSuggestions, residentReplies]
+      properties:
+        messengerLogin:
+          type: boolean
+        aiSuggestions:
+          type: boolean
+        residentReplies:
+          type: boolean
     memberships:
       type: array
       description: Свои службы и должность в каждой (для отборов «моя служба»)

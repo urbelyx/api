@@ -17,6 +17,14 @@ TaskPhoto:
     sizeBytes:
       type: integer
       minimum: 1
+    width:
+      type: [integer, 'null']
+    height:
+      type: [integer, 'null']
+    noteId:
+      type: [string, 'null']
+      format: uuid
+      description: Отчёт о выполнении, к которому относится фото (фото без отчёта — null). Уменьшенная копия есть у каждого фото (?size=small)
     createdAt:
       type: string
       format: date-time

@@ -33,6 +33,10 @@ AppVersion:
       type: string
       format: uri
       description: Где скачать последнюю версию (только https)
+    sizeBytes:
+      type: integer
+      minimum: 1
+      description: Размер файла установки в байтах — приложение показывает его и проверяет скачанный файл
     sha256:
       type: string
       pattern: '^[a-f0-9]{64}$'
