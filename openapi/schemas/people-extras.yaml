@@ -1,0 +1,86 @@
+# Сотрудник глазами начальника: на связи ли, специальности, передача задач другому.
+Availability:
+  type: string
+  description: |
+    `available` — на связи; `offline` — не на связи (отметка начальника): задачи ему сами не уходят,
+    в «Кому отдать» он внизу, как отсутствующий. Отпуск и больничный — через `/absences`.
+  enum: [available, offline]
+AvailabilityInput:
+  type: object
+  required: [availability]
+  properties:
+    availability:
+      $ref: '#/Availability'
+Specialty:
+  type: object
+  required: [code, title]
+  properties:
+    code:
+      type: string
+    title:
+      type: string
+SpecialtyList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Specialty'
+SpecialtiesInput:
+  type: object
+  required: [specialties]
+  properties:
+    specialties:
+      type: array
+      maxItems: 9
+      uniqueItems: true
+      items:
+        type: string
+        maxLength: 40
+ReassignInput:
+  type: object
+  required: [targetId]
+  properties:
+    targetId:
+      $ref: common.yaml#/Id
+    taskIds:
+      type: array
+      description: Какие задачи передать; без списка — все назначенные и начатые
+      maxItems: 200
+      items:
+        $ref: common.yaml#/Id
+ReassignResult:
+  type: object
+  required: [moved, skipped]
+  properties:
+    moved:
+      type: array
+      items:
+        type: object
+        required: [taskId, number]
+        properties:
+          taskId:
+            $ref: common.yaml#/Id
+          number:
+            type: integer
+    skipped:
+      type: array
+      description: Не переданные — с причиной (нет права, задача уже не у него, получатель не в службе задачи)
+      items:
+        type: object
+        required: [taskId, reason]
+        properties:
+          taskId:
+            $ref: common.yaml#/Id
+          number:
+            type: [integer, 'null']
+          reason:
+            type: string
+PushTestResult:
+  type: object
+  required: [devices]
+  properties:
+    devices:
+      type: integer
+      description: Сколько телефонов сотрудника привязано к уведомлениям; 0 — проверять нечего
