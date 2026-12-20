@@ -12,11 +12,11 @@ workTypes:
             schema:
               $ref: ../schemas/work-types.yaml#/WorkTypeList
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
   post:
     operationId: createWorkType
     summary: "Добавить вид работ"
@@ -36,15 +36,15 @@ workTypes:
             schema:
               $ref: ../schemas/work-types.yaml#/WorkType
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       '409':
-        $ref: ../openapi.yaml#/components/responses/Conflict
+        $ref: ../responses.yaml#/Conflict
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 workType:
   patch:
     operationId: updateWorkType
@@ -67,12 +67,12 @@ workType:
             schema:
               $ref: ../schemas/work-types.yaml#/WorkType
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       '404':
-        $ref: ../openapi.yaml#/components/responses/NotFound
+        $ref: ../responses.yaml#/NotFound
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error

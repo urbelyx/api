@@ -12,11 +12,11 @@ topicCodes:
             schema:
               $ref: ../schemas/mappings.yaml#/TopicCodeList
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
   put:
     operationId: replaceTopicCodes
     summary: "Заменить словарь тем обращений целиком"
@@ -55,13 +55,13 @@ topicCodes:
             schema:
               $ref: ../schemas/mappings.yaml#/TopicCodeList
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 unknownTopics:
   get:
     operationId: listUnknownTopics
@@ -76,11 +76,11 @@ unknownTopics:
             schema:
               $ref: ../schemas/mappings.yaml#/UnknownTopicList
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 routeCodes:
   get:
     operationId: listRouteCodes
@@ -95,11 +95,11 @@ routeCodes:
             schema:
               $ref: ../schemas/mappings.yaml#/RouteCodeList
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
   put:
     operationId: replaceRouteCodes
     summary: "Заменить словарь служб целиком"
@@ -119,13 +119,13 @@ routeCodes:
             schema:
               $ref: ../schemas/mappings.yaml#/RouteCodeList
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 topicHints:
   get:
     operationId: listTopicHints
@@ -140,11 +140,11 @@ topicHints:
             schema:
               $ref: ../schemas/mappings.yaml#/TopicHintList
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
   put:
     operationId: replaceTopicHints
     summary: "Заменить правила расшифровки целиком (порядок важен)"
@@ -164,13 +164,13 @@ topicHints:
             schema:
               $ref: ../schemas/mappings.yaml#/TopicHintList
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
 topicHintsCheck:
   post:
     operationId: checkTopicHints
@@ -191,10 +191,10 @@ topicHintsCheck:
             schema:
               $ref: ../schemas/mappings.yaml#/TopicHintCheckResult
       '400':
-        $ref: ../openapi.yaml#/components/responses/BadRequest
+        $ref: ../responses.yaml#/BadRequest
       '401':
-        $ref: ../openapi.yaml#/components/responses/Unauthorized
+        $ref: ../responses.yaml#/Unauthorized
       '403':
-        $ref: ../openapi.yaml#/components/responses/Forbidden
+        $ref: ../responses.yaml#/Forbidden
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error

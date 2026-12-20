@@ -13,4 +13,4 @@ health:
             schema:
               $ref: ../schemas/common.yaml#/Health
       default:
-        $ref: ../openapi.yaml#/components/responses/Error
+        $ref: ../responses.yaml#/Error
