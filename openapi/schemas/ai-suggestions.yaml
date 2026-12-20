@@ -1,0 +1,93 @@
+# Подсказки помощника к задачам (галочка организации aiSuggestions) и ответ жителю (галочка residentReplies).
+# Подсказку предлагает помощник (учётка с ролью assistant), решает человек: «Да» меняет задачу от его имени.
+AiSuggestionKind:
+  type: string
+  enum: [work_type]
+  description: "work_type — сменить вид работ (и службу по виду работ)"
+AiSuggestion:
+  type: object
+  required: [id, taskId, taskNumber, kind, title, text, acceptLabel, rejectLabel, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    taskId:
+      $ref: common.yaml#/Id
+    taskNumber:
+      type: integer
+    kind:
+      $ref: '#/AiSuggestionKind'
+    title:
+      type: string
+      description: Заголовок карточки подсказки
+    text:
+      type: string
+      description: Вопрос человеку, например «Сменить вид работ «Лифт» на «Течь»?»
+    reason:
+      type: [string, 'null']
+      description: Почему помощник так считает (коротко)
+    acceptLabel:
+      type: string
+    rejectLabel:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+AiSuggestionList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/AiSuggestion'
+AiSuggestionDecision:
+  type: object
+  required: [decision]
+  properties:
+    decision:
+      type: string
+      enum: [accept, reject]
+AiSuggestionDecided:
+  type: object
+  required: [status]
+  properties:
+    status:
+      type: string
+      enum: [accepted, rejected, outdated]
+      description: outdated — задачу уже изменили (вид работ другой или задача закрыта), подсказка снята
+AiSuggestionIntake:
+  type: object
+  required: [taskId, kind, workTypeId]
+  properties:
+    taskId:
+      $ref: common.yaml#/Id
+    kind:
+      $ref: '#/AiSuggestionKind'
+    workTypeId:
+      $ref: common.yaml#/Id
+    reason:
+      type: string
+      maxLength: 300
+AiSuggestionIntakeResult:
+  type: object
+  required: [created]
+  properties:
+    created:
+      type: boolean
+      description: false — такая подсказка уже была (в том числе отклонённая) или вид работ уже такой
+    id:
+      $ref: common.yaml#/Id
+ResidentReply:
+  type: object
+  required: [text]
+  properties:
+    text:
+      type: string
+      minLength: 1
+      maxLength: 1000
+ResidentReplyQueued:
+  type: object
+  required: [queued]
+  properties:
+    queued:
+      type: boolean

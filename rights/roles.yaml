@@ -77,3 +77,7 @@
   title: Бот мессенджера (не человек)
   grants:
     - { permission: channel.exchange, scope: org }
+- code: assistant
+  title: Помощник подсказок (не человек)
+  grants:
+    - { permission: ai.propose, scope: org }
