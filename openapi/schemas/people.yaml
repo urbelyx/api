@@ -81,6 +81,13 @@ Person:
     hasLogin:
       type: boolean
       description: Заданы ли логин и пароль
+    availability:
+      $ref: people-extras.yaml#/Availability
+    specialties:
+      type: array
+      description: Коды специальностей (`GET /people/specialties`)
+      items:
+        type: string
     createdAt:
       type: string
       format: date-time

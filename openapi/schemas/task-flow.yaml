@@ -158,6 +158,9 @@ Workload:
             description: Сейчас отсутствует (отпуск, больничный, командировка, отгул)
           absenceKind:
             $ref: absences.yaml#/AbsenceKind
+          offline:
+            type: boolean
+            description: Начальник отметил «не на связи» (такой сотрудник тоже absent)
           open:
             type: integer
             description: Открытые задачи (назначена и в работе)

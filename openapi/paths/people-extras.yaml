@@ -1,0 +1,142 @@
+# Сотрудник: на связи ли, специальности, передать все его задачи другому, проверить уведомления.
+specialties:
+  get:
+    operationId: listSpecialties
+    summary: "Справочник специальностей"
+    tags: [people]
+    x-permission: people.view
+    responses:
+      '200':
+        description: Специальности
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people-extras.yaml#/SpecialtyList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      default:
+        $ref: ../responses.yaml#/Error
+availability:
+  put:
+    operationId: setAvailability
+    summary: "На связи / не на связи"
+    tags: [people]
+    x-permission: duty.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/people-extras.yaml#/AvailabilityInput
+    responses:
+      '200':
+        description: Сотрудник
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people.yaml#/Person
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+personSpecialties:
+  put:
+    operationId: setSpecialties
+    summary: "Специальности сотрудника"
+    description: Заменить список целиком; неизвестный код — 400.
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/people-extras.yaml#/SpecialtiesInput
+    responses:
+      '200':
+        description: Сотрудник
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people.yaml#/Person
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+reassign:
+  post:
+    operationId: reassignTasks
+    summary: "Передать задачи сотрудника другому"
+    description: |
+      Назначенные и начатые задачи сотрудника переходят к другому — по одной, как обычное назначение
+      (с журналом и уведомлением). Что передать нельзя, возвращается в skipped с причиной.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/people-extras.yaml#/ReassignInput
+    responses:
+      '200':
+        description: Итог
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people-extras.yaml#/ReassignResult
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+pushTest:
+  post:
+    operationId: testPersonPush
+    summary: "Проверить уведомления сотрудника"
+    description: |
+      Проверочное уведомление «Проверка связи» на телефоны сотрудника уходит в течение нескольких секунд
+      (через тот же журнал, что и уведомления о заявках).
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '202':
+        description: Поставлено в отправку
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/people-extras.yaml#/PushTestResult
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
