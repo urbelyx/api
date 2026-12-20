@@ -1,11 +1,15 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.10.1
+  version: 0.11.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
     Права и роли — в папке `rights/`. Сначала меняется договор, потом код.
+
+    Приложение присылает в каждом запросе заголовок `X-App-Build` — номер своей сборки (versionCode).
+    Если он ниже минимальной сборки (`GET /app/version`), ядро отвечает 426 `app_update_required`
+    с телом `UpdateRequired` (где взять новую версию). Без заголовка (веб-панель) проверки нет.
 security:
   - bearer: []
 tags:
@@ -52,6 +56,10 @@ paths:
     $ref: paths/auth.yaml#/password
   /me:
     $ref: paths/rights.yaml#/me
+  /me/device:
+    $ref: paths/app.yaml#/device
+  /app/version:
+    $ref: paths/app.yaml#/version
   /rights/catalog:
     $ref: paths/rights.yaml#/catalog
   /people:
@@ -92,6 +100,10 @@ paths:
     $ref: paths/task-flow.yaml#/return
   /tasks/{taskId}/take:
     $ref: paths/task-flow.yaml#/take
+  /tasks/{taskId}/photos:
+    $ref: paths/task-photos.yaml#/photos
+  /tasks/{taskId}/photos/{photoId}:
+    $ref: paths/task-photos.yaml#/photo
   /tasks/{taskId}/assign:
     $ref: paths/task-actions.yaml#/assign
   /tasks/{taskId}/start:
@@ -187,6 +199,12 @@ components:
       required: true
       schema:
         $ref: schemas/common.yaml#/Id
+    PhotoId:
+      name: photoId
+      in: path
+      required: true
+      schema:
+        $ref: schemas/common.yaml#/Id
     Cursor:
       name: cursor
       in: query
@@ -248,6 +266,24 @@ components:
         application/json:
           schema:
             $ref: schemas/common.yaml#/Error
+    TooLarge:
+      description: Файл больше допустимого
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    BadMediaType:
+      description: Не тот вид файла (нужен JPEG или PNG)
+      content:
+        application/json:
+          schema:
+            $ref: schemas/common.yaml#/Error
+    UpdateRequired:
+      description: Эта сборка приложения больше не обслуживается — нужно обновиться
+      content:
+        application/json:
+          schema:
+            $ref: schemas/app.yaml#/UpdateRequired
     NotFound:
       description: Не найдено в своей организации
       content:

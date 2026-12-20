@@ -1,0 +1,56 @@
+# Устройство для уведомлений и версия приложения.
+DeviceRegistration:
+  type: object
+  required: [provider, token]
+  properties:
+    provider:
+      type: string
+      enum: [fcm]
+      description: Служба уведомлений. Пока только Firebase (FCM)
+    token:
+      type: string
+      pattern: '^[A-Za-z0-9_:.\-]{20,4096}$'
+      description: Ключ устройства от службы уведомлений
+AppVersion:
+  type: object
+  required: [platform, latestBuild, minBuild]
+  properties:
+    platform:
+      type: string
+      enum: [android]
+    latestBuild:
+      type: integer
+      minimum: 0
+      description: Номер сборки последней версии (versionCode). 0 — версия не объявлена
+    latestVersion:
+      type: string
+      description: Название последней версии для людей («2.1.0»)
+    minBuild:
+      type: integer
+      minimum: 0
+      description: Сборки ниже этой ядро не обслуживает (ответ 426). 0 — обязательного обновления нет
+    downloadUrl:
+      type: string
+      format: uri
+      description: Где скачать последнюю версию (только https)
+    sha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+      description: Контрольная сумма файла установки — приложение сверяет её после скачивания
+    notes:
+      type: string
+      maxLength: 2000
+      description: Что нового
+UpdateRequired:
+  type: object
+  required: [code, message, update]
+  properties:
+    code:
+      type: string
+      enum: [app_update_required]
+    message:
+      type: string
+    requestId:
+      type: string
+    update:
+      $ref: '#/AppVersion'

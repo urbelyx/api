@@ -1,0 +1,121 @@
+photos:
+  get:
+    operationId: listTaskPhotos
+    summary: "Фото задачи"
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Фото по порядку съёмки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-photos.yaml#/TaskPhotoList
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  post:
+    operationId: addTaskPhoto
+    summary: "Приложить фото"
+    description: |
+      Тело — сам снимок (JPEG или PNG, до 8 МБ), не форма. Приложить может исполнитель задачи
+      (или тот, у кого право отмечать выполнение в службе задачи), пока задача назначена или в работе.
+      Не больше 10 фото на задачу. Сведения о месте съёмки и устройстве (EXIF) ядро вырезает.
+      Телефону лучше уменьшать снимок до 2000 точек по длинной стороне.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        image/jpeg:
+          schema:
+            type: string
+            format: binary
+        image/png:
+          schema:
+            type: string
+            format: binary
+    responses:
+      '201':
+        description: Фото сохранено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-photos.yaml#/TaskPhoto
+      '400':
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      '413':
+        $ref: ../openapi.yaml#/components/responses/TooLarge
+      '415':
+        $ref: ../openapi.yaml#/components/responses/BadMediaType
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+photo:
+  get:
+    operationId: getTaskPhoto
+    summary: "Сам снимок"
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/PhotoId
+    responses:
+      '200':
+        description: Снимок; не кэшируется
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error
+  delete:
+    operationId: deleteTaskPhoto
+    summary: "Убрать своё фото"
+    description: Только автор и только пока задача назначена или в работе. Запись в журнале остаётся
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/PhotoId
+    responses:
+      '204':
+        description: Фото убрано
+      '401':
+        $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '403':
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      '404':
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      '409':
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      default:
+        $ref: ../openapi.yaml#/components/responses/Error

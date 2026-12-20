@@ -13,6 +13,8 @@ me:
               $ref: ../schemas/rights.yaml#/Me
       '401':
         $ref: ../openapi.yaml#/components/responses/Unauthorized
+      '426':
+        $ref: ../openapi.yaml#/components/responses/UpdateRequired
       default:
         $ref: ../openapi.yaml#/components/responses/Error
 catalog:
