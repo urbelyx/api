@@ -1,0 +1,28 @@
+# Вход работника в приложение по коду от мастера (без логина и пароля).
+LoginCode:
+  type: object
+  required: [code, expiresAt, qr]
+  properties:
+    code:
+      type: string
+      pattern: '^[0-9]{8}$'
+      description: Восемь цифр. Показывается один раз, в базе хранится только отпечаток
+    expiresAt:
+      type: string
+      format: date-time
+      description: Код действует 10 минут и один раз
+    qr:
+      type: string
+      description: Текст для QR-кода (URBELYX-STAFF-LOGIN:<код>)
+CodeLogin:
+  type: object
+  required: [code, client]
+  properties:
+    code:
+      type: string
+      minLength: 8
+      maxLength: 40
+      description: Восемь цифр; пробелы, дефисы и приставка из QR допускаются
+    client:
+      type: string
+      enum: [android]

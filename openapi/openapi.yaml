@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.14.0
+  version: 0.15.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -16,6 +16,9 @@ info:
     401 `invalid_code` (считается как неверный пароль). Если для роли второй шаг обязателен, а он не подключён,
     любые запросы, кроме «кто я», выхода, смены пароля и `/auth/second-factor/*`, получают 403
     `second_factor_setup_required` (как и в ответе входа `mustSetUpSecondFactor: true`).
+
+    Вход в приложении действует 30 дней и продлевается на 30 дней при каждом использовании (не чаще раза
+    в 5 минут): кто пользуется приложением, тот не выходит. Вход в панели — 12 часов без продления.
 security:
   - bearer: []
 tags:
@@ -62,6 +65,8 @@ paths:
     $ref: paths/auth.yaml#/password
   /me:
     $ref: paths/rights.yaml#/me
+  /auth/code:
+    $ref: paths/login-code.yaml#/redeem
   /auth/second-factor:
     $ref: paths/second-factor.yaml#/state
   /auth/second-factor/setup:
@@ -88,6 +93,8 @@ paths:
     $ref: paths/sessions.yaml#/personSession
   /people/{personId}/logins:
     $ref: paths/sessions.yaml#/personLogins
+  /people/{personId}/login-code:
+    $ref: paths/login-code.yaml#/issue
   /people/{personId}/second-factor:
     $ref: paths/second-factor.yaml#/person
   /people/{personId}/credentials:
