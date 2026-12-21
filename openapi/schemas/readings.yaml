@@ -1,0 +1,115 @@
+# Показания приборов от жителей из бота и файл показаний для штатной загрузки в учётную систему сотрудником.
+# Мы в учётную систему не пишем: файл скачивает сотрудник и сам проверяет его на копии базы.
+SubmissionStatus:
+  type: string
+  enum: [review, accepted, rejected, exported, replaced]
+  description: |
+    review — проверки прошли, но показание необычное (скачок расхода, нет прошлого показания): решает сотрудник;
+    accepted — готово к файлу; rejected — не принято (житель увидел причину сразу, или отказал сотрудник);
+    exported — попало в файл; replaced — житель передал новое показание по тому же прибору до выгрузки
+SubmissionProblem:
+  type: [string, 'null']
+  enum: [no_previous, jump, less_than_previous, too_long, verification_overdue, inactive, multi_tariff, by_staff, null]
+  description: Почему на проверке или почему не принято
+MeterSubmission:
+  type: object
+  required: [id, status, problem, accountId, accountNumber, address, premise, service, serialNumber, value, previousValue, previousReadOn, createdAt, exportId]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    status:
+      $ref: '#/SubmissionStatus'
+    problem:
+      $ref: '#/SubmissionProblem'
+    accountId:
+      $ref: common.yaml#/Id
+    accountNumber:
+      type: string
+    address:
+      type: string
+    premise:
+      type: [string, 'null']
+    service:
+      type: string
+      description: Услуга прибора, например «Х/вода»
+    serialNumber:
+      type: [string, 'null']
+    value:
+      type: string
+      description: Показание, как передал житель (десятичное число строкой)
+      examples: ['125.250']
+    previousValue:
+      type: [string, 'null']
+      description: Последнее показание в учётной системе на момент приёма
+    previousReadOn:
+      type: [string, 'null']
+      format: date
+    createdAt:
+      type: string
+      format: date-time
+    exportId:
+      type: [string, 'null']
+      format: uuid
+SubmissionPage:
+  type: object
+  required: [items, total]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/MeterSubmission'
+    total:
+      type: integer
+ReadingsExportStatus:
+  type: string
+  enum: [built, checked, discarded]
+  description: |
+    built — файл собран, ждёт проверки сотрудником на копии базы; checked — сотрудник отметил, что проверил и загрузил сам;
+    discarded — файл отброшен, его показания снова готовы к следующему файлу
+ReadingsExport:
+  type: object
+  required: [id, status, rows, fileName, sha256, createdAt, createdByName, decidedAt, decidedByName, note]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    status:
+      $ref: '#/ReadingsExportStatus'
+    rows:
+      type: integer
+      description: Сколько приборов в файле
+    fileName:
+      type: string
+      examples: [X_21122026_1.xml]
+    sha256:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+    createdByName:
+      type: [string, 'null']
+    decidedAt:
+      type: [string, 'null']
+      format: date-time
+    decidedByName:
+      type: [string, 'null']
+    note:
+      type: [string, 'null']
+      maxLength: 500
+ReadingsExportPage:
+  type: object
+  required: [items, total]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/ReadingsExport'
+    total:
+      type: integer
+ExportDecision:
+  type: object
+  additionalProperties: false
+  properties:
+    note:
+      type: string
+      maxLength: 500
+      description: Что показала проверка на копии базы

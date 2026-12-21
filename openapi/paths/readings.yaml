@@ -1,0 +1,257 @@
+# Показания от жителей и файл показаний. Право readings.manage. Сами в учётную систему не пишем.
+
+submissions:
+  get:
+    operationId: listMeterSubmissions
+    summary: "Показания от жителей"
+    tags: [readings]
+    x-permission: readings.manage
+    parameters:
+      - name: status
+        in: query
+        schema:
+          $ref: ../schemas/readings.yaml#/SubmissionStatus
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Показания, новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/readings.yaml#/SubmissionPage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+accept:
+  post:
+    operationId: acceptMeterSubmission
+    summary: "Принять показание на проверке"
+    description: Только показание со статусом review (иначе 409). В журнал — `readings.accepted`.
+    tags: [readings]
+    x-permission: readings.manage
+    parameters:
+      - name: submissionId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Показание
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/readings.yaml#/MeterSubmission
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+reject:
+  post:
+    operationId: rejectMeterSubmission
+    summary: "Не принимать показание"
+    description: Показание review или accepted, ещё не в файле (иначе 409). Бот жителю не пишет. В журнал — `readings.rejected`.
+    tags: [readings]
+    x-permission: readings.manage
+    parameters:
+      - name: submissionId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Показание
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/readings.yaml#/MeterSubmission
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+exports:
+  get:
+    operationId: listReadingsExports
+    summary: "Файлы показаний"
+    tags: [readings]
+    x-permission: readings.manage
+    parameters:
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Файлы, новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/readings.yaml#/ReadingsExportPage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: buildReadingsExport
+    summary: "Собрать файл показаний"
+    description: Только вручную и только при галочке readingsExport (иначе 409 `readings_export_off`). Берёт все принятые показания (по одному на прибор — последнее). Нечего выгружать — 409 `nothing_to_export`. Пока прошлый файл не проверен или не отброшен — 409 `export_pending`. В журнал — `readings.export_built`.
+    tags: [readings]
+    x-permission: readings.manage
+    responses:
+      '201':
+        description: Собранный файл
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/readings.yaml#/ReadingsExport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+exportFile:
+  get:
+    operationId: downloadReadingsExport
+    summary: "Скачать файл показаний"
+    description: Файл для «Обмена с Android» учётной системы. В журнал — `readings.export_downloaded`.
+    tags: [readings]
+    x-permission: readings.manage
+    parameters:
+      - name: exportId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Файл XML
+        content:
+          application/xml:
+            schema:
+              type: string
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+exportChecked:
+  post:
+    operationId: checkReadingsExport
+    summary: "Отметить: проверен и загружен сотрудником"
+    description: Только файл built (иначе 409). В журнал — `readings.export_checked`.
+    tags: [readings]
+    x-permission: readings.manage
+    parameters:
+      - name: exportId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/readings.yaml#/ExportDecision
+    responses:
+      '200':
+        description: Файл
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/readings.yaml#/ReadingsExport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+exportDiscard:
+  post:
+    operationId: discardReadingsExport
+    summary: "Отбросить файл"
+    description: Только файл built (иначе 409). Его показания снова accepted. В журнал — `readings.export_discarded`.
+    tags: [readings]
+    x-permission: readings.manage
+    parameters:
+      - name: exportId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/readings.yaml#/ExportDecision
+    responses:
+      '200':
+        description: Файл
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/readings.yaml#/ReadingsExport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
