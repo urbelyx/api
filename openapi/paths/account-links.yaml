@@ -67,7 +67,7 @@ reject:
   post:
     operationId: rejectAccountLink
     summary: "Отказать в привязке"
-    description: Только привязку в ожидании (иначе 409). Житель получает «обратитесь в абонентский отдел».
+    description: Только привязку в ожидании (иначе 409). Сам бот жителю не пишет — житель увидит «обратитесь в абонентский отдел», когда снова откроет «Мой лицевой счёт».
     tags: [accounts]
     x-permission: accounts.confirm
     parameters:
