@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.28.0
+  version: 0.29.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -99,6 +99,10 @@ paths:
     $ref: paths/ai-suggestions.yaml#/list
   /ai/suggestions/{suggestionId}/decision:
     $ref: paths/ai-suggestions.yaml#/decision
+  /ai/requests:
+    $ref: paths/ai-requests.yaml#/take
+  /ai/requests/{requestId}/answer:
+    $ref: paths/ai-requests.yaml#/answer
   /tasks/{taskId}/ai-suggestions:
     $ref: paths/ai-suggestions.yaml#/forTask
   /tasks/{taskId}/resident-reply:
