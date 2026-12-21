@@ -18,6 +18,8 @@
     - { permission: tasks.cancel, scope: org }
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
+    - { permission: accounts.view, scope: org }
+    - { permission: accounts.confirm, scope: org }
 - code: master
   title: Мастер
   grants:
@@ -41,6 +43,7 @@
     - { permission: tasks.resolve, scope: service }
     - { permission: tasks.cancel, scope: service }
     - { permission: journal.view, scope: service }
+    - { permission: accounts.view, scope: service }
     - { permission: people.manage, scope: service }
     - { permission: people.view, scope: service }
     - { permission: services.view, scope: service }
@@ -54,6 +57,8 @@
     - { permission: tasks.confirm, scope: org }
     - { permission: tasks.cancel, scope: org }
     - { permission: debts.view, scope: org }
+    - { permission: accounts.view, scope: org }
+    - { permission: accounts.confirm, scope: org }
     - { permission: power.manage, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.manage, scope: org }

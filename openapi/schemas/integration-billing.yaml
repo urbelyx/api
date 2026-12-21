@@ -1,0 +1,227 @@
+# Общий язык подключений: расчёты по лицевым счетам — оплаты, квитанции, приборы учёта, показания, контакты.
+# Только то, что ядру нужно для карточки жителя и проверки личности в боте. Без названий чужих систем.
+Amount:
+  type: string
+  pattern: '^-?\d{1,12}(\.\d{1,2})?$'
+  description: Сумма в рублях строкой, без округлений; минус — переплата или возврат
+  examples: ['1234.50']
+NullableAmount:
+  oneOf:
+    - $ref: '#/Amount'
+    - type: 'null'
+Period:
+  type: string
+  pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+  description: Месяц
+  examples: ['2026-11']
+NullableDate:
+  type: [string, 'null']
+  format: date
+Payment:
+  type: object
+  description: Оплата по лицевому счёту. Повтор того же `externalId` — обновление
+  required: [externalId, accountExternalId, paidOn, amount]
+  properties:
+    externalId:
+      $ref: integration.yaml#/ExternalId
+    accountExternalId:
+      $ref: integration.yaml#/ExternalId
+    paidOn:
+      type: string
+      format: date
+    amount:
+      $ref: '#/Amount'
+    period:
+      oneOf:
+        - $ref: '#/Period'
+        - type: 'null'
+      description: За какой месяц платёж, если внешняя система это знает
+    channel:
+      type: [string, 'null']
+      maxLength: 100
+      description: Как оплачено — банк или канал, например «Банк онлайн». Без данных плательщика
+Receipt:
+  type: object
+  description: Итог квитанции по лицевому счёту за месяц — как напечатано
+  required: [accountExternalId, toPay]
+  properties:
+    accountExternalId:
+      $ref: integration.yaml#/ExternalId
+    openingBalance:
+      $ref: '#/NullableAmount'
+    charged:
+      $ref: '#/NullableAmount'
+    paid:
+      $ref: '#/NullableAmount'
+    toPay:
+      $ref: '#/Amount'
+    closingBalance:
+      $ref: '#/NullableAmount'
+Meter:
+  type: object
+  description: Прибор учёта лицевого счёта
+  required: [externalId, accountExternalId, service, active]
+  properties:
+    externalId:
+      $ref: integration.yaml#/ExternalId
+    accountExternalId:
+      $ref: integration.yaml#/ExternalId
+    service:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: Что учитывает, как пишет организация, например «Холодная вода»
+    serialNumber:
+      type: [string, 'null']
+      maxLength: 50
+      description: Заводской номер
+    digits:
+      type: [integer, 'null']
+      minimum: 1
+      maximum: 12
+      description: Разрядность (знаков до запятой)
+    installedOn:
+      $ref: '#/NullableDate'
+    verifiedOn:
+      $ref: '#/NullableDate'
+    nextVerificationOn:
+      $ref: '#/NullableDate'
+    tariffs:
+      type: [integer, 'null']
+      minimum: 1
+      maximum: 3
+      description: Сколько зон учёта (день/ночь/пик)
+    active:
+      type: boolean
+Reading:
+  type: object
+  description: Показание прибора учёта
+  required: [externalId, meterExternalId, accountExternalId, readOn, value]
+  properties:
+    externalId:
+      $ref: integration.yaml#/ExternalId
+    meterExternalId:
+      $ref: integration.yaml#/ExternalId
+    accountExternalId:
+      $ref: integration.yaml#/ExternalId
+    readOn:
+      type: string
+      format: date
+    period:
+      oneOf:
+        - $ref: '#/Period'
+        - type: 'null'
+    value:
+      type: string
+      pattern: '^\d{1,12}(\.\d{1,4})?$'
+    consumption:
+      type: [string, 'null']
+      pattern: '^-?\d{1,12}(\.\d{1,4})?$'
+    inputType:
+      type: [string, 'null']
+      maxLength: 16
+      description: Код способа ввода во внешней системе, как есть
+    tariff:
+      type: [integer, 'null']
+      minimum: 0
+      maximum: 2
+      description: Зона многотарифного прибора (0 — день или одна зона, 1 — ночь, 2 — пик)
+ContactPhone:
+  type: object
+  required: [number]
+  properties:
+    number:
+      type: string
+      pattern: '^\+?[0-9]{5,15}$'
+      description: Номер только цифрами
+    kind:
+      type: string
+      enum: [mobile, landline, other]
+      default: other
+    actualizedOn:
+      $ref: '#/NullableDate'
+Contact:
+  type: object
+  description: |
+    Контакты лицевого счёта: плательщик и телефоны. Личные данные: ядро хранит их только у себя,
+    не пишет в журнал и показывает только по праву `accounts.view`. Нужны для карточки жителя и проверки личности в боте
+  required: [accountExternalId, phones]
+  properties:
+    accountExternalId:
+      $ref: integration.yaml#/ExternalId
+    payerName:
+      type: [string, 'null']
+      maxLength: 100
+      description: Плательщик кратко, «Фамилия И.О.»
+    payerDeceased:
+      type: boolean
+      default: false
+      description: Плательщик умер по данным учётной системы — бот к нему по имени не обращается, привязку подтверждает сотрудник
+    phones:
+      type: array
+      maxItems: 10
+      items:
+        $ref: '#/ContactPhone'
+PaymentBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Payment'
+ReceiptSnapshotBatch:
+  description: |
+    Квитанции за месяц. Части одного снимка несут одинаковые `period` и `cursor`; снимок месяца
+    заменяет прежний, только когда пришла его последняя часть (`fullEnd: true`)
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [period, complete, items]
+      properties:
+        period:
+          $ref: '#/Period'
+        complete:
+          type: boolean
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Receipt'
+MeterBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Meter'
+ReadingBatch:
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Reading'
+ContactBatch:
+  description: Полный список контактов (`full`); у счетов, которых в нём нет, контакты снимаются
+  allOf:
+    - $ref: integration.yaml#/BatchMeta
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/Contact'

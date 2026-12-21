@@ -1,7 +1,7 @@
 # Настройки организации.
 OrgSettings:
   type: object
-  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAi]
+  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAi, residentAccounts, meterReminders, readingsExport]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -40,6 +40,20 @@ OrgSettings:
       description: |
         Разбор текста жителя помощником (ИИ) в личном диалоге с ботом: что хочет житель, вид неисправности, опасность.
         В ИИ уходит только текст без телефонов, адресов, квартир и имён. Нет ответа за 12 секунд — бот отвечает по правилам.
+    residentAccounts:
+      type: boolean
+      default: false
+      description: |
+        Счёт жителя в боте: проверка личности (номер кнопкой мессенджера, лицевой счёт, сумма квитанции, телефон в учётной системе)
+        и после неё — долг, оплаты, квитанция, приборы. Без галочки бот о счетах молчит
+    meterReminders:
+      type: boolean
+      default: false
+      description: Напоминать о поверке приборов учёта — только жителям с подтверждённой привязкой счёта (нужна и галочка residentAccounts)
+    readingsExport:
+      type: boolean
+      default: false
+      description: Файл показаний для штатной загрузки в учётную систему сотрудником. Только вручную, каждая выгрузка в журнале
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -63,6 +77,12 @@ OrgSettingsUpdate:
     residentReplies:
       type: boolean
     residentAi:
+      type: boolean
+    residentAccounts:
+      type: boolean
+    meterReminders:
+      type: boolean
+    readingsExport:
       type: boolean
 SecondFactorRoles:
   type: array
