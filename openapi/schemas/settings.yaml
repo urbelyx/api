@@ -1,7 +1,7 @@
 # Настройки организации.
 OrgSettings:
   type: object
-  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAccounts, meterReminders, readingsExport]
+  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAi, residentAccounts, meterReminders, readingsExport]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -34,6 +34,12 @@ OrgSettings:
       type: boolean
       default: false
       description: Ответ жителю из карточки задачи (только задачам из чата MAX, отправляет бот)
+    residentAi:
+      type: boolean
+      default: false
+      description: |
+        Разбор текста жителя помощником (ИИ) в личном диалоге с ботом: что хочет житель, вид неисправности, опасность.
+        В ИИ уходит только текст без телефонов, адресов, квартир и имён. Нет ответа за 12 секунд — бот отвечает по правилам.
     residentAccounts:
       type: boolean
       default: false
@@ -69,6 +75,8 @@ OrgSettingsUpdate:
     aiSuggestions:
       type: boolean
     residentReplies:
+      type: boolean
+    residentAi:
       type: boolean
     residentAccounts:
       type: boolean

@@ -86,3 +86,4 @@
   title: Помощник подсказок (не человек)
   grants:
     - { permission: ai.propose, scope: org }
+    - { permission: ai.understand, scope: org }
