@@ -103,12 +103,28 @@ premises:
         schema:
           type: string
           maxLength: 100
+      - name: power
+        in: query
+        description: |
+          `off` — только помещения, где свет отключён по учётной системе (вкладка «Свет отключён»),
+          в том числе без долга за прошлые месяцы
+        schema:
+          type: string
+          enum: [off]
+      - name: newDays
+        in: query
+        description: Только впервые попавшие в реестр за последние N дней (вкладка «Новые за неделю» — 7)
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 90
       - name: sort
         in: query
         schema:
           type: string
-          enum: [amount, months, address]
+          enum: [amount, months, address, seen]
           default: amount
+        description: seen — сначала недавно попавшие в реестр
       - $ref: ../parameters.yaml#/Limit
       - name: offset
         in: query
@@ -129,5 +145,33 @@ premises:
         $ref: ../responses.yaml#/Unauthorized
       '403':
         $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+premise:
+  get:
+    operationId: getDebtPremise
+    summary: "Карточка помещения с долгом"
+    description: Помещение из последнего снимка. Без ФИО и номера лицевого счёта.
+    tags: [debts]
+    x-permission: debts.view
+    parameters:
+      - name: premiseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Помещение
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/debts.yaml#/PremiseDebtCard
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
       default:
         $ref: ../responses.yaml#/Error

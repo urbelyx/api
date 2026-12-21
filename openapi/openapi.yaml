@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.27.0
+  version: 0.28.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -257,6 +257,8 @@ paths:
     $ref: paths/debts.yaml#/houses
   /debts/premises:
     $ref: paths/debts.yaml#/premises
+  /debts/premises/{premiseId}:
+    $ref: paths/debts.yaml#/premise
   /power/candidates:
     $ref: paths/power.yaml#/candidates
   /power/jobs:
