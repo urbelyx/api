@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.28.0
+  version: 0.29.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -56,6 +56,8 @@ tags:
     description: Долги жителей из учётной системы — сводки по домам и участкам, без личных данных
   - name: power
     description: Отключение и подключение электроэнергии должникам — задачи электромонтёру
+  - name: accounts
+    description: Карточка жителя (лицевой счёт) и дома, привязки жителей из бота к счетам. Личные данные — по праву accounts.view
   - name: reference
     description: Справка бота — готовые ответы организации на общие вопросы жителей
 paths:
@@ -211,32 +213,31 @@ paths:
     $ref: paths/task-actions.yaml#/classify
   /tasks/{taskId}/cancel:
     $ref: paths/task-actions.yaml#/cancel
-  /integration/units:
-    $ref: paths/integration.yaml#/units
-  /integration/houses:
-    $ref: paths/integration.yaml#/houses
-  /integration/accounts:
-    $ref: paths/integration.yaml#/accounts
-  /integration/debt-snapshots:
-    $ref: paths/integration.yaml#/debtSnapshots
-  /integration/calls:
-    $ref: paths/integration.yaml#/calls
-  /integration/heartbeat:
-    $ref: paths/integration.yaml#/heartbeat
-  /integration/state:
-    $ref: paths/integration.yaml#/state
-  /integration/status:
-    $ref: paths/integration-status.yaml#/status
-  /integration/topic-codes:
-    $ref: paths/mappings.yaml#/topicCodes
-  /integration/topic-codes/unknown:
-    $ref: paths/mappings.yaml#/unknownTopics
-  /integration/route-codes:
-    $ref: paths/mappings.yaml#/routeCodes
-  /integration/topic-hints:
-    $ref: paths/mappings.yaml#/topicHints
-  /integration/topic-hints/check:
-    $ref: paths/mappings.yaml#/topicHintsCheck
+  /integration/units: { $ref: 'paths/integration.yaml#/units' }
+  /integration/houses: { $ref: 'paths/integration.yaml#/houses' }
+  /integration/accounts: { $ref: 'paths/integration.yaml#/accounts' }
+  /integration/debt-snapshots: { $ref: 'paths/integration.yaml#/debtSnapshots' }
+  /integration/calls: { $ref: 'paths/integration.yaml#/calls' }
+  /integration/heartbeat: { $ref: 'paths/integration.yaml#/heartbeat' }
+  /integration/payments: { $ref: 'paths/integration-billing.yaml#/payments' }
+  /integration/receipt-snapshots: { $ref: 'paths/integration-billing.yaml#/receiptSnapshots' }
+  /integration/meters: { $ref: 'paths/integration-billing.yaml#/meters' }
+  /integration/readings: { $ref: 'paths/integration-billing.yaml#/readings' }
+  /integration/contacts: { $ref: 'paths/integration-billing.yaml#/contacts' }
+  /accounts: { $ref: 'paths/accounts.yaml#/accounts' }
+  /accounts/{accountId}: { $ref: 'paths/accounts.yaml#/account' }
+  /houses/{houseId}/card: { $ref: 'paths/accounts.yaml#/houseCard' }
+  /account-links: { $ref: 'paths/account-links.yaml#/links' }
+  /account-links/{linkId}/confirm: { $ref: 'paths/account-links.yaml#/confirm' }
+  /account-links/{linkId}/reject: { $ref: 'paths/account-links.yaml#/reject' }
+  /account-links/{linkId}/revoke: { $ref: 'paths/account-links.yaml#/revoke' }
+  /integration/state: { $ref: 'paths/integration.yaml#/state' }
+  /integration/status: { $ref: 'paths/integration-status.yaml#/status' }
+  /integration/topic-codes: { $ref: 'paths/mappings.yaml#/topicCodes' }
+  /integration/topic-codes/unknown: { $ref: 'paths/mappings.yaml#/unknownTopics' }
+  /integration/route-codes: { $ref: 'paths/mappings.yaml#/routeCodes' }
+  /integration/topic-hints: { $ref: 'paths/mappings.yaml#/topicHints' }
+  /integration/topic-hints/check: { $ref: 'paths/mappings.yaml#/topicHintsCheck' }
   /settings:
     $ref: paths/settings.yaml#/settings
   /notices:

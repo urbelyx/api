@@ -1,0 +1,216 @@
+# Карточка жителя (лицевого счёта) и карточка дома — сборка из копии учётной системы и задач.
+# Личные данные (плательщик, телефоны) — только по праву accounts.view, в журнал не пишутся.
+Money:
+  type: number
+  description: Рубли, два знака после запятой
+AccountRef:
+  type: object
+  required: [id, number, houseId, address, premise, active]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+      description: Лицевой счёт в копии учётной системы (тот же номер, что помещение в «Должниках»)
+    number:
+      type: string
+      description: Номер лицевого счёта, как на квитанции
+    houseId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    address:
+      type: string
+    premise:
+      type: [string, 'null']
+    active:
+      type: boolean
+AccountPage:
+  type: object
+  required: [items, total]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/AccountRef'
+    total:
+      type: integer
+CardPhone:
+  type: object
+  required: [number, kind, actualizedOn]
+  properties:
+    number:
+      type: string
+    kind:
+      type: string
+      enum: [mobile, landline, other]
+    actualizedOn:
+      type: [string, 'null']
+      format: date
+CardDebt:
+  type: object
+  required: [period, amount, months, powerOffSince]
+  properties:
+    period:
+      type: string
+    amount:
+      $ref: '#/Money'
+    months:
+      type: integer
+    powerOffSince:
+      type: [string, 'null']
+      format: date
+CardReceipt:
+  type: object
+  required: [period, openingBalance, charged, paid, toPay, closingBalance]
+  properties:
+    period:
+      type: string
+    openingBalance:
+      oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
+    charged:
+      oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
+    paid:
+      oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
+    toPay:
+      $ref: '#/Money'
+    closingBalance:
+      oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
+CardPayment:
+  type: object
+  required: [paidOn, amount, period, channel]
+  properties:
+    paidOn:
+      type: string
+      format: date
+    amount:
+      $ref: '#/Money'
+    period:
+      type: [string, 'null']
+    channel:
+      type: [string, 'null']
+CardMeter:
+  type: object
+  required: [id, service, serialNumber, verifiedOn, nextVerificationOn, overdue, lastReading]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    service:
+      type: string
+    serialNumber:
+      type: [string, 'null']
+    verifiedOn:
+      type: [string, 'null']
+      format: date
+    nextVerificationOn:
+      type: [string, 'null']
+      format: date
+    overdue:
+      type: boolean
+      description: Срок поверки прошёл
+    lastReading:
+      oneOf:
+        - type: object
+          required: [readOn, value]
+          properties:
+            readOn:
+              type: string
+              format: date
+            value:
+              type: string
+        - type: 'null'
+CardTask:
+  type: object
+  required: [id, number, title, status, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    number:
+      type: [integer, 'null']
+    title:
+      type: string
+    status:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+AccountCard:
+  allOf:
+    - $ref: '#/AccountRef'
+    - type: object
+      required: [entrance, floor, serviceName, payerName, phones, debt, receipt, payments, meters, tasks, botLink, dataAt]
+      properties:
+        entrance:
+          type: [string, 'null']
+        floor:
+          type: [string, 'null']
+        serviceName:
+          type: [string, 'null']
+        payerName:
+          type: [string, 'null']
+        phones:
+          type: array
+          items:
+            $ref: '#/CardPhone'
+        debt:
+          oneOf: [{ $ref: '#/CardDebt' }, { type: 'null' }]
+        receipt:
+          oneOf: [{ $ref: '#/CardReceipt' }, { type: 'null' }]
+        payments:
+          type: array
+          description: Последние 12 оплат, новые сверху
+          items:
+            $ref: '#/CardPayment'
+        meters:
+          type: array
+          description: Действующие приборы
+          items:
+            $ref: '#/CardMeter'
+        tasks:
+          type: array
+          description: Последние 10 задач по этому дому и помещению
+          items:
+            $ref: '#/CardTask'
+        botLink:
+          type: [string, 'null']
+          enum: [pending, confirmed, null]
+          description: Привязан ли счёт к жителю в боте
+        dataAt:
+          type: [string, 'null']
+          format: date-time
+          description: Когда данные учётной системы последний раз читались
+HouseCard:
+  type: object
+  required: [id, address, serviceName, floors, entrances, builtYear, accounts, debtors, metersOverdue, openTasks, tasks]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    address:
+      type: string
+    serviceName:
+      type: [string, 'null']
+    floors:
+      type: [integer, 'null']
+    entrances:
+      type: [integer, 'null']
+    builtYear:
+      type: [integer, 'null']
+    accounts:
+      type: integer
+      description: Действующих лицевых счетов
+    debtors:
+      type: object
+      required: [accounts, amount]
+      properties:
+        accounts:
+          type: integer
+        amount:
+          $ref: '#/Money'
+    metersOverdue:
+      type: integer
+      description: Действующих приборов с прошедшим сроком поверки
+    openTasks:
+      type: integer
+    tasks:
+      type: array
+      description: Последние 10 задач по дому
+      items:
+        $ref: '#/CardTask'

@@ -1,0 +1,125 @@
+# Привязки жителей из бота к лицевым счетам: сотрудник подтверждает, если телефон не совпал. Право accounts.confirm.
+
+links:
+  get:
+    operationId: listAccountLinks
+    summary: "Привязки жителей к счетам"
+    tags: [accounts]
+    x-permission: accounts.confirm
+    parameters:
+      - name: status
+        in: query
+        schema:
+          $ref: ../schemas/account-links.yaml#/AccountLinkStatus
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Привязки, новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account-links.yaml#/AccountLinkPage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+confirm:
+  post:
+    operationId: confirmAccountLink
+    summary: "Подтвердить привязку"
+    description: Только привязку в ожидании (иначе 409). В журнал — `accounts.link_confirmed`.
+    tags: [accounts]
+    x-permission: accounts.confirm
+    parameters:
+      - name: linkId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Привязка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account-links.yaml#/AccountLink
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+reject:
+  post:
+    operationId: rejectAccountLink
+    summary: "Отказать в привязке"
+    description: Только привязку в ожидании (иначе 409). Житель получает «обратитесь в абонентский отдел».
+    tags: [accounts]
+    x-permission: accounts.confirm
+    parameters:
+      - name: linkId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Привязка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account-links.yaml#/AccountLink
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+revoke:
+  post:
+    operationId: revokeAccountLink
+    summary: "Снять привязку"
+    description: Действующую привязку (иначе 409). Житель больше не видит счёт в боте.
+    tags: [accounts]
+    x-permission: accounts.confirm
+    parameters:
+      - name: linkId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Привязка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account-links.yaml#/AccountLink
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

@@ -1,7 +1,7 @@
 # Настройки организации.
 OrgSettings:
   type: object
-  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies]
+  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAccounts, meterReminders, readingsExport]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -34,6 +34,20 @@ OrgSettings:
       type: boolean
       default: false
       description: Ответ жителю из карточки задачи (только задачам из чата MAX, отправляет бот)
+    residentAccounts:
+      type: boolean
+      default: false
+      description: |
+        Счёт жителя в боте: проверка личности (номер кнопкой мессенджера, лицевой счёт, сумма квитанции, телефон в учётной системе)
+        и после неё — долг, оплаты, квитанция, приборы. Без галочки бот о счетах молчит
+    meterReminders:
+      type: boolean
+      default: false
+      description: Напоминать о поверке приборов учёта — только жителям с подтверждённой привязкой счёта (нужна и галочка residentAccounts)
+    readingsExport:
+      type: boolean
+      default: false
+      description: Файл показаний для штатной загрузки в учётную систему сотрудником. Только вручную, каждая выгрузка в журнале
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -55,6 +69,12 @@ OrgSettingsUpdate:
     aiSuggestions:
       type: boolean
     residentReplies:
+      type: boolean
+    residentAccounts:
+      type: boolean
+    meterReminders:
+      type: boolean
+    readingsExport:
       type: boolean
 SecondFactorRoles:
   type: array

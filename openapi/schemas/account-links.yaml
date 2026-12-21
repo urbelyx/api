@@ -1,0 +1,50 @@
+# Привязка жителя из бота к лицевому счёту (проверка личности). Без телефонов и сумм.
+AccountLinkStatus:
+  type: string
+  enum: [pending, confirmed, rejected, revoked]
+  description: |
+    pending — счёт и квитанция названы верно, но телефон из мессенджера не совпал с учётной системой: ждёт сотрудника;
+    confirmed — привязка действует; rejected — сотрудник отказал; revoked — снята (сменился плательщик или телефон, житель отвязал)
+AccountLink:
+  type: object
+  required: [id, status, method, reason, accountId, accountNumber, address, premise, residentName, createdAt, decidedAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    status:
+      $ref: '#/AccountLinkStatus'
+    method:
+      type: [string, 'null']
+      enum: [phone, staff, null]
+      description: Как подтверждена — совпал телефон или подтвердил сотрудник
+    reason:
+      type: [string, 'null']
+      enum: [no_phone, phone_mismatch, payer_changed, phone_removed, by_resident, by_staff, null]
+      description: Почему ждёт сотрудника или почему снята
+    accountId:
+      $ref: common.yaml#/Id
+    accountNumber:
+      type: string
+    address:
+      type: string
+    premise:
+      type: [string, 'null']
+    residentName:
+      type: [string, 'null']
+      description: Имя жителя из мессенджера
+    createdAt:
+      type: string
+      format: date-time
+    decidedAt:
+      type: [string, 'null']
+      format: date-time
+AccountLinkPage:
+  type: object
+  required: [items, total]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/AccountLink'
+    total:
+      type: integer

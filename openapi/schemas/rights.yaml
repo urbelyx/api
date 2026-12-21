@@ -37,13 +37,19 @@ Me:
     features:
       type: object
       description: Включённые функции организации (галочки настроек) — чтобы показывать кнопки без права менять настройки
-      required: [messengerLogin, aiSuggestions, residentReplies]
+      required: [messengerLogin, aiSuggestions, residentReplies, residentAccounts, meterReminders, readingsExport]
       properties:
         messengerLogin:
           type: boolean
         aiSuggestions:
           type: boolean
         residentReplies:
+          type: boolean
+        residentAccounts:
+          type: boolean
+        meterReminders:
+          type: boolean
+        readingsExport:
           type: boolean
     memberships:
       type: array

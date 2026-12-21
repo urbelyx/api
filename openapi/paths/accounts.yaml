@@ -1,0 +1,102 @@
+# Карточка жителя (лицевого счёта) и дома. Право accounts.view: охват service — только дома своей службы.
+
+accounts:
+  get:
+    operationId: listAccounts
+    summary: "Найти лицевой счёт"
+    description: |
+      По номеру лицевого счёта (точно) или по адресу «улица дом кв N». Открытие карточки пишется в журнал, поиск — нет.
+    tags: [accounts]
+    x-permission: accounts.view
+    parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: houseId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - $ref: ../parameters.yaml#/Limit
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+    responses:
+      '200':
+        description: Счета
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/accounts.yaml#/AccountPage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+account:
+  get:
+    operationId: getAccountCard
+    summary: "Карточка жителя по лицевому счёту"
+    description: |
+      Адрес, плательщик и телефоны, долг, квитанция за последний месяц, последние оплаты, приборы, задачи по адресу.
+      Открытие пишется в журнал (`accounts.card_opened`, только номер записи).
+    tags: [accounts]
+    x-permission: accounts.view
+    parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Карточка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/accounts.yaml#/AccountCard
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+houseCard:
+  get:
+    operationId: getHouseCard
+    summary: "Карточка дома"
+    description: ЖЭУ, этажи, год, сколько счетов и должников, приборы с прошедшей поверкой, задачи по дому. Без личных данных.
+    tags: [accounts]
+    x-permission: accounts.view
+    parameters:
+      - name: houseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Карточка дома
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/accounts.yaml#/HouseCard
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error

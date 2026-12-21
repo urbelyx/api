@@ -58,3 +58,9 @@
 - code: power.manage
   title: Выдавать задачи на отключение и подключение электроэнергии должникам
   scopes: [service, org]
+- code: accounts.view
+  title: Видеть карточку жителя (лицевой счёт, плательщик, телефоны, долг, оплаты, приборы) и карточку дома
+  scopes: [service, org]
+- code: accounts.confirm
+  title: Подтверждать и снимать привязку жителя из бота к лицевому счёту
+  scopes: [org]
