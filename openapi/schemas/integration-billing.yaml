@@ -86,6 +86,11 @@ Meter:
       $ref: '#/NullableDate'
     nextVerificationOn:
       $ref: '#/NullableDate'
+    tariffs:
+      type: [integer, 'null']
+      minimum: 1
+      maximum: 3
+      description: Сколько зон учёта (день/ночь/пик)
     active:
       type: boolean
 Reading:
@@ -116,6 +121,11 @@ Reading:
       type: [string, 'null']
       maxLength: 16
       description: Код способа ввода во внешней системе, как есть
+    tariff:
+      type: [integer, 'null']
+      minimum: 0
+      maximum: 2
+      description: Зона многотарифного прибора (0 — день или одна зона, 1 — ночь, 2 — пик)
 ContactPhone:
   type: object
   required: [number]
@@ -143,6 +153,10 @@ Contact:
       type: [string, 'null']
       maxLength: 100
       description: Плательщик кратко, «Фамилия И.О.»
+    payerDeceased:
+      type: boolean
+      default: false
+      description: Плательщик умер по данным учётной системы — бот к нему по имени не обращается, привязку подтверждает сотрудник
     phones:
       type: array
       maxItems: 10

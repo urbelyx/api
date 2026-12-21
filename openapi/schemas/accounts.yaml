@@ -89,7 +89,7 @@ CardPayment:
       type: [string, 'null']
 CardMeter:
   type: object
-  required: [id, service, serialNumber, verifiedOn, nextVerificationOn, overdue, lastReading]
+  required: [id, service, serialNumber, verifiedOn, nextVerificationOn, overdue, tariffs, lastReading]
   properties:
     id:
       $ref: common.yaml#/Id
@@ -106,7 +106,10 @@ CardMeter:
     overdue:
       type: boolean
       description: Срок поверки прошёл
+    tariffs:
+      type: [integer, 'null']
     lastReading:
+      description: Последнее показание (у многотарифного — каждой зоны в readings)
       oneOf:
         - type: object
           required: [readOn, value]
@@ -136,7 +139,7 @@ AccountCard:
   allOf:
     - $ref: '#/AccountRef'
     - type: object
-      required: [entrance, floor, serviceName, payerName, phones, debt, receipt, payments, meters, tasks, botLink, dataAt]
+      required: [entrance, floor, serviceName, payerName, payerDeceased, phones, debt, receipt, payments, meters, tasks, botLink, dataAt]
       properties:
         entrance:
           type: [string, 'null']
@@ -146,6 +149,8 @@ AccountCard:
           type: [string, 'null']
         payerName:
           type: [string, 'null']
+        payerDeceased:
+          type: boolean
         phones:
           type: array
           items:
