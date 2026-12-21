@@ -120,8 +120,15 @@ HouseDebtPage:
 PremiseDebt:
   type: object
   description: Долг одного помещения. Без ФИО и номера лицевого счёта.
-  required: [houseId, address, premise, serviceName, amount, months]
+  required: [id, houseId, address, premise, serviceName, amount, months, firstSeenAt]
   properties:
+    id:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: |
+        Помещение (лицевой счёт в копии учётной системы) — постоянный номер, не меняется от снимка к снимку.
+        Для `GET /debts/premises/{premiseId}`. Не номер лицевого счёта. null — счёта нет в копии.
     houseId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -143,6 +150,26 @@ PremiseDebt:
       type: [string, 'null']
       format: date
       description: Свет отключён с этого дня (по учётной системе)
+    firstSeenAt:
+      type: [string, 'null']
+      format: date-time
+      description: |
+        «В реестре с» — когда счёт впервые попал в реестр должников (долг за прошлые месяцы или свет отключён).
+        Для счетов из первых снимков — время первого снимка (раньше истории нет).
+PremiseDebtCard:
+  description: Карточка помещения. Без ФИО и номера лицевого счёта.
+  allOf:
+    - $ref: '#/PremiseDebt'
+    - type: object
+      required: [entrance, floor, period]
+      properties:
+        entrance:
+          type: [string, 'null']
+        floor:
+          type: [string, 'null']
+        period:
+          type: [string, 'null']
+          description: Месяц снимка
 PremiseDebtPage:
   type: object
   required: [period, items, total]
