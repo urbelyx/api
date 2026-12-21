@@ -60,6 +60,7 @@
     - { permission: accounts.view, scope: org }
     - { permission: accounts.confirm, scope: org }
     - { permission: power.manage, scope: org }
+    - { permission: readings.manage, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.manage, scope: org }
     - { permission: people.view, scope: org }

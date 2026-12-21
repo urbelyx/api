@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.30.0
+  version: 0.31.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -58,165 +58,89 @@ tags:
     description: Отключение и подключение электроэнергии должникам — задачи электромонтёру
   - name: accounts
     description: Карточка жителя (лицевой счёт) и дома, привязки жителей из бота к счетам. Личные данные — по праву accounts.view
+  - name: readings
+    description: Показания приборов от жителей из бота и файл показаний для штатной загрузки в учётную систему сотрудником (сами не пишем)
   - name: reference
     description: Справка бота — готовые ответы организации на общие вопросы жителей
 paths:
-  /health:
-    $ref: paths/system.yaml#/health
-  /auth/login:
-    $ref: paths/auth.yaml#/login
-  /auth/logout:
-    $ref: paths/auth.yaml#/logout
-  /auth/password:
-    $ref: paths/auth.yaml#/password
-  /me:
-    $ref: paths/rights.yaml#/me
-  /auth/login/confirm:
-    $ref: paths/trusted-device.yaml#/confirm
-  /me/trusted-device:
-    $ref: paths/trusted-device.yaml#/myDevice
-  /me/trusted-device/reset:
-    $ref: paths/trusted-device.yaml#/resetMyDevice
-  /me/login-requests:
-    $ref: paths/trusted-device.yaml#/loginRequests
-  /me/login-requests/{requestId}:
-    $ref: paths/trusted-device.yaml#/loginRequest
-  /people/devices:
-    $ref: paths/trusted-device.yaml#/devices
-  /auth/code:
-    $ref: paths/login-code.yaml#/redeem
-  /auth/second-factor:
-    $ref: paths/second-factor.yaml#/state
-  /auth/second-factor/setup:
-    $ref: paths/second-factor.yaml#/setup
-  /auth/second-factor/confirm:
-    $ref: paths/second-factor.yaml#/confirm
-  /me/sessions:
-    $ref: paths/sessions.yaml#/mySessions
-  /me/sessions/{sessionId}:
-    $ref: paths/sessions.yaml#/mySession
-  /me/device:
-    $ref: paths/app.yaml#/device
-  /ai/suggestions:
-    $ref: paths/ai-suggestions.yaml#/list
-  /ai/suggestions/{suggestionId}/decision:
-    $ref: paths/ai-suggestions.yaml#/decision
-  /ai/requests:
-    $ref: paths/ai-requests.yaml#/take
-  /ai/requests/{requestId}/answer:
-    $ref: paths/ai-requests.yaml#/answer
-  /tasks/{taskId}/ai-suggestions:
-    $ref: paths/ai-suggestions.yaml#/forTask
-  /tasks/{taskId}/resident-reply:
-    $ref: paths/ai-suggestions.yaml#/residentReply
-  /auth/messenger/channels:
-    $ref: paths/messenger-login.yaml#/channels
-  /auth/messenger/start:
-    $ref: paths/messenger-login.yaml#/start
-  /auth/messenger/poll:
-    $ref: paths/messenger-login.yaml#/poll
-  /me/messenger:
-    $ref: paths/messenger-login.yaml#/myLinks
-  /me/messenger/{channel}:
-    $ref: paths/messenger-login.yaml#/myLink
-  /people/{personId}/messenger:
-    $ref: paths/messenger-login.yaml#/personLinks
-  /people/{personId}/messenger/{channel}/test:
-    $ref: paths/messenger-login.yaml#/personTest
-  /people/{personId}/messenger/{channel}:
-    $ref: paths/messenger-login.yaml#/personLink
-  /app/version:
-    $ref: paths/app.yaml#/version
-  /rights/catalog:
-    $ref: paths/rights.yaml#/catalog
-  /people:
-    $ref: paths/people.yaml#/people
-  /people/specialties:
-    $ref: paths/people-extras.yaml#/specialties
-  /people/{personId}:
-    $ref: paths/people.yaml#/person
-  /people/{personId}/availability:
-    $ref: paths/people-extras.yaml#/availability
-  /people/{personId}/specialties:
-    $ref: paths/people-extras.yaml#/personSpecialties
-  /people/{personId}/tasks/reassign:
-    $ref: paths/people-extras.yaml#/reassign
-  /people/{personId}/push-test:
-    $ref: paths/people-extras.yaml#/pushTest
-  /people/{personId}/sessions:
-    $ref: paths/sessions.yaml#/personSessions
-  /people/{personId}/sessions/{sessionId}:
-    $ref: paths/sessions.yaml#/personSession
-  /people/{personId}/logins:
-    $ref: paths/sessions.yaml#/personLogins
-  /people/{personId}/devices:
-    $ref: paths/trusted-device.yaml#/personDevices
-  /people/{personId}/devices/{deviceId}:
-    $ref: paths/trusted-device.yaml#/personDevice
-  /people/{personId}/devices/{deviceId}/approve:
-    $ref: paths/trusted-device.yaml#/approve
-  /people/{personId}/login-code:
-    $ref: paths/login-code.yaml#/issue
-  /people/{personId}/second-factor:
-    $ref: paths/second-factor.yaml#/person
-  /people/{personId}/credentials:
-    $ref: paths/auth.yaml#/credentials
-  /services:
-    $ref: paths/services.yaml#/services
-  /services/{serviceId}:
-    $ref: paths/services.yaml#/service
-  /services/{serviceId}/duty:
-    $ref: paths/duty.yaml#/duty
-  /services/{serviceId}/duty/now:
-    $ref: paths/duty.yaml#/now
-  /services/{serviceId}/duty/{shiftId}:
-    $ref: paths/duty.yaml#/shift
-  /absences:
-    $ref: paths/absences.yaml#/absences
-  /absences/{absenceId}:
-    $ref: paths/absences.yaml#/absence
-  /journal:
-    $ref: paths/journal.yaml#/journal
-  /work-types:
-    $ref: paths/work-types.yaml#/workTypes
-  /work-types/{workTypeId}:
-    $ref: paths/work-types.yaml#/workType
-  /tasks:
-    $ref: paths/tasks.yaml#/tasks
-  /tasks/counts:
-    $ref: paths/task-flow.yaml#/counts
-  /tasks/workload:
-    $ref: paths/task-flow.yaml#/workload
-  /tasks/{taskId}:
-    $ref: paths/tasks.yaml#/task
-  /tasks/{taskId}/history:
-    $ref: paths/task-flow.yaml#/history
-  /tasks/{taskId}/notes:
-    $ref: paths/task-notes.yaml#/notes
-  /tasks/{taskId}/resolve:
-    $ref: paths/task-flow.yaml#/resolve
-  /tasks/{taskId}/transfer:
-    $ref: paths/task-flow.yaml#/transfer
-  /tasks/{taskId}/return:
-    $ref: paths/task-flow.yaml#/return
-  /tasks/{taskId}/take:
-    $ref: paths/task-flow.yaml#/take
-  /tasks/{taskId}/photos:
-    $ref: paths/task-photos.yaml#/photos
-  /tasks/{taskId}/photos/{photoId}:
-    $ref: paths/task-photos.yaml#/photo
-  /tasks/{taskId}/assign:
-    $ref: paths/task-actions.yaml#/assign
-  /tasks/{taskId}/start:
-    $ref: paths/task-actions.yaml#/start
-  /tasks/{taskId}/complete:
-    $ref: paths/task-actions.yaml#/complete
-  /tasks/{taskId}/confirm:
-    $ref: paths/task-actions.yaml#/confirm
-  /tasks/{taskId}/classify:
-    $ref: paths/task-actions.yaml#/classify
-  /tasks/{taskId}/cancel:
-    $ref: paths/task-actions.yaml#/cancel
+  /health: { $ref: 'paths/system.yaml#/health' }
+  /auth/login: { $ref: 'paths/auth.yaml#/login' }
+  /auth/logout: { $ref: 'paths/auth.yaml#/logout' }
+  /auth/password: { $ref: 'paths/auth.yaml#/password' }
+  /me: { $ref: 'paths/rights.yaml#/me' }
+  /auth/login/confirm: { $ref: 'paths/trusted-device.yaml#/confirm' }
+  /me/trusted-device: { $ref: 'paths/trusted-device.yaml#/myDevice' }
+  /me/trusted-device/reset: { $ref: 'paths/trusted-device.yaml#/resetMyDevice' }
+  /me/login-requests: { $ref: 'paths/trusted-device.yaml#/loginRequests' }
+  /me/login-requests/{requestId}: { $ref: 'paths/trusted-device.yaml#/loginRequest' }
+  /people/devices: { $ref: 'paths/trusted-device.yaml#/devices' }
+  /auth/code: { $ref: 'paths/login-code.yaml#/redeem' }
+  /auth/second-factor: { $ref: 'paths/second-factor.yaml#/state' }
+  /auth/second-factor/setup: { $ref: 'paths/second-factor.yaml#/setup' }
+  /auth/second-factor/confirm: { $ref: 'paths/second-factor.yaml#/confirm' }
+  /me/sessions: { $ref: 'paths/sessions.yaml#/mySessions' }
+  /me/sessions/{sessionId}: { $ref: 'paths/sessions.yaml#/mySession' }
+  /me/device: { $ref: 'paths/app.yaml#/device' }
+  /ai/suggestions: { $ref: 'paths/ai-suggestions.yaml#/list' }
+  /ai/suggestions/{suggestionId}/decision: { $ref: 'paths/ai-suggestions.yaml#/decision' }
+  /ai/requests: { $ref: 'paths/ai-requests.yaml#/take' }
+  /ai/requests/{requestId}/answer: { $ref: 'paths/ai-requests.yaml#/answer' }
+  /tasks/{taskId}/ai-suggestions: { $ref: 'paths/ai-suggestions.yaml#/forTask' }
+  /tasks/{taskId}/resident-reply: { $ref: 'paths/ai-suggestions.yaml#/residentReply' }
+  /auth/messenger/channels: { $ref: 'paths/messenger-login.yaml#/channels' }
+  /auth/messenger/start: { $ref: 'paths/messenger-login.yaml#/start' }
+  /auth/messenger/poll: { $ref: 'paths/messenger-login.yaml#/poll' }
+  /me/messenger: { $ref: 'paths/messenger-login.yaml#/myLinks' }
+  /me/messenger/{channel}: { $ref: 'paths/messenger-login.yaml#/myLink' }
+  /people/{personId}/messenger: { $ref: 'paths/messenger-login.yaml#/personLinks' }
+  /people/{personId}/messenger/{channel}/test: { $ref: 'paths/messenger-login.yaml#/personTest' }
+  /people/{personId}/messenger/{channel}: { $ref: 'paths/messenger-login.yaml#/personLink' }
+  /app/version: { $ref: 'paths/app.yaml#/version' }
+  /rights/catalog: { $ref: 'paths/rights.yaml#/catalog' }
+  /people: { $ref: 'paths/people.yaml#/people' }
+  /people/specialties: { $ref: 'paths/people-extras.yaml#/specialties' }
+  /people/{personId}: { $ref: 'paths/people.yaml#/person' }
+  /people/{personId}/availability: { $ref: 'paths/people-extras.yaml#/availability' }
+  /people/{personId}/specialties: { $ref: 'paths/people-extras.yaml#/personSpecialties' }
+  /people/{personId}/tasks/reassign: { $ref: 'paths/people-extras.yaml#/reassign' }
+  /people/{personId}/push-test: { $ref: 'paths/people-extras.yaml#/pushTest' }
+  /people/{personId}/sessions: { $ref: 'paths/sessions.yaml#/personSessions' }
+  /people/{personId}/sessions/{sessionId}: { $ref: 'paths/sessions.yaml#/personSession' }
+  /people/{personId}/logins: { $ref: 'paths/sessions.yaml#/personLogins' }
+  /people/{personId}/devices: { $ref: 'paths/trusted-device.yaml#/personDevices' }
+  /people/{personId}/devices/{deviceId}: { $ref: 'paths/trusted-device.yaml#/personDevice' }
+  /people/{personId}/devices/{deviceId}/approve: { $ref: 'paths/trusted-device.yaml#/approve' }
+  /people/{personId}/login-code: { $ref: 'paths/login-code.yaml#/issue' }
+  /people/{personId}/second-factor: { $ref: 'paths/second-factor.yaml#/person' }
+  /people/{personId}/credentials: { $ref: 'paths/auth.yaml#/credentials' }
+  /services: { $ref: 'paths/services.yaml#/services' }
+  /services/{serviceId}: { $ref: 'paths/services.yaml#/service' }
+  /services/{serviceId}/duty: { $ref: 'paths/duty.yaml#/duty' }
+  /services/{serviceId}/duty/now: { $ref: 'paths/duty.yaml#/now' }
+  /services/{serviceId}/duty/{shiftId}: { $ref: 'paths/duty.yaml#/shift' }
+  /absences: { $ref: 'paths/absences.yaml#/absences' }
+  /absences/{absenceId}: { $ref: 'paths/absences.yaml#/absence' }
+  /journal: { $ref: 'paths/journal.yaml#/journal' }
+  /work-types: { $ref: 'paths/work-types.yaml#/workTypes' }
+  /work-types/{workTypeId}: { $ref: 'paths/work-types.yaml#/workType' }
+  /tasks: { $ref: 'paths/tasks.yaml#/tasks' }
+  /tasks/counts: { $ref: 'paths/task-flow.yaml#/counts' }
+  /tasks/workload: { $ref: 'paths/task-flow.yaml#/workload' }
+  /tasks/{taskId}: { $ref: 'paths/tasks.yaml#/task' }
+  /tasks/{taskId}/history: { $ref: 'paths/task-flow.yaml#/history' }
+  /tasks/{taskId}/notes: { $ref: 'paths/task-notes.yaml#/notes' }
+  /tasks/{taskId}/resolve: { $ref: 'paths/task-flow.yaml#/resolve' }
+  /tasks/{taskId}/transfer: { $ref: 'paths/task-flow.yaml#/transfer' }
+  /tasks/{taskId}/return: { $ref: 'paths/task-flow.yaml#/return' }
+  /tasks/{taskId}/take: { $ref: 'paths/task-flow.yaml#/take' }
+  /tasks/{taskId}/photos: { $ref: 'paths/task-photos.yaml#/photos' }
+  /tasks/{taskId}/photos/{photoId}: { $ref: 'paths/task-photos.yaml#/photo' }
+  /tasks/{taskId}/assign: { $ref: 'paths/task-actions.yaml#/assign' }
+  /tasks/{taskId}/start: { $ref: 'paths/task-actions.yaml#/start' }
+  /tasks/{taskId}/complete: { $ref: 'paths/task-actions.yaml#/complete' }
+  /tasks/{taskId}/confirm: { $ref: 'paths/task-actions.yaml#/confirm' }
+  /tasks/{taskId}/classify: { $ref: 'paths/task-actions.yaml#/classify' }
+  /tasks/{taskId}/cancel: { $ref: 'paths/task-actions.yaml#/cancel' }
   /integration/units: { $ref: 'paths/integration.yaml#/units' }
   /integration/houses: { $ref: 'paths/integration.yaml#/houses' }
   /integration/accounts: { $ref: 'paths/integration.yaml#/accounts' }
@@ -235,6 +159,13 @@ paths:
   /account-links/{linkId}/confirm: { $ref: 'paths/account-links.yaml#/confirm' }
   /account-links/{linkId}/reject: { $ref: 'paths/account-links.yaml#/reject' }
   /account-links/{linkId}/revoke: { $ref: 'paths/account-links.yaml#/revoke' }
+  /meter-submissions: { $ref: 'paths/readings.yaml#/submissions' }
+  /meter-submissions/{submissionId}/accept: { $ref: 'paths/readings.yaml#/accept' }
+  /meter-submissions/{submissionId}/reject: { $ref: 'paths/readings.yaml#/reject' }
+  /readings-exports: { $ref: 'paths/readings.yaml#/exports' }
+  /readings-exports/{exportId}/file: { $ref: 'paths/readings.yaml#/exportFile' }
+  /readings-exports/{exportId}/checked: { $ref: 'paths/readings.yaml#/exportChecked' }
+  /readings-exports/{exportId}/discard: { $ref: 'paths/readings.yaml#/exportDiscard' }
   /integration/state: { $ref: 'paths/integration.yaml#/state' }
   /integration/status: { $ref: 'paths/integration-status.yaml#/status' }
   /integration/topic-codes: { $ref: 'paths/mappings.yaml#/topicCodes' }
@@ -242,38 +173,22 @@ paths:
   /integration/route-codes: { $ref: 'paths/mappings.yaml#/routeCodes' }
   /integration/topic-hints: { $ref: 'paths/mappings.yaml#/topicHints' }
   /integration/topic-hints/check: { $ref: 'paths/mappings.yaml#/topicHintsCheck' }
-  /settings:
-    $ref: paths/settings.yaml#/settings
-  /notices:
-    $ref: paths/notices.yaml#/notices
-  /houses:
-    $ref: paths/houses.yaml#/houses
-  /houses/services:
-    $ref: paths/houses.yaml#/houseServices
-  /channel/events:
-    $ref: paths/channel.yaml#/events
-  /channel/outbox:
-    $ref: paths/channel.yaml#/outbox
-  /channel/outbox/{messageId}/result:
-    $ref: paths/channel.yaml#/outboxResult
-  /debts/summary:
-    $ref: paths/debts.yaml#/summary
-  /debts/houses:
-    $ref: paths/debts.yaml#/houses
-  /debts/premises:
-    $ref: paths/debts.yaml#/premises
-  /debts/premises/{premiseId}:
-    $ref: paths/debts.yaml#/premise
-  /power/candidates:
-    $ref: paths/power.yaml#/candidates
-  /power/jobs:
-    $ref: paths/power.yaml#/jobs
-  /power/jobs/{taskId}/entered:
-    $ref: paths/power.yaml#/entered
-  /reference/topics:
-    $ref: paths/reference.yaml#/topics
-  /reference/topics/{code}:
-    $ref: paths/reference.yaml#/topic
+  /settings: { $ref: 'paths/settings.yaml#/settings' }
+  /notices: { $ref: 'paths/notices.yaml#/notices' }
+  /houses: { $ref: 'paths/houses.yaml#/houses' }
+  /houses/services: { $ref: 'paths/houses.yaml#/houseServices' }
+  /channel/events: { $ref: 'paths/channel.yaml#/events' }
+  /channel/outbox: { $ref: 'paths/channel.yaml#/outbox' }
+  /channel/outbox/{messageId}/result: { $ref: 'paths/channel.yaml#/outboxResult' }
+  /debts/summary: { $ref: 'paths/debts.yaml#/summary' }
+  /debts/houses: { $ref: 'paths/debts.yaml#/houses' }
+  /debts/premises: { $ref: 'paths/debts.yaml#/premises' }
+  /debts/premises/{premiseId}: { $ref: 'paths/debts.yaml#/premise' }
+  /power/candidates: { $ref: 'paths/power.yaml#/candidates' }
+  /power/jobs: { $ref: 'paths/power.yaml#/jobs' }
+  /power/jobs/{taskId}/entered: { $ref: 'paths/power.yaml#/entered' }
+  /reference/topics: { $ref: 'paths/reference.yaml#/topics' }
+  /reference/topics/{code}: { $ref: 'paths/reference.yaml#/topic' }
 components:
   securitySchemes:
     bearer:
