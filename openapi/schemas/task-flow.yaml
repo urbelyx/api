@@ -109,7 +109,7 @@ TaskHistory:
 TaskCounts:
   type: object
   description: Счётчики вкладок по своим правам, без «тихих» задач
-  required: [open, needsAttention, unassigned, overdue, inProgress, awaitingConfirm, emergency, mine]
+  required: [open, needsAttention, unassigned, overdue, inProgress, awaitingConfirm, emergency, mine, new, escalated]
   properties:
     open:
       type: integer
@@ -134,6 +134,12 @@ TaskCounts:
     mine:
       type: integer
       description: Открытые, назначенные мне
+    new:
+      type: integer
+      description: Новые (status=new), с исполнителем и без; столько же вернёт `GET /tasks?status=new` в total
+    escalated:
+      type: integer
+      description: Открытые, поднятые выше по срокам (escalation_level > 0); столько же, сколько `GET /tasks?escalated=true`
 Workload:
   type: object
   required: [items]
