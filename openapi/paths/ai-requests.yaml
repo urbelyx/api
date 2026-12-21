@@ -1,0 +1,78 @@
+# Очередь разбора текста помощником (договор 0.29.0). Только учётка помощника (роль assistant, право ai.understand).
+# Ядро кладёт в очередь обезличенный текст жителя и списки допустимых ярлыков. Помощник забирает запрос,
+# спрашивает внешний ИИ-сервис и возвращает ярлыки. Решает ядро: проверяет ярлыки по своим спискам и порогам.
+take:
+  get:
+    operationId: takeAiRequests
+    summary: "Запросы на разбор текста, которые помощнику нужно выполнить"
+    description: |
+      Выданный запрос снова не выдаётся. Ответ после `deadlineAt` ядро не использует (житель уже получил ответ по правилам).
+      `wait` — сколько секунд ждать, если очередь пуста (длинный опрос).
+    tags: [tasks]
+    x-permission: ai.understand
+    parameters:
+      - name: wait
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 25
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 5
+    responses:
+      '200':
+        description: Запросы
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-requests.yaml#/AiRequestPage
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+answer:
+  post:
+    operationId: answerAiRequest
+    summary: "Ответ помощника на запрос разбора"
+    description: |
+      `accepted: false` — ответ опоздал или житель успел дописать (запрос устарел); ядро разобрало текст правилами.
+      Ярлык не из списков запроса ядро не принимает.
+    tags: [tasks]
+    x-permission: ai.understand
+    parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ai-requests.yaml#/AiAnswer
+    responses:
+      '200':
+        description: Принято
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-requests.yaml#/AiAnswerAccepted
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error

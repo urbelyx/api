@@ -1,0 +1,109 @@
+# Очередь разбора текста помощником (галочка организации residentAi). Текст уже без персональных данных:
+# телефоны, адреса, квартиры, имена заменены метками вида [телефон], [адрес], [квартира], [имя].
+AiLabel:
+  type: object
+  required: [code, title]
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z_]{2,40}$'
+    title:
+      type: string
+      maxLength: 160
+      description: Что значит ярлык (для подсказки ИИ)
+AiRequest:
+  type: object
+  required: [id, purpose, text, intents, problems, references, deadlineAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    purpose:
+      type: string
+      enum: [resident_text]
+      description: resident_text — сообщение жителя в личном диалоге с ботом
+    text:
+      type: string
+      maxLength: 1500
+      description: Обезличенный текст
+    intents:
+      type: array
+      items:
+        $ref: '#/AiLabel'
+      description: Что хочет житель — допустимые значения intent
+    problems:
+      type: array
+      items:
+        $ref: '#/AiLabel'
+      description: Виды неисправности — допустимые значения problem
+    references:
+      type: array
+      items:
+        $ref: '#/AiLabel'
+      description: Темы справки — допустимые значения reference
+    deadlineAt:
+      type: string
+      format: date-time
+AiRequestPage:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/AiRequest'
+AiUnderstanding:
+  type: object
+  required: [intent, problem, hazard, reference, confidence]
+  additionalProperties: false
+  properties:
+    intent:
+      type: string
+      pattern: '^[a-z_]{2,40}$'
+    problem:
+      type: [string, 'null']
+      pattern: '^[a-z_]{2,40}$'
+      description: Код вида неисправности из списка или null
+    hazard:
+      type: boolean
+      description: Возможна опасность для людей или имущества сейчас
+    reference:
+      type: [string, 'null']
+      pattern: '^[a-z_]{2,40}$'
+      description: Код темы справки из списка или null
+    confidence:
+      type: number
+      minimum: 0
+      maximum: 1
+AiAnswer:
+  type: object
+  required: [ok]
+  additionalProperties: false
+  properties:
+    ok:
+      type: boolean
+      description: false — ИИ-сервис не ответил или ответ не прошёл проверку помощника
+    result:
+      $ref: '#/AiUnderstanding'
+    error:
+      type: string
+      pattern: '^[a-z_]{1,40}$'
+      description: Короткий код сбоя (timeout, quota, bad_response…), без текста ответа сервиса
+    model:
+      type: string
+      maxLength: 80
+    latencyMs:
+      type: integer
+      minimum: 0
+      maximum: 600000
+    inputTokens:
+      type: integer
+      minimum: 0
+    outputTokens:
+      type: integer
+      minimum: 0
+AiAnswerAccepted:
+  type: object
+  required: [accepted]
+  properties:
+    accepted:
+      type: boolean
