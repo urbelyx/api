@@ -29,7 +29,7 @@ take:
         content:
           application/json:
             schema:
-              $ref: ../schemas/house-chats.yaml#/HouseBatchPage
+              $ref: ../schemas/house-chats.yaml#/HouseChatBatchPage
       '400':
         $ref: ../responses.yaml#/BadRequest
       '401':
@@ -40,7 +40,7 @@ take:
         $ref: ../responses.yaml#/Error
 answer:
   post:
-    operationId: answerHouseBatch
+    operationId: answerHouseChatBatch
     summary: "Ответ помощника на пачку"
     description: |
       Помощник только раскладывает сообщения по темам; создавать ли задачу, решает ядро по порогам организации.
@@ -58,14 +58,14 @@ answer:
       content:
         application/json:
           schema:
-            $ref: ../schemas/house-chats.yaml#/HouseBatchAnswer
+            $ref: ../schemas/house-chats.yaml#/HouseChatBatchAnswer
     responses:
       '200':
         description: Принято
         content:
           application/json:
             schema:
-              $ref: ../schemas/house-chats.yaml#/HouseBatchAccepted
+              $ref: ../schemas/house-chats.yaml#/HouseChatBatchAccepted
       '400':
         $ref: ../responses.yaml#/BadRequest
       '401':

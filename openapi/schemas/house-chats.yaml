@@ -126,7 +126,7 @@ HouseChatTopicsList:
             type: array
             items:
               $ref: '#/HouseChatTopic'
-HouseBatch:
+HouseChatBatch:
   type: object
   required: [id, messages, topics, problems, zones, deadlineAt]
   properties:
@@ -175,15 +175,15 @@ HouseBatch:
     deadlineAt:
       type: string
       format: date-time
-HouseBatchPage:
+HouseChatBatchPage:
   type: object
   required: [items]
   properties:
     items:
       type: array
       items:
-        $ref: '#/HouseBatch'
-HouseBatchResult:
+        $ref: '#/HouseChatBatch'
+HouseChatBatchResult:
   type: object
   additionalProperties: false
   required: [messages, topics]
@@ -238,7 +238,7 @@ HouseBatchResult:
             type: number
             minimum: 0
             maximum: 1
-HouseBatchAnswer:
+HouseChatBatchAnswer:
   type: object
   additionalProperties: false
   required: [ok]
@@ -246,7 +246,7 @@ HouseBatchAnswer:
     ok:
       type: boolean
     result:
-      $ref: '#/HouseBatchResult'
+      $ref: '#/HouseChatBatchResult'
     error:
       type: string
       pattern: '^[a-z_]{1,40}$'
@@ -263,7 +263,7 @@ HouseBatchAnswer:
     outputTokens:
       type: integer
       minimum: 0
-HouseBatchAccepted:
+HouseChatBatchAccepted:
   type: object
   required: [accepted]
   properties:
