@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.33.1
+  version: 0.34.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -90,6 +90,8 @@ paths:
   /tasks/{taskId}/ai-suggestions: { $ref: 'paths/ai-suggestions.yaml#/forTask' }
   /tasks/{taskId}/resident-reply: { $ref: 'paths/ai-suggestions.yaml#/residentReply' }
   /tasks/{taskId}/resident-messages: { $ref: 'paths/resident-messages.yaml#/messages' }
+  /resident-messages/failed: { $ref: 'paths/resident-messages.yaml#/failed' }
+  /resident-messages/failed/{messageId}/retry: { $ref: 'paths/resident-messages.yaml#/retry' }
   /tasks/{taskId}/resident-messages/read: { $ref: 'paths/resident-messages.yaml#/read' }
   /tasks/{taskId}/resident-messages/photos/{photoId}: { $ref: 'paths/resident-messages.yaml#/photo' }
   /auth/messenger/channels: { $ref: 'paths/messenger-login.yaml#/channels' }
@@ -110,6 +112,7 @@ paths:
   /people/{personId}/tasks/reassign: { $ref: 'paths/people-extras.yaml#/reassign' }
   /people/{personId}/push-test: { $ref: 'paths/people-extras.yaml#/pushTest' }
   /people/{personId}/sessions: { $ref: 'paths/sessions.yaml#/personSessions' }
+  /people/{personId}/lock: { $ref: 'paths/sessions.yaml#/personLock' }
   /people/{personId}/sessions/{sessionId}: { $ref: 'paths/sessions.yaml#/personSession' }
   /people/{personId}/logins: { $ref: 'paths/sessions.yaml#/personLogins' }
   /people/{personId}/devices: { $ref: 'paths/trusted-device.yaml#/personDevices' }

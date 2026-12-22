@@ -1,0 +1,14 @@
+# Правка адреса и описания заявки (договор 0.34.0).
+TaskEdit:
+  type: object
+  minProperties: 1
+  properties:
+    address:
+      $ref: tasks.yaml#/TaskAddress
+    description:
+      type: [string, 'null']
+      maxLength: 2000
+    expectedVersion:
+      type: integer
+      minimum: 1
+      description: Версия, которую видел сотрудник; другая — 409 `stale_version`

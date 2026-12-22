@@ -71,3 +71,37 @@ ResidentMessageList:
       oneOf:
         - $ref: '#/ResidentRating'
         - type: 'null'
+FailedMessage:
+  type: object
+  required: [id, createdAt, failedAt, attempts, error, text, taskId, taskNumber]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    createdAt:
+      type: string
+      format: date-time
+    failedAt:
+      type: string
+      format: date-time
+    attempts:
+      type: integer
+    error:
+      type: [string, 'null']
+      description: Причина от бота, коротко
+    text:
+      type: string
+      description: Текст сообщения (до 300 знаков)
+    taskId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    taskNumber:
+      type: [integer, 'null']
+FailedMessageList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/FailedMessage'

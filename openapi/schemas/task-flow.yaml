@@ -65,7 +65,7 @@ TaskHistoryItem:
       type: string
       description: |
         created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
-        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`)
+        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -98,6 +98,20 @@ TaskHistoryItem:
         - integer
         - 'null'
       description: Уровень подъёма (для escalate)
+    changes:
+      type: array
+      description: Для edit — что исправили. У описания from и to пустые (текст в журнал не пишется)
+      items:
+        type: object
+        required: [field, from, to]
+        properties:
+          field:
+            type: string
+            enum: [address, description]
+          from:
+            type: [string, 'null']
+          to:
+            type: [string, 'null']
 TaskHistory:
   type: object
   required: [items]
