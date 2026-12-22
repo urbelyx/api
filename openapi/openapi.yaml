@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.32.0
+  version: 0.33.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -85,6 +85,8 @@ paths:
   /ai/suggestions/{suggestionId}/decision: { $ref: 'paths/ai-suggestions.yaml#/decision' }
   /ai/requests: { $ref: 'paths/ai-requests.yaml#/take' }
   /ai/requests/{requestId}/answer: { $ref: 'paths/ai-requests.yaml#/answer' }
+  /ai/house-batches: { $ref: 'paths/house-batches.yaml#/take' }
+  /ai/house-batches/{batchId}/answer: { $ref: 'paths/house-batches.yaml#/answer' }
   /tasks/{taskId}/ai-suggestions: { $ref: 'paths/ai-suggestions.yaml#/forTask' }
   /tasks/{taskId}/resident-reply: { $ref: 'paths/ai-suggestions.yaml#/residentReply' }
   /tasks/{taskId}/resident-messages: { $ref: 'paths/resident-messages.yaml#/messages' }
@@ -181,6 +183,9 @@ paths:
   /houses: { $ref: 'paths/houses.yaml#/houses' }
   /houses/services: { $ref: 'paths/houses.yaml#/houseServices' }
   /channel/events: { $ref: 'paths/channel.yaml#/events' }
+  /house-chats: { $ref: 'paths/house-chats.yaml#/chats' }
+  /house-chats/{houseChatId}: { $ref: 'paths/house-chats.yaml#/chat' }
+  /houses/{houseId}/chats: { $ref: 'paths/house-chats.yaml#/ofHouse' }
   /channel/photos: { $ref: 'paths/channel.yaml#/photo' }
   /channel/outbox: { $ref: 'paths/channel.yaml#/outbox' }
   /channel/outbox/{messageId}/result: { $ref: 'paths/channel.yaml#/outboxResult' }

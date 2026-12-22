@@ -1,0 +1,78 @@
+# Пачки сообщений домовых чатов для помощника (ИИ). Отдельная очередь от личных диалогов: чат не задерживает жителя.
+take:
+  get:
+    operationId: takeHouseChatBatches
+    summary: "Пачки сообщений домовых чатов на разбор"
+    description: |
+      Сообщения обезличены, авторы — «Ж1», «Ж2» внутри пачки. По одному чату — одна пачка за раз.
+      Нет ответа до `deadlineAt` — ядро выдаст сообщения ещё раз, после 3 неудач разберёт их по правилам.
+    tags: [channel]
+    x-permission: ai.understand
+    parameters:
+      - name: wait
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 25
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5
+          default: 1
+    responses:
+      '200':
+        description: Пачки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-chats.yaml#/HouseChatBatchPage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+answer:
+  post:
+    operationId: answerHouseChatBatch
+    summary: "Ответ помощника на пачку"
+    description: |
+      Помощник только раскладывает сообщения по темам; создавать ли задачу, решает ядро по порогам организации.
+      `accepted: false` — ответ опоздал, не прошёл проверку или уже не нужен.
+    tags: [channel]
+    x-permission: ai.understand
+    parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/house-chats.yaml#/HouseChatBatchAnswer
+    responses:
+      '200':
+        description: Принято
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-chats.yaml#/HouseChatBatchAccepted
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error

@@ -1,0 +1,271 @@
+# Домовые чаты: привязка к дому, сводка тем и обмен с помощником (ИИ).
+HouseChatState:
+  type: string
+  enum: [unlinked, linked, hidden]
+  description: unlinked — ждёт привязки к дому; linked — привязан; hidden — не домовой, скрыт
+HouseChat:
+  type: object
+  required: [id, channel, title, state, houseId, addressText, botPresent, lastMessageAt, suggestedHouse]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    channel:
+      $ref: channel.yaml#/Channel
+    title:
+      type: [string, 'null']
+    state:
+      $ref: '#/HouseChatState'
+    houseId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    addressText:
+      type: [string, 'null']
+    botPresent:
+      type: boolean
+      description: Бот сейчас в чате
+    lastMessageAt:
+      type: [string, 'null']
+      format: date-time
+    suggestedHouse:
+      description: Дом, адрес которого есть в названии чата (только если он один). Привязывает человек
+      oneOf:
+        - type: object
+          required: [id, addressText]
+          properties:
+            id:
+              $ref: common.yaml#/Id
+            addressText:
+              type: string
+        - type: 'null'
+HouseChatList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/HouseChat'
+HouseChatUpdate:
+  type: object
+  additionalProperties: false
+  required: [houseId]
+  properties:
+    houseId:
+      description: Дом чата; пусто — отвязать
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    hidden:
+      type: boolean
+      default: false
+      description: Не домовой чат — скрыть и не разбирать
+HouseChatTopic:
+  type: object
+  required: [id, problem, title, summary, zone, hazard, status, reason, reporters, firstAt, lastAt, taskId, taskNumber]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    problem:
+      type: [string, 'null']
+      description: Код вида неисправности
+    title:
+      type: string
+      description: Вид неисправности словами
+    summary:
+      type: string
+      description: Суть одной фразой, без имён и квартир
+    zone:
+      type: string
+      description: Чья это работа (`ours` — наша; `unclear` — неясно; остальное — другая организация)
+    hazard:
+      type: boolean
+    status:
+      type: string
+      enum: [open, resolved, task, muted, closed]
+      description: |
+        open — пишут; resolved — жители говорят, что решено; task — есть задача;
+        muted — задачу отменил диспетчер, сутки новую не создаём; closed — закончено
+    reason:
+      type: [string, 'null']
+      enum: [few_reporters, low_confidence, not_present, daily_limit, null]
+      description: Почему задачи нет
+    reporters:
+      type: integer
+      description: Сколько разных жителей писали
+    firstAt:
+      type: string
+      format: date-time
+    lastAt:
+      type: string
+      format: date-time
+    taskId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    taskNumber:
+      type: [integer, 'null']
+HouseChatTopicsList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [id, title, lastMessageAt, topics]
+        properties:
+          id:
+            $ref: common.yaml#/Id
+          title:
+            type: [string, 'null']
+          lastMessageAt:
+            type: [string, 'null']
+            format: date-time
+          topics:
+            type: array
+            items:
+              $ref: '#/HouseChatTopic'
+HouseChatBatch:
+  type: object
+  required: [id, messages, topics, problems, zones, deadlineAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    messages:
+      type: array
+      description: Новые сообщения чата по порядку
+      items:
+        type: object
+        required: [n, author, text]
+        properties:
+          n:
+            type: integer
+          author:
+            type: string
+            description: "«Ж1», «Ж2» — разные жители внутри пачки"
+          text:
+            type: string
+            maxLength: 400
+    topics:
+      type: array
+      description: Темы, о которых уже пишут в этом чате
+      items:
+        type: object
+        required: [ref, problem, summary, reporters, status]
+        properties:
+          ref:
+            type: string
+          problem:
+            type: [string, 'null']
+          summary:
+            type: string
+          reporters:
+            type: integer
+          status:
+            type: string
+    problems:
+      type: array
+      items:
+        $ref: ai-requests.yaml#/AiLabel
+    zones:
+      type: array
+      items:
+        $ref: ai-requests.yaml#/AiLabel
+    deadlineAt:
+      type: string
+      format: date-time
+HouseChatBatchPage:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/HouseChatBatch'
+HouseChatBatchResult:
+  type: object
+  additionalProperties: false
+  required: [messages, topics]
+  properties:
+    messages:
+      type: array
+      maxItems: 50
+      items:
+        type: object
+        additionalProperties: false
+        required: [n, kind, topic]
+        properties:
+          n:
+            type: integer
+          kind:
+            type: string
+            enum: [complaint, hazard, resolved, question, notice, advert, past, other]
+            description: |
+              complaint — проблема сейчас; hazard — возможна опасность сейчас; resolved — проблема ушла; question — вопрос;
+              notice — объявление о плановых работах; advert — реклама; past — было раньше; other — остальное
+          topic:
+            type: [string, 'null']
+            pattern: '^(T[0-9]{1,2}|new[1-9])$'
+    topics:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        additionalProperties: false
+        required: [ref, problem, summary, present, resolved, hazard, zone, confidence]
+        properties:
+          ref:
+            type: string
+            pattern: '^(T[0-9]{1,2}|new[1-9])$'
+          problem:
+            type: [string, 'null']
+            pattern: '^[a-z_]{2,40}$'
+          summary:
+            type: string
+            maxLength: 200
+          present:
+            type: boolean
+            description: Проблема есть сейчас
+          resolved:
+            type: boolean
+          hazard:
+            type: boolean
+          zone:
+            type: string
+            pattern: '^[a-z_]{2,40}$'
+          confidence:
+            type: number
+            minimum: 0
+            maximum: 1
+HouseChatBatchAnswer:
+  type: object
+  additionalProperties: false
+  required: [ok]
+  properties:
+    ok:
+      type: boolean
+    result:
+      $ref: '#/HouseChatBatchResult'
+    error:
+      type: string
+      pattern: '^[a-z_]{1,40}$'
+    model:
+      type: string
+      maxLength: 80
+    latencyMs:
+      type: integer
+      minimum: 0
+      maximum: 600000
+    inputTokens:
+      type: integer
+      minimum: 0
+    outputTokens:
+      type: integer
+      minimum: 0
+HouseChatBatchAccepted:
+  type: object
+  required: [accepted]
+  properties:
+    accepted:
+      type: boolean

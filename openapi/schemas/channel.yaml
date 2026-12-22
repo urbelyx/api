@@ -17,10 +17,11 @@ ChannelEvent:
       $ref: '#/Channel'
     kind:
       type: string
-      enum: [message, button, started]
+      enum: [message, button, started, chat_joined, chat_left]
       description: |
         `message` — житель написал (текст, контакт, вложения); `button` — нажал кнопку;
-        `started` — открыл диалог с ботом впервые или нажал «Начать».
+        `started` — открыл диалог с ботом впервые или нажал «Начать»;
+        `chat_joined`, `chat_left` — бота добавили в групповой чат или убрали из него.
     chat:
       type: object
       additionalProperties: false
@@ -34,6 +35,12 @@ ChannelEvent:
           type: string
           enum: [dialog, group]
           description: Личный диалог с ботом или групповой чат (домовой)
+        title:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+          description: Название группового чата, если бот его знает
     sender:
       type: object
       additionalProperties: false
