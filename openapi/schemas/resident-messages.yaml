@@ -1,0 +1,73 @@
+# Переписка с жителем по задаче из мессенджера.
+ResidentPhoto:
+  type: object
+  required: [id, sizeBytes, width, height]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    sizeBytes:
+      type: integer
+      minimum: 1
+    width:
+      type: [integer, 'null']
+    height:
+      type: [integer, 'null']
+ResidentMessage:
+  type: object
+  required: [id, from, kind, text, authorName, photos, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    from:
+      type: string
+      enum: [resident, staff]
+    kind:
+      type: string
+      enum: [message, call_request]
+      description: "`call_request` — житель нажал «Попросить диспетчера ответить»; остальное — `message`"
+    text:
+      type: [string, 'null']
+      description: Пусто, если житель прислал только фото
+    authorName:
+      type: [string, 'null']
+      description: Кто из сотрудников ответил; у сообщений жителя — null
+    photos:
+      type: array
+      items:
+        $ref: '#/ResidentPhoto'
+    createdAt:
+      type: string
+      format: date-time
+ResidentRating:
+  type: object
+  description: Оценка жителя после выполнения — одна на заявку, не меняется
+  required: [score, comment, createdAt]
+  properties:
+    score:
+      type: integer
+      minimum: 1
+      maximum: 5
+    comment:
+      type: [string, 'null']
+      description: Что не так — бот спрашивает при оценке 3 и ниже
+    createdAt:
+      type: string
+      format: date-time
+ResidentMessageList:
+  type: object
+  required: [number, waiting, items, rating]
+  properties:
+    number:
+      type: [integer, 'null']
+      description: Номер заявки, который знает житель (не номер задачи). null — задача не из мессенджера
+    waiting:
+      type: boolean
+      description: Житель написал, и сотрудник ещё не ответил и не отметил прочитанным
+    items:
+      type: array
+      items:
+        $ref: '#/ResidentMessage'
+    rating:
+      oneOf:
+        - $ref: '#/ResidentRating'
+        - type: 'null'

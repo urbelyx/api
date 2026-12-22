@@ -107,3 +107,68 @@ outboxResult:
         $ref: ../responses.yaml#/NotFound
       default:
         $ref: ../responses.yaml#/Error
+
+photo:
+  post:
+    operationId: channelPhoto
+    summary: "Фото жителя: бот передаёт снимок до события"
+    description: |
+      Бот скачивает снимок из мессенджера и передаёт сюда, а полученный `id` ставит в `attachments[].fileId` события
+      с тем же `eventId`. Повтор с теми же `eventId` и `index` возвращает прежний `id`. Ядро пересохраняет снимок в JPEG
+      (до 2000 точек, без сведений о месте и устройстве). Снимок, который так и не попал в заявку, удаляется через 7 дней.
+    tags: [channel]
+    x-permission: channel.exchange
+    x-status: draft
+    parameters:
+      - name: channel
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/channel.yaml#/Channel
+      - name: eventId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: index
+        in: query
+        required: true
+        description: Какой по порядку снимок в сообщении, с нуля
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 9
+    requestBody:
+      required: true
+      content:
+        image/jpeg:
+          schema:
+            type: string
+            format: binary
+        image/png:
+          schema:
+            type: string
+            format: binary
+        image/webp:
+          schema:
+            type: string
+            format: binary
+    responses:
+      '201':
+        description: Снимок сохранён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/channel.yaml#/ChannelPhoto
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '413':
+        $ref: ../responses.yaml#/TooLarge
+      '415':
+        $ref: ../responses.yaml#/BadMediaType
+      default:
+        $ref: ../responses.yaml#/Error

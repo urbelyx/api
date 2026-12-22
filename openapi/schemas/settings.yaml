@@ -85,6 +85,8 @@ OrgSettings:
       maximum: 50
       default: 3
       description: Не больше стольких задач из одного чата в сутки; опасные проблемы — вдвое больше, чтобы лимит не скрыл аварию
+    botHours:
+      $ref: '#/BotHours'
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -133,6 +135,8 @@ OrgSettingsUpdate:
       type: integer
       minimum: 1
       maximum: 50
+    botHours:
+      $ref: '#/BotHours'
 SecondFactorRoles:
   type: array
   uniqueItems: true
@@ -143,3 +147,58 @@ SecondFactorRoles:
   items:
     type: string
     enum: [worker, master, chief, dispatcher, director, admin]
+BotHours:
+  type: object
+  additionalProperties: false
+  description: |
+    Часы приёма заявок ботом. `always` (по умолчанию) — круглосуточно. `schedule` — вне часов бот отвечает, даёт аварийные
+    телефоны и сохраняет черновик, но обычную заявку не отправляет; заявка с опасностью принимается всегда.
+  required: [mode, timezone, week, closedDates, openDates]
+  properties:
+    mode:
+      type: string
+      enum: [always, schedule]
+    timezone:
+      type: string
+      minLength: 1
+      maxLength: 60
+      description: Часовой пояс, например Asia/Yekaterinburg
+    week:
+      type: object
+      additionalProperties: false
+      required: [mon, tue, wed, thu, fri, sat, sun]
+      properties:
+        mon: { $ref: '#/BotDay' }
+        tue: { $ref: '#/BotDay' }
+        wed: { $ref: '#/BotDay' }
+        thu: { $ref: '#/BotDay' }
+        fri: { $ref: '#/BotDay' }
+        sat: { $ref: '#/BotDay' }
+        sun: { $ref: '#/BotDay' }
+    closedDates:
+      type: array
+      maxItems: 400
+      description: Нерабочие даты (праздники)
+      items:
+        type: string
+        pattern: '^\d{4}-\d{2}-\d{2}$'
+    openDates:
+      type: array
+      maxItems: 400
+      description: Рабочие даты в обычный выходной (перенос)
+      items:
+        type: string
+        pattern: '^\d{4}-\d{2}-\d{2}$'
+BotDay:
+  type: object
+  additionalProperties: false
+  required: [open, from, to]
+  properties:
+    open:
+      type: boolean
+    from:
+      type: string
+      pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+    to:
+      type: string
+      pattern: '^([01]\d|2[0-3]):[0-5]\d$'

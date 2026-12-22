@@ -92,6 +92,12 @@ ChannelEvent:
           kind:
             type: string
             enum: [image, video, audio, file, sticker, location, other]
+          fileId:
+            type:
+              - string
+              - 'null'
+            format: uuid
+            description: Снимок, переданный раньше через `POST /channel/photos`. Нет — бот не смог его забрать
     sentAt:
       type: string
       format: date-time
@@ -169,3 +175,9 @@ OutboxResult:
       type: boolean
       default: false
       description: Отказ временный — ядро выдаст сообщение ещё раз
+ChannelPhoto:
+  type: object
+  required: [id]
+  properties:
+    id:
+      $ref: common.yaml#/Id
