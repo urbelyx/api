@@ -149,12 +149,9 @@ Task:
         не доставляется, не поднимается к начальству и не входит в «возможную аварию».
     aiCreated:
       type: boolean
-      default: false
       description: Задачу создал помощник (ИИ) по домовому чату («Создано ИИ»)
     reports:
       type: integer
-      minimum: 1
-      default: 1
       description: За сколько обращений считается в «возможной аварии» (домовой чат — разные жители за её окно времени)
     photoCount:
       type: integer
