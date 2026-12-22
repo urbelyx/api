@@ -119,3 +119,26 @@ personLogins:
         $ref: ../responses.yaml#/NotFound
       default:
         $ref: ../responses.yaml#/Error
+personLock:
+  delete:
+    operationId: unlockPerson
+    summary: "Снять блокировку входа"
+    description: |
+      После 5 неверных паролей вход закрыт на 15 минут (`lockedUntil` у сотрудника). Снимает блокировку и
+      обнуляет счёт ошибок. Пароль не меняется. Короткий предел частоты входа с адреса (429) этим не снимается.
+      Повтор безопасен. В журнал — `people.unlock`.
+    tags: [people]
+    x-permission: people.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/PersonId
+    responses:
+      '204':
+        description: Блокировки нет
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error

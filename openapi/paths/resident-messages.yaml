@@ -73,3 +73,63 @@ photo:
         $ref: ../responses.yaml#/NotFound
       default:
         $ref: ../responses.yaml#/Error
+failed:
+  get:
+    operationId: listFailedResidentMessages
+    summary: "Неотправленные сообщения жителям"
+    description: |
+      Сообщения бота жителям и в домовые чаты, которые не ушли (бот отказал или 5 попыток не прошли).
+      С номером заявки, если сообщение о заявке, и причиной. Без телефона и номера чата.
+      Видят: с `settings.manage` — все; с `tasks.assign` — сообщения о заявках своих служб
+      (с охватом «организация» — и без заявки). Остальным — 403.
+    tags: [tasks]
+    x-permission: self.view
+    parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+    responses:
+      '200':
+        description: Неотправленные, новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/resident-messages.yaml#/FailedMessageList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+retry:
+  post:
+    operationId: retryResidentMessage
+    summary: "Отправить неотправленное ещё раз"
+    description: |
+      Ставит копию сообщения в конец очереди этого чата (порядок переписки не ломается), исходное больше не
+      показывается в списке. Права — как у списка. Повтор безопасен: второй раз — 409 `already_retried`.
+    tags: [tasks]
+    x-permission: self.view
+    parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '204':
+        description: Поставлено в очередь
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

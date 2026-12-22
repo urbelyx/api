@@ -81,6 +81,10 @@ Person:
     hasLogin:
       type: boolean
       description: Заданы ли логин и пароль
+    lockedUntil:
+      type: [string, 'null']
+      format: date-time
+      description: Вход закрыт до этого времени после неверных паролей; снять — `DELETE /people/{personId}/lock`
     availability:
       $ref: people-extras.yaml#/Availability
     specialties:

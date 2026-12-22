@@ -158,6 +158,47 @@ tasks:
       default:
         $ref: ../responses.yaml#/Error
 task:
+  patch:
+    operationId: updateTask
+    summary: "Исправить адрес и описание заявки"
+    description: |
+      Только открытая заявка (new, assigned, in_progress), иначе 409 `task_closed`. Версия растёт.
+      Дом не указан — ядро ищет его по тексту адреса, как при создании.
+      Если поменялся дом, заявка новая без исполнителя и её служба была выбрана автоматически
+      (не передавали, не указывали вручную), служба выбирается заново по тем же правилам, что при создании.
+      Иначе служба остаётся, передать можно через `POST /tasks/{taskId}/transfer`.
+      В истории — действие `edit`: адрес «было → стало», у описания только отметка, что изменено
+      (текст обращения в журнал не пишется: в нём бывают телефоны и имена).
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-edit.yaml#/TaskEdit
+    responses:
+      '200':
+        description: Заявка после правки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
   get:
     operationId: getTask
     summary: "Одна задача"
