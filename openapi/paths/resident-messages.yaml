@@ -1,0 +1,75 @@
+# Переписка с жителем по задаче из мессенджера: что житель дописал, что ему ответили, его фото и оценка.
+messages:
+  get:
+    operationId: listResidentMessages
+    summary: "Переписка с жителем по задаче"
+    description: |
+      Дополнения жителя к поданной заявке, его ответы на вопросы, фото, просьбы связаться и ответы сотрудников.
+      Задача не из мессенджера — пустой список и `number: null`. Видят те, кто видит задачу.
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Переписка, старые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/resident-messages.yaml#/ResidentMessageList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+read:
+  post:
+    operationId: markResidentMessagesRead
+    summary: "Прочитано: снять отметку «житель написал»"
+    description: Отметка снимается и сама — ответом жителю или закрытием задачи. Повтор безопасен
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '204':
+        description: Отметка снята
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+photo:
+  get:
+    operationId: getResidentPhoto
+    summary: "Фото от жителя"
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/PhotoId
+      - name: size
+        in: query
+        description: "`small` — уменьшенная копия до 480 точек по длинной стороне"
+        schema:
+          type: string
+          enum: [full, small]
+          default: full
+    responses:
+      '200':
+        description: Снимок; не кэшируется
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error

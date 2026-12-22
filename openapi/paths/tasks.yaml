@@ -96,6 +96,11 @@ tasks:
         description: Только задачи, где программа не уверена
         schema:
           type: boolean
+      - name: residentWaiting
+        in: query
+        description: Только задачи, где житель написал и ему ещё не ответили (и не отметили прочитанным)
+        schema:
+          type: boolean
       - name: escalated
         in: query
         description: Только задачи, поднятые выше (просрочены или не взяты вовремя)
