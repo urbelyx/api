@@ -1,7 +1,8 @@
 # Настройки организации.
 OrgSettings:
   type: object
-  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAi, residentAccounts, meterReminders, readingsExport]
+  required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAi, residentAccounts, meterReminders, readingsExport,
+    houseChats, houseChatReporters, houseChatHazardReporters, houseChatWindowMinutes, houseChatDailyTasks]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -54,6 +55,36 @@ OrgSettings:
       type: boolean
       default: false
       description: Файл показаний для штатной загрузки в учётную систему сотрудником. Только вручную, каждая выгрузка в журнале
+    houseChats:
+      type: boolean
+      default: false
+      description: |
+        Домовые чаты: помощник (ИИ) читает чаты, привязанные к домам, и массовую проблему сам оформляет одной задачей
+        с пометкой «Создано ИИ». В чат ничего не пишет. В ИИ уходит только текст без телефонов, адресов, квартир и имён
+    houseChatReporters:
+      type: integer
+      minimum: 2
+      maximum: 50
+      default: 3
+      description: Сколько разных жителей чата должны написать об одной проблеме, чтобы появилась задача
+    houseChatHazardReporters:
+      type: integer
+      minimum: 1
+      maximum: 50
+      default: 2
+      description: То же, если проблема опасная (газ, дым, вода у проводки)
+    houseChatWindowMinutes:
+      type: integer
+      minimum: 15
+      maximum: 1440
+      default: 120
+      description: За какое время считаются жители
+    houseChatDailyTasks:
+      type: integer
+      minimum: 1
+      maximum: 50
+      default: 3
+      description: Не больше стольких задач из одного чата в сутки; опасные проблемы — вдвое больше, чтобы лимит не скрыл аварию
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -84,6 +115,24 @@ OrgSettingsUpdate:
       type: boolean
     readingsExport:
       type: boolean
+    houseChats:
+      type: boolean
+    houseChatReporters:
+      type: integer
+      minimum: 2
+      maximum: 50
+    houseChatHazardReporters:
+      type: integer
+      minimum: 1
+      maximum: 50
+    houseChatWindowMinutes:
+      type: integer
+      minimum: 15
+      maximum: 1440
+    houseChatDailyTasks:
+      type: integer
+      minimum: 1
+      maximum: 50
 SecondFactorRoles:
   type: array
   uniqueItems: true

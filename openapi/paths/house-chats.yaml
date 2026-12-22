@@ -1,0 +1,96 @@
+# Домовые чаты: какой чат какого дома и о чём в нём пишут (сводка тем без имён, 7 дней). Переписка не хранится.
+chats:
+  get:
+    operationId: listHouseChats
+    summary: "Групповые чаты, в которых есть бот"
+    description: |
+      Чат появляется в списке, когда бота добавили в него или в нём написали (при включённой галочке `houseChats`).
+      Пока чат не привязан к дому, сообщения не разбираются и не хранятся.
+    tags: [channel]
+    x-permission: settings.manage
+    parameters:
+      - name: state
+        in: query
+        schema:
+          $ref: ../schemas/house-chats.yaml#/HouseChatState
+    responses:
+      '200':
+        description: Чаты
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-chats.yaml#/HouseChatList
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+chat:
+  put:
+    operationId: updateHouseChat
+    summary: "Привязать чат к дому, отвязать или скрыть"
+    description: |
+      Смена дома начинает разбор заново: неразобранные сообщения удаляются, прежние темы закрываются.
+      В журнал — `channel.house_chat_updated`.
+    tags: [channel]
+    x-permission: settings.manage
+    parameters:
+      - name: houseChatId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/house-chats.yaml#/HouseChatUpdate
+    responses:
+      '200':
+        description: Чат
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-chats.yaml#/HouseChat
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+ofHouse:
+  get:
+    operationId: listChatsOfHouse
+    summary: "Чаты дома и о чём в них пишут за 7 дней"
+    description: Только сводка тем — без имён, цитат и номеров жителей.
+    tags: [channel]
+    x-permission: accounts.view
+    parameters:
+      - name: houseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Чаты дома
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-chats.yaml#/HouseChatTopicsList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
