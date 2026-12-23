@@ -68,7 +68,9 @@ TaskHistoryItem:
         note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
         handover_request (попросили другую службу), handover_decline (служба отказалась), handover_dispute (нет ответа
         в срок, решает диспетчер), handover_withdraw (просьбу отозвали), handover_keep (диспетчер оставил у прежней службы),
-        handover_close (просьба закрыта вместе с задачей); принятая передача — transfer
+        handover_close (просьба закрыта вместе с задачей); принятая передача — transfer,
+        offered (предложили исполнителям), offer_declined (отказ), offers_closed (предложения отозваны),
+        dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -101,9 +103,20 @@ TaskHistoryItem:
         - integer
         - 'null'
       description: Уровень подъёма (для escalate)
+    people:
+      type: array
+      description: Имена — для offered, offer_declined и offers_closed
+      items:
+        type: string
     reason:
       type: [string, 'null']
-      description: Причина передачи, отказа или решения диспетчера
+      description: |
+        Для передачи (transfer, handover_*) — причина словами: передачи, отказа или решения диспетчера.
+        Для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed — код причины
+    until:
+      type: [string, 'null']
+      format: date-time
+      description: Начало смены — для dispatch_waiting
     changes:
       type: array
       description: Для edit — что исправили. У описания from и to пустые (текст в журнал не пишется)
