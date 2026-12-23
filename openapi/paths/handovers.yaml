@@ -89,6 +89,28 @@ list:
         $ref: ../responses.yaml#/Conflict
       default:
         $ref: ../responses.yaml#/Error
+services:
+  get:
+    operationId: listHandoverServices
+    summary: "Каким службам можно передать задачу"
+    description: |
+      Все службы организации, кроме службы по умолчанию (диспетчерской): номер и название, без остальных сведений.
+      Начальник видит в `GET /services` только свои службы, а просить может любую.
+    tags: [tasks]
+    x-permission: tasks.handover
+    responses:
+      '200':
+        description: Список
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/handovers.yaml#/HandoverServiceList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
 accept:
   post:
     operationId: acceptHandover

@@ -130,6 +130,20 @@ HandoverList:
         disputes:
           type: integer
           description: Ждут решения диспетчера
+HandoverServiceList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [id, title]
+        properties:
+          id:
+            $ref: common.yaml#/Id
+          title:
+            type: string
 HandoverRequest:
   type: object
   required: [serviceId, reason]

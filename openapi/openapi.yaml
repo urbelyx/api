@@ -144,6 +144,7 @@ paths:
   /tasks/{taskId}/resolve: { $ref: 'paths/task-flow.yaml#/resolve' }
   /tasks/{taskId}/handovers: { $ref: 'paths/handovers.yaml#/request' }
   /handovers: { $ref: 'paths/handovers.yaml#/list' }
+  /handovers/services: { $ref: 'paths/handovers.yaml#/services' }
   /handovers/{handoverId}/accept: { $ref: 'paths/handovers.yaml#/accept' }
   /handovers/{handoverId}/decline: { $ref: 'paths/handovers.yaml#/decline' }
   /handovers/{handoverId}/withdraw: { $ref: 'paths/handovers.yaml#/withdraw' }
