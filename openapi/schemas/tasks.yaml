@@ -132,6 +132,7 @@ Task:
         Код причины: unknown_topic — тема не распознана; no_one_on_duty — нет дежурного;
         no_area — наш дом без участка (или дом не найден): ЖЭУ определяет диспетчер;
         foreign_house — дом другой организации; house_unclear — неясно, чей дом, решает диспетчер;
+        work_conflict — на этот вид работ действуют равные договорённости с разными исполнителями, решает диспетчер;
         при подборе исполнителя — причина из `DispatchReason` (например, no_specialty, not_accepted)
     handover:
       $ref: handovers.yaml#/TaskHandoverOrNull
