@@ -1,0 +1,118 @@
+# Чей дом, решение диспетчера и передача обращения.
+standing:
+  get:
+    operationId: getHouseStanding
+    summary: "Чей дом и кто его обслуживает"
+    description: |
+      Решение диспетчера важнее записей учётной системы. Записи разных организаций по одному адресу —
+      `unclear`, пока диспетчер не решит. Дома при этом не склеиваются.
+    tags: [partners]
+    x-permission: services.view
+    parameters:
+      - name: houseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: workTypeId
+        in: query
+        description: Для какого вида работ показать обслуживающих; без него — по всем
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Принадлежность дома
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-standing.yaml#/HouseStanding
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+owner:
+  post:
+    operationId: setHouseOwner
+    summary: "Решить, чей дом"
+    description: |
+      Нужен охват на всю организацию (диспетчер). Решение действует на все записи этого адреса.
+      Прежнее решение не стирается: у него появляется дата окончания.
+    tags: [partners]
+    x-permission: tasks.assign
+    parameters:
+      - name: houseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/house-standing.yaml#/HouseOwnerInput
+    responses:
+      '200':
+        description: Решение записано
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-standing.yaml#/HouseStanding
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+handover:
+  post:
+    operationId: handOverTask
+    summary: "Дать контакты или передать другой организации"
+    description: |
+      Закрывает задачу без нашего ремонта, результат — `contacts_given` или `passed_to_partner`. Из статусов new и assigned.
+      `contacts` — жителю дали телефон организации; телефон должен быть проверен (иначе 409 `contact_not_checked`).
+      `passed` — обращение приняла другая организация; нужна действующая договорённость с передачей
+      по этому дому и виду работ (иначе 409 `no_agreement`) и кто принял.
+      Возможную аварию так закрыть нельзя (409 `emergency_task`).
+    tags: [tasks]
+    x-permission: tasks.resolve
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/house-standing.yaml#/HandoverInput
+    responses:
+      '200':
+        description: Задача закрыта
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

@@ -220,7 +220,7 @@ Task:
       description: Как закрыта без выезда (`POST /tasks/{id}/resolve`); пусто — обычным порядком
     handover:
       oneOf:
-        - $ref: partners.yaml#/Handover
+        - $ref: house-standing.yaml#/Handover
         - type: 'null'
       description: Чьи контакты дали или кому передали; есть только при `contacts_given` и `passed_to_partner`
     externalRoute:

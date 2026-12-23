@@ -140,7 +140,7 @@ paths:
   /tasks/{taskId}/history: { $ref: 'paths/task-flow.yaml#/history' }
   /tasks/{taskId}/notes: { $ref: 'paths/task-notes.yaml#/notes' }
   /tasks/{taskId}/resolve: { $ref: 'paths/task-flow.yaml#/resolve' }
-  /tasks/{taskId}/handover: { $ref: 'paths/partners.yaml#/handover' }
+  /tasks/{taskId}/handover: { $ref: 'paths/house-standing.yaml#/handover' }
   /tasks/{taskId}/transfer: { $ref: 'paths/task-flow.yaml#/transfer' }
   /tasks/{taskId}/return: { $ref: 'paths/task-flow.yaml#/return' }
   /tasks/{taskId}/take: { $ref: 'paths/task-flow.yaml#/take' }
@@ -188,8 +188,8 @@ paths:
   /notices: { $ref: 'paths/notices.yaml#/notices' }
   /houses: { $ref: 'paths/houses.yaml#/houses' }
   /houses/services: { $ref: 'paths/houses.yaml#/houseServices' }
-  /houses/{houseId}/standing: { $ref: 'paths/partners.yaml#/standing' }
-  /houses/{houseId}/owner: { $ref: 'paths/partners.yaml#/owner' }
+  /houses/{houseId}/standing: { $ref: 'paths/house-standing.yaml#/standing' }
+  /houses/{houseId}/owner: { $ref: 'paths/house-standing.yaml#/owner' }
   /partners: { $ref: 'paths/partners.yaml#/partners' }
   /partners/{partnerId}: { $ref: 'paths/partners.yaml#/partner' }
   /agreements: { $ref: 'paths/partners.yaml#/agreements' }

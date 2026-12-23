@@ -1,0 +1,90 @@
+# Чей дом и кому отдано обращение.
+HouseOwnerInput:
+  type: object
+  required: [kind, basis]
+  properties:
+    kind:
+      type: string
+      enum: [own, partner, by_records]
+      description: own — наш дом; partner — дом другой организации; by_records — снять решение и снова смотреть записи учётной системы
+    partnerId:
+      $ref: common.yaml#/Id
+      description: Обязателен при `partner`
+    validFrom: { type: string, format: date-time, description: С какого времени; по умолчанию сейчас. Не в будущем и не раньше начала прежнего решения }
+    basis: { type: string, minLength: 1, maxLength: 500, description: Откуда это известно }
+HouseOwnerRecord:
+  type: object
+  required: [id, kind, partnerId, partnerTitle, validFrom, validTo, basis, createdByName]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    kind: { type: string, enum: [own, partner] }
+    partnerId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    partnerTitle: { type: [string, 'null'] }
+    validFrom: { type: string, format: date-time }
+    validTo: { type: [string, 'null'], format: date-time }
+    basis: { type: string }
+    createdByName: { type: [string, 'null'] }
+HouseStanding:
+  type: object
+  required: [kind, source, serviceId, partner, serving, history]
+  properties:
+    kind:
+      type: string
+      enum: [own, foreign, unclear]
+      description: own — наш; foreign — другой организации; unclear — должен решить диспетчер
+    source:
+      type: string
+      enum: [decision, records]
+      description: decision — решил диспетчер; records — по записям учётной системы
+    serviceId:
+      description: Наш участок; у чужого и неясного дома пусто
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    partner:
+      description: Управляющая организация дома, если известна. Кто фактически работает на доме — в `serving`
+      oneOf:
+        - $ref: partners.yaml#/Partner
+        - type: 'null'
+    serving:
+      type: array
+      description: Действующие сегодня договорённости по этому дому (и виду работ из запроса)
+      items:
+        $ref: partners.yaml#/Agreement
+    history:
+      type: array
+      description: Решения о принадлежности, новые сверху
+      items:
+        $ref: '#/HouseOwnerRecord'
+HandoverInput:
+  type: object
+  required: [kind, partnerId]
+  properties:
+    kind: { type: string, enum: [contacts, passed] }
+    partnerId:
+      $ref: common.yaml#/Id
+    acceptedBy: { type: string, minLength: 1, maxLength: 200, description: Кто принял обращение; обязателен при `passed` }
+    acceptedAt: { type: string, format: date-time, description: Когда приняли; по умолчанию сейчас }
+    note: { type: string, maxLength: 2000 }
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
+Handover:
+  type: object
+  description: Кому отдано обращение. Телефон — такой, какой дали жителю в тот момент
+  required: [kind, partnerId, partnerTitle, phone, hours, acceptedBy, acceptedAt, note, at, byName]
+  properties:
+    kind: { type: string, enum: [contacts, passed] }
+    partnerId:
+      $ref: common.yaml#/Id
+    partnerTitle: { type: string }
+    phone: { type: [string, 'null'] }
+    hours: { type: [string, 'null'] }
+    acceptedBy: { type: [string, 'null'] }
+    acceptedAt: { type: [string, 'null'], format: date-time }
+    note: { type: [string, 'null'] }
+    at: { type: string, format: date-time }
+    byName: { type: [string, 'null'], description: Кто отдал; пусто — бот }
