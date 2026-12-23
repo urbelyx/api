@@ -68,6 +68,8 @@ TaskHistoryItem:
         note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
         offered (предложили исполнителям), offer_declined (отказ), offers_closed (предложения отозваны),
         dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность),
+        report_received, report_held, report_confirmed, report_other_work, report_taken, report_opinion, report_accepted,
+        report_rejected (отчёт с телефона, см. `GET /tasks/{taskId}/reports`),
         triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
         передали, передан со сменой), emergency_confirmed, emergency_dismissed
     actorId:
@@ -244,6 +246,13 @@ TaskNote:
     createdAt:
       type: string
       format: date-time
+    reportId:
+      type: [string, 'null']
+      format: uuid
+      description: Отчёт с телефона, из которого сделана запись
+    performedAt: { type: [string, 'null'], format: date-time }
+    composedAt: { type: [string, 'null'], format: date-time }
+    sentAt: { type: [string, 'null'], format: date-time }
 TaskNoteList:
   type: object
   required: [items]
