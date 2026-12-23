@@ -69,7 +69,7 @@ TaskHistoryItem:
       type: string
       description: |
         created, assign, take, start, complete, confirm, return, resolve, referral, transfer, cancel, classify, escalate,
-        outage_check (совпало с отключением), outage_off (связь снята: исправили адрес или описание),
+        outage_check (совпало с отключением), outage_off (связь снята: исправили адрес, описание или вид работ),
         outage_link (связь подтверждена), outage_repair (направлена на ремонт),
         note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
         handover_request (попросили другую службу), handover_decline (служба отказалась), handover_dispute (нет ответа
