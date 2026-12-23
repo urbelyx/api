@@ -29,6 +29,8 @@ JournalItem:
     details:
       type: object
       additionalProperties: true
+      description: |
+        `deputyIn` — номера служб, где сотрудник сделал это как заместитель начальника. Нет поля — действовал по своим правам.
 JournalPage:
   type: object
   required: [items]
