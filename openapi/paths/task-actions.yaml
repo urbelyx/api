@@ -12,7 +12,7 @@ assign:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskAssign
+            $ref: ../schemas/task-actions.yaml#/TaskAssign
     responses:
       '200':
         description: Задача назначена
@@ -78,7 +78,7 @@ complete:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskComplete
+            $ref: ../schemas/task-actions.yaml#/TaskComplete
     responses:
       '200':
         description: Задача выполнена, ждёт подтверждения
@@ -149,7 +149,7 @@ classify:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskClassify
+            $ref: ../schemas/task-actions.yaml#/TaskClassify
     responses:
       '200':
         description: Вид работ указан, срок пересчитан
@@ -183,7 +183,7 @@ cancel:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskCancel
+            $ref: ../schemas/task-actions.yaml#/TaskCancel
     responses:
       '200':
         description: Задача отменена
