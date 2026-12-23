@@ -91,10 +91,24 @@ DeclineReason:
   type: string
   description: busy — занят на другой заявке; not_mine — не моя работа; no_parts — нет материалов или инструмента; shift_ends — не успею до конца смены; other — другое
   enum: [busy, not_mine, no_parts, shift_ends, other]
+OfferId:
+  allOf:
+    - $ref: common.yaml#/Id
+  description: |
+    Номер предложения (`MyOffer.id`), на которое человек отвечает. При новом подборе предложение новое — ответ со старой
+    карточки ему не засчитывается
+OfferAccept:
+  type: object
+  required: [offerId]
+  properties:
+    offerId:
+      $ref: '#/OfferId'
 OfferDecline:
   type: object
-  required: [reason]
+  required: [offerId, reason]
   properties:
+    offerId:
+      $ref: '#/OfferId'
     reason:
       $ref: '#/DeclineReason'
     comment:
@@ -106,8 +120,10 @@ MyOffer:
   description: |
     Предложение исполнителю до принятия: что за работа, срок, улица и дом. Квартиры, телефона и текста жителя
     здесь нет — они открываются после принятия
-  required: [taskId, number, title, serviceName, address, dueAt, complexity, offeredAt, expiresAt, expired]
+  required: [id, taskId, number, title, serviceName, address, dueAt, complexity, offeredAt, expiresAt, expired]
   properties:
+    id:
+      $ref: '#/OfferId'
     taskId:
       $ref: common.yaml#/Id
     number:
