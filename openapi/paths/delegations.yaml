@@ -40,6 +40,7 @@ delegations:
     description: |
       Только с охватом org. Себе — нельзя: 403 `own_rights`. Состоять в службе не нужно, если вид этого не требует.
       Неизвестный вид — 400 `unknown_kind`; недопустимый охват — 400 `bad_scope`.
+      `toDeputy` вместе с `serviceId: null` — 400 `org_not_transferable`: на всю организацию заместителю не передаётся.
       Заместителя и приёмку назначают через `/services/{serviceId}/stand-ins`: здесь 400 `use_stand_ins`.
     tags: [people]
     x-permission: standins.manage

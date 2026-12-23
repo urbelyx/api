@@ -21,11 +21,15 @@ DelegationCreate:
       type: string
       format: date-time
       description: Нет — бессрочно
+    toDeputy:
+      type: boolean
+      default: false
+      description: Разрешить передачу заместителю начальника на время замещения. Только для полномочия в службе
     reason:
       $ref: stand-ins.yaml#/Reason
 Delegation:
   type: object
-  required: [id, serviceId, personId, personName, kind, state, startsAt, endsAt, reason, createdAt, endedAt]
+  required: [id, serviceId, personId, personName, kind, toDeputy, state, startsAt, endsAt, reason, createdAt, endedAt]
   properties:
     id:
       $ref: common.yaml#/Id
@@ -38,6 +42,9 @@ Delegation:
       type: string
     kind:
       type: string
+    toDeputy:
+      type: boolean
+      description: Переходит заместителю на время замещения
     state:
       type: string
       enum: [planned, active, ended]
