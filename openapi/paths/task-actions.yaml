@@ -12,7 +12,7 @@ assign:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskAssign
+            $ref: ../schemas/task-actions.yaml#/TaskAssign
     responses:
       '200':
         description: Задача назначена
@@ -78,7 +78,7 @@ complete:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskComplete
+            $ref: ../schemas/task-actions.yaml#/TaskComplete
     responses:
       '200':
         description: Задача выполнена, ждёт подтверждения
@@ -102,6 +102,9 @@ confirm:
   post:
     operationId: confirmTask
     summary: "Подтвердить выполнение и закрыть"
+    description: |
+      Свою работу принять нельзя при любой должности и любых ролях: если вошедший — исполнитель задачи
+      или сам отметил её выполненной, ответ 403 `own_work`. Вернуть свою работу на доработку можно.
     tags: [tasks]
     x-permission: tasks.confirm
     parameters:

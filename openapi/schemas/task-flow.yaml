@@ -68,7 +68,9 @@ TaskHistoryItem:
       type: string
       description: |
         created, assign, take, start, complete, confirm, return, resolve, referral, transfer, cancel, classify, escalate,
-        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
+        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
+        triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
+        передали, передан со сменой), emergency_confirmed, emergency_dismissed
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
