@@ -59,11 +59,22 @@ function checkRoles(roles, byCode) {
   return errors;
 }
 
-/** Замещение даёт права в одной службе: право должно существовать и иметь охват service. */
+/** Права, которые нельзя раздавать поимённо: иначе полномочие открывает дорогу к чужим ролям и настройкам. */
+const NOT_DELEGATED = /^(people\.(manage|appoint|privileged)|standins\.manage|settings\.manage)$/;
+
+/** Именное полномочие: права существуют, допускают его охваты и не дают управлять ролями. */
 function checkStandIns(standIns, byCode) {
-  return standIns.flatMap((s) => (s.grants ?? [])
-    .filter((code) => !byCode.get(code)?.scopes.includes('service'))
-    .map((code) => `замещение ${s.code}: права ${code} с охватом service нет`));
+  const errors = [];
+  for (const s of standIns) {
+    if (!s.scopes?.length || s.scopes.some((x) => !['service', 'org'].includes(x))) errors.push(`полномочие ${s.code}: охваты service или org`);
+    for (const code of s.grants ?? []) {
+      if (NOT_DELEGATED.test(code)) errors.push(`полномочие ${s.code}: право ${code} поимённо не даётся`);
+      for (const scope of s.scopes ?? []) {
+        if (!byCode.get(code)?.scopes.includes(scope)) errors.push(`полномочие ${s.code}: права ${code} с охватом ${scope} нет`);
+      }
+    }
+  }
+  return errors;
 }
 
 export function checkRights(spec, permissions, roles, standIns = []) {

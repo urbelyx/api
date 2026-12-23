@@ -34,10 +34,17 @@ test('роль с недопустимым охватом — ошибка', () 
   assert.match(errors.join(), /нет охвата service/);
 });
 
+test('поимённо не дать управление ролями', () => {
+  const op = spec({ operationId: 'x', 'x-permission': 'tasks.view' });
+  const known = [...permissions, { code: 'people.appoint', title: 'Роли', scopes: ['org'] }];
+  const errors = checkRights(op, known, roles, [{ code: 'hr', scopes: ['org'], grants: ['people.appoint'] }]);
+  assert.match(errors.join(), /поимённо не даётся/);
+});
+
 test('замещение с правом без охвата «служба» — ошибка', () => {
   const op = spec({ operationId: 'x', 'x-permission': 'tasks.view' });
-  const errors = checkRights(op, permissions, roles, [{ code: 'deputy', grants: ['tasks.view'] }]);
-  assert.match(errors.join(), /замещение deputy/);
+  const errors = checkRights(op, permissions, roles, [{ code: 'deputy', scopes: ['service'], grants: ['tasks.view'] }]);
+  assert.match(errors.join(), /полномочие deputy/);
 });
 
 test('справочник содержит запросы с правами', () => {
