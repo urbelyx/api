@@ -115,12 +115,16 @@ OfferDecline:
       type: string
       maxLength: 300
       description: Пояснение для руководителя и диспетчера
+Urgency:
+  type: string
+  description: emergency — авария или опасность; raised — поднята выше по срокам; normal — обычная
+  enum: [emergency, raised, normal]
 MyOffer:
   type: object
   description: |
     Предложение исполнителю до принятия: что за работа, срок, улица и дом. Квартиры, телефона и текста жителя
     здесь нет — они открываются после принятия
-  required: [id, taskId, number, title, serviceName, address, dueAt, complexity, offeredAt, expiresAt, expired]
+  required: [id, taskId, number, title, categories, detail, urgency, serviceName, address, dueAt, complexity, offeredAt, expiresAt, expired]
   properties:
     id:
       $ref: '#/OfferId'
@@ -130,12 +134,22 @@ MyOffer:
       type: integer
     title:
       type: string
-      description: Вид работ
+      description: Вид работ из справочника или «Вид работ уточняется»
+    categories:
+      type: array
+      description: Специальности, которым подходит работа, названиями; пусто — не указаны
+      items:
+        type: string
+    detail:
+      type: [string, 'null']
+      description: Уточнение из справочника тем («Протекает стояк»); текст жителя и оператора сюда не попадает
+    urgency:
+      $ref: '#/Urgency'
     serviceName:
       type: string
     address:
       type: [string, 'null']
-      description: Улица и дом; пусто, если дом не определён
+      description: Улица и дом из реестра домов; пусто — дом не определён, показывать «Адрес уточняется»
     dueAt:
       type: string
       format: date-time
@@ -151,10 +165,59 @@ MyOffer:
     expired:
       type: boolean
       description: Время ответа вышло; принять ещё можно, пока заявку не взял другой
+OpenTask:
+  type: object
+  description: |
+    Заявка без исполнителя, которую я могу взять сам. Служба раздаёт предложениями — после `OfferRules.alertMinutes` без
+    принятия и только тому, кто состоит в службе исполнителем, на смене, на связи, имеет нужную специальность и не
+    отказался в этом подборе; если отказались все или виду работ не указана специальность — назначает человек.
+    В остальных службах — вся очередь службы. Вид до принятия тот же, что у предложения: без квартиры, телефона,
+    имени, фото и текста жителя. Полная карточка открывается после взятия
+  required: [taskId, version, number, title, categories, detail, urgency, serviceName, address, dueAt, complexity]
+  properties:
+    taskId:
+      $ref: common.yaml#/Id
+    version:
+      type: integer
+      description: Передать в `expectedVersion` при взятии — заявку могли изменить, пока человек читал карточку
+    number:
+      type: integer
+    title:
+      type: string
+      description: Вид работ из справочника или «Вид работ уточняется»
+    categories:
+      type: array
+      description: Специальности, которым подходит работа, названиями; пусто — не указаны
+      items:
+        type: string
+    detail:
+      type: [string, 'null']
+      description: Уточнение из справочника тем («Протекает стояк»); текст жителя и оператора сюда не попадает
+    urgency:
+      $ref: '#/Urgency'
+    serviceName:
+      type: string
+    address:
+      type: [string, 'null']
+      description: Улица и дом из реестра домов; пусто — дом не определён, показывать «Адрес уточняется»
+    dueAt:
+      type: string
+      format: date-time
+    complexity:
+      $ref: '#/Complexity'
 MyOfferList:
   type: object
-  required: [items]
+  required: [items, open, openTotal]
   properties:
+    openTotal:
+      type: integer
+      minimum: 0
+      description: Сколько всего заявок можно взять; в `open` — не больше 200
+    open:
+      type: array
+      description: Можно взять самому. Аварийные, затем с ближайшим сроком
+      items:
+        $ref: '#/OpenTask'
     items:
       type: array
       description: Срочные сверху
