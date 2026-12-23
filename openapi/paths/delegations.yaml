@@ -1,0 +1,106 @@
+delegations:
+  get:
+    operationId: listDelegations
+    summary: "Именные полномочия и их история"
+    description: |
+      Все виды, вместе с замещениями и законченными. Новые первыми, не больше 500.
+      Только с охватом org; начальник видит замещения своей службы в `/services/{serviceId}/stand-ins`.
+    tags: [people]
+    x-permission: standins.manage
+    parameters:
+      - name: personId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: serviceId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: kind
+        in: query
+        schema:
+          type: string
+          maxLength: 64
+    responses:
+      '200':
+        description: Полномочия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/delegations.yaml#/DelegationList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: createDelegation
+    summary: "Дать именное полномочие"
+    description: |
+      Только с охватом org. Себе — нельзя: 403 `own_rights`. Состоять в службе не нужно, если вид этого не требует.
+      Неизвестный вид — 400 `unknown_kind`; недопустимый охват — 400 `bad_scope`.
+      Заместителя и приёмку назначают через `/services/{serviceId}/stand-ins`: здесь 400 `use_stand_ins`.
+    tags: [people]
+    x-permission: standins.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/delegations.yaml#/DelegationCreate
+    responses:
+      '201':
+        description: Полномочие дано
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/delegations.yaml#/Delegation
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+end:
+  post:
+    operationId: endDelegation
+    summary: "Прекратить полномочие досрочно"
+    description: Только с охватом org. Права снимаются сразу. Уже законченное — 409 `already_ended`.
+    tags: [people]
+    x-permission: standins.manage
+    parameters:
+      - name: delegationId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/stand-ins.yaml#/StandInEnd
+    responses:
+      '200':
+        description: Прекращено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/delegations.yaml#/Delegation
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
