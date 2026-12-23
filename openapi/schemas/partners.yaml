@@ -1,0 +1,159 @@
+# Организации-партнёры, договорённости с ними, принадлежность дома и передача обращения.
+PartnerKind:
+  type: string
+  description: house_service — обслуживает дома; contractor — подрядчик на отдельные работы
+  enum: [house_service, contractor]
+PartnerInput:
+  type: object
+  required: [title, kinds]
+  properties:
+    title: { type: string, minLength: 1, maxLength: 200 }
+    kinds:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/PartnerKind'
+    phone: { type: [string, 'null'], maxLength: 200, description: Телефон для жителей }
+    hours: { type: [string, 'null'], maxLength: 200, description: 'Когда отвечают, например «пн–пт 8:00–17:00»' }
+    note: { type: [string, 'null'], maxLength: 1000, description: Только для сотрудников }
+    sections:
+      type: array
+      maxItems: 20
+      uniqueItems: true
+      description: Разделы учётной системы с домами этой организации (начало адреса до запятой). Один раздел — у одной организации
+      items: { type: string, minLength: 1, maxLength: 100 }
+    contactChecked: { type: boolean, description: Телефон и часы проверены — их можно давать жителям }
+PartnerPatch:
+  type: object
+  minProperties: 1
+  properties:
+    title: { type: string, minLength: 1, maxLength: 200 }
+    kinds:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/PartnerKind'
+    phone: { type: [string, 'null'], maxLength: 200 }
+    hours: { type: [string, 'null'], maxLength: 200 }
+    note: { type: [string, 'null'], maxLength: 1000 }
+    sections:
+      type: array
+      maxItems: 20
+      uniqueItems: true
+      items: { type: string, minLength: 1, maxLength: 100 }
+    contactChecked: { type: boolean }
+    active: { type: boolean, description: false — в архив }
+Partner:
+  type: object
+  required: [id, title, kinds, phone, hours, note, sections, contactCheckedAt, active]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    title: { type: string }
+    kinds:
+      type: array
+      items:
+        $ref: '#/PartnerKind'
+    phone: { type: [string, 'null'] }
+    hours: { type: [string, 'null'] }
+    note: { type: [string, 'null'] }
+    sections:
+      type: array
+      items: { type: string }
+    contactCheckedAt: { type: [string, 'null'], format: date-time, description: Пусто — телефон не проверен и жителям не даётся }
+    active: { type: boolean }
+PartnerList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Partner'
+AgreementInput:
+  type: object
+  required: [performer, houses, basis, validFrom]
+  properties:
+    partnerId:
+      description: Чьи дома; при `performer=partner` — кто работает. Пусто — наша организация, наша служба на своих домах (нужны `performer=us` и `serviceId`, дома `own` или `listed`)
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    performer:
+      type: string
+      enum: [us, partner]
+      description: Кто фактически делает работу — наша служба или партнёр. Одна наша служба может работать на домах нескольких организаций
+    serviceId:
+      description: При `us` — наша служба; пусто — участок из карточки дома, а если его нет, служба, которой передала внешняя система. При `partner` не указывается
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    houses:
+      type: string
+      enum: [partner, own, listed]
+      description: partner — все дома этого партнёра; own — все свои дома; listed — только из `houseIds`
+    houseIds:
+      type: array
+      maxItems: 2000
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/Id
+    workTypeIds:
+      type: [array, 'null']
+      minItems: 1
+      maxItems: 200
+      uniqueItems: true
+      description: Виды работ; пусто — все
+      items:
+        $ref: common.yaml#/Id
+    emergencyOnly: { type: boolean, default: false, description: Только аварии — обычные заявки по ней не идут }
+    referralAllowed: { type: boolean, default: false, description: Партнёр принимает обращения от нас. Только при `performer=partner` }
+    basis: { type: string, minLength: 1, maxLength: 500, description: 'Основание: договор, письмо, устная договорённость с кем и когда' }
+    validFrom: { type: string, format: date }
+    validTo: { type: [string, 'null'], format: date, description: Последний день действия; пусто — без срока }
+Agreement:
+  type: object
+  required: [id, partnerId, partnerTitle, performer, serviceId, houses, houseIds, workTypeIds, emergencyOnly, referralAllowed, basis, validFrom, validTo]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    partnerId:
+      description: Пусто — наша организация
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    partnerTitle: { type: [string, 'null'] }
+    performer: { type: string, enum: [us, partner] }
+    serviceId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    houses: { type: string, enum: [partner, own, listed] }
+    houseIds:
+      type: array
+      items:
+        $ref: common.yaml#/Id
+    workTypeIds:
+      type: [array, 'null']
+      items:
+        $ref: common.yaml#/Id
+    emergencyOnly: { type: boolean }
+    referralAllowed: { type: boolean }
+    basis: { type: string }
+    validFrom: { type: string, format: date }
+    validTo: { type: [string, 'null'], format: date }
+AgreementList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Agreement'
+AgreementEnd:
+  type: object
+  required: [validTo]
+  properties:
+    validTo: { type: string, format: date }

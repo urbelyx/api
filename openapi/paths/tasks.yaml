@@ -116,6 +116,12 @@ tasks:
         description: Только задачи, поднятые выше (просрочены или не взяты вовремя)
         schema:
           type: boolean
+      - name: resolution
+        in: query
+        description: Как закрыты без выезда; `repair` — только закрытые обычным порядком (выполненная работа)
+        schema:
+          type: string
+          enum: [consultation, solved_by_phone, contacts_given, passed_to_partner, repair]
       - name: emergency
         in: query
         description: Только открытые задачи с пометкой «возможная авария»

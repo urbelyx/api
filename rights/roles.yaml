@@ -93,6 +93,7 @@
     - { permission: people.privileged, scope: org }
     - { permission: standins.manage, scope: org }
     - { permission: settings.manage, scope: org }
+    - { permission: partners.manage, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
