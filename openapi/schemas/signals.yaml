@@ -97,6 +97,7 @@ Signal:
     confirmed:
       type: boolean
       description: Аварию подтвердил человек
+    dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали новую опасность. Верните в `resolve` и `dismiss` }
     reports:
       type: integer
       minimum: 1
