@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.34.0
+  version: 0.38.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -143,6 +143,15 @@ paths:
   /tasks/{taskId}/take: { $ref: 'paths/task-flow.yaml#/take' }
   /tasks/{taskId}/photos: { $ref: 'paths/task-photos.yaml#/photos' }
   /tasks/{taskId}/photos/{photoId}: { $ref: 'paths/task-photos.yaml#/photo' }
+  /tasks/{taskId}/reports: { $ref: 'paths/task-reports.yaml#/ofTask' }
+  /task-reports: { $ref: 'paths/task-reports.yaml#/reports' }
+  /task-reports/{reportId}: { $ref: 'paths/task-reports.yaml#/report' }
+  /task-reports/{reportId}/photos/{photoId}: { $ref: 'paths/task-reports.yaml#/photo' }
+  /task-reports/{reportId}/confirm: { $ref: 'paths/task-reports.yaml#/confirm' }
+  /task-reports/{reportId}/take-over: { $ref: 'paths/task-reports.yaml#/takeOver' }
+  /task-reports/{reportId}/opinion: { $ref: 'paths/task-reports.yaml#/opinion' }
+  /task-reports/{reportId}/accept: { $ref: 'paths/task-reports.yaml#/accept' }
+  /task-reports/{reportId}/reject: { $ref: 'paths/task-reports.yaml#/reject' }
   /tasks/{taskId}/assign: { $ref: 'paths/task-actions.yaml#/assign' }
   /tasks/{taskId}/start: { $ref: 'paths/task-actions.yaml#/start' }
   /tasks/{taskId}/complete: { $ref: 'paths/task-actions.yaml#/complete' }
@@ -219,6 +228,7 @@ components:
     DeviceId: { $ref: 'parameters.yaml#/DeviceId' }
     DeviceStateFilter: { $ref: 'parameters.yaml#/DeviceStateFilter' }
     SessionId: { $ref: 'parameters.yaml#/SessionId' }
+    ReportId: { $ref: 'parameters.yaml#/ReportId' }
     PhotoId: { $ref: 'parameters.yaml#/PhotoId' }
     Cursor: { $ref: 'parameters.yaml#/Cursor' }
     IdempotencyKey: { $ref: 'parameters.yaml#/IdempotencyKey' }

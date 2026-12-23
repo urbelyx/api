@@ -65,7 +65,9 @@ TaskHistoryItem:
       type: string
       description: |
         created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
-        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
+        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
+        report_received, report_held, report_confirmed, report_other_work, report_taken, report_opinion, report_accepted,
+        report_rejected (отчёт с телефона, см. `GET /tasks/{taskId}/reports`)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -228,6 +230,13 @@ TaskNote:
     createdAt:
       type: string
       format: date-time
+    reportId:
+      type: [string, 'null']
+      format: uuid
+      description: Отчёт с телефона, из которого сделана запись
+    performedAt: { type: [string, 'null'], format: date-time }
+    composedAt: { type: [string, 'null'], format: date-time }
+    sentAt: { type: [string, 'null'], format: date-time }
 TaskNoteList:
   type: object
   required: [items]

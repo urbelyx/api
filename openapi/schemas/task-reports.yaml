@@ -1,0 +1,226 @@
+# Отчёты о выполнении с телефона: сохраняются всегда, даже если заявку изменили, передали или отменили без сети.
+TaskSeen:
+  type: object
+  description: |
+    Какой работник видел заявку, когда составлял отчёт. Ядро само сравнивает это с заявкой сейчас.
+    Срок, приоритет и комментарии сюда не входят: их изменение отчёт не задерживает.
+  required: [title, address]
+  properties:
+    title:
+      type: string
+      maxLength: 500
+    workTypeId:
+      type: [string, 'null']
+      format: uuid
+    workTypeTitle:
+      type: [string, 'null']
+      maxLength: 300
+    address:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, maxLength: 500 }
+        premise: { type: [string, 'null'], maxLength: 100 }
+        entrance: { type: [string, 'null'], maxLength: 100 }
+    description:
+      type: [string, 'null']
+      maxLength: 10000
+TaskReportInput:
+  type: object
+  required: [id, photoIds, performedAt, composedAt, sentAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    text:
+      type: [string, 'null']
+      maxLength: 2000
+      description: Что сделано
+    fieldResult:
+      $ref: power.yaml#/FieldResult
+    photoIds:
+      type: array
+      maxItems: 10
+      uniqueItems: true
+      description: |
+        Все фото отчёта. Номера создаёт телефон. Фото, которых ещё нет на сервере, досылаются
+        `PUT /task-reports/{reportId}/photos/{photoId}`; пока пришли не все, отчёт в состоянии `uploading`
+      items:
+        $ref: common.yaml#/Id
+    seen:
+      $ref: '#/TaskSeen'
+    performedAt:
+      type: string
+      format: date-time
+      description: Когда выполнена работа (строка «Когда выполнено», указывает работник)
+    composedAt:
+      type: string
+      format: date-time
+      description: Когда составлен отчёт, по часам телефона
+    sentAt:
+      type: string
+      format: date-time
+      description: Когда телефон отправил этот запрос, по его часам. При повторе может быть другим
+TaskReportState:
+  type: string
+  description: |
+    `uploading` — пришли не все фото; `awaiting_worker` — содержание заявки изменилось, ждём подтверждения работника;
+    `awaiting_review` — ждёт решения ответственного; `accepted` — принят; `rejected` — не принят, автор может прислать
+    исправленный; `submitted` — ушёл как обычный отчёт, заявка выполнена; `replaced` — автор прислал другую версию.
+  enum: [uploading, awaiting_worker, awaiting_review, accepted, rejected, submitted, replaced]
+TaskReportHold:
+  type: string
+  description: |
+    Почему отчёт удержан: содержание изменилось (`content_changed`), работник сделал другое (`other_work`),
+    заявка у другого исполнителя (`reassigned`), в другой службе (`transferred`), отменена (`cancelled`),
+    закрыта (`closed`), уже отмечена выполненной (`already_done`)
+  enum: [content_changed, other_work, reassigned, transferred, cancelled, closed, already_done]
+TaskReportChange:
+  type: object
+  required: [field, from, to]
+  properties:
+    field:
+      type: string
+      enum: [address, premise, entrance, work_type, title, description]
+    from: { type: [string, 'null'] }
+    to: { type: [string, 'null'] }
+TaskReportEvent:
+  type: object
+  description: |
+    Событие в порядке времени. Время с часами `phone` сообщил телефон, оно может быть неточным. Ядро не делает вывода,
+    что работа выполнена до передачи: работник мог о ней не знать.
+  required: [event, at, clock]
+  properties:
+    event:
+      type: string
+      enum: [assigned, performed, composed, sent, received, photos_received, content_changed, reassigned, transferred, cancelled, closed]
+    at:
+      type: string
+      format: date-time
+    clock:
+      type: string
+      enum: [phone, server]
+TaskReportPhoto:
+  type: object
+  required: [id, uploaded]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    uploaded:
+      type: boolean
+TaskReport:
+  type: object
+  required: [id, taskId, taskNumber, authorId, serviceId, chainId, revision, state, photos, photosExpected, photosUploaded,
+    performedAt, composedAt, sentAt, receivedAt, allowed]
+  properties:
+    id: { $ref: common.yaml#/Id }
+    taskId: { $ref: common.yaml#/Id }
+    taskNumber: { type: integer }
+    workTypeTitle: { type: [string, 'null'] }
+    authorId: { $ref: common.yaml#/Id }
+    authorName: { type: [string, 'null'] }
+    serviceId:
+      $ref: common.yaml#/Id
+    serviceName:
+      type: [string, 'null']
+      description: Служба работника, когда заявка была у него
+    chainId:
+      $ref: common.yaml#/Id
+    revision:
+      type: integer
+      minimum: 1
+      description: Версия отчёта. Исправление после отказа — новая версия с тем же chainId, прежние не меняются
+    text: { type: [string, 'null'] }
+    fieldResult:
+      type: [object, 'null']
+      additionalProperties: true
+    state: { $ref: '#/TaskReportState' }
+    holdReason:
+      oneOf:
+        - $ref: '#/TaskReportHold'
+        - type: 'null'
+    changes:
+      type: array
+      description: Что изменилось в заявке. Бывшему исполнителю не отдаётся
+      items: { $ref: '#/TaskReportChange' }
+    contentStamp:
+      type: [string, 'null']
+      description: Метка нынешнего содержания заявки для `confirm`. Бывшему исполнителю не отдаётся
+    otherWork:
+      type: [string, 'null']
+      description: Что сделано вместо указанного в заявке. Такой отчёт при принятии заявку не закрывает
+    photos:
+      type: array
+      items: { $ref: '#/TaskReportPhoto' }
+    photosExpected: { type: integer }
+    photosUploaded: { type: integer }
+    performedAt: { type: string, format: date-time }
+    composedAt: { type: string, format: date-time }
+    sentAt: { type: string, format: date-time }
+    receivedAt: { type: string, format: date-time }
+    clockSkewSeconds:
+      type: integer
+      description: На сколько часы сервера впереди часов телефона при отправке
+    timeline:
+      type: array
+      description: В общем списке `GET /task-reports` не отдаётся, как и `currentWorkStarted`
+      items: { $ref: '#/TaskReportEvent' }
+    currentWorkStarted:
+      type: boolean
+      description: Нынешний исполнитель уже приступил — при принятии нужно решение `currentWork`
+    opinion:
+      type: [string, 'null']
+      description: Заключение мастера
+    opinionByName: { type: [string, 'null'] }
+    opinionAt: { type: [string, 'null'], format: date-time }
+    decidedByName: { type: [string, 'null'] }
+    decidedAt: { type: [string, 'null'], format: date-time }
+    decisionNote:
+      type: [string, 'null']
+      description: Почему не принят
+    allowed:
+      type: array
+      description: Что сейчас может сделать вошедший
+      items:
+        type: string
+        enum: [upload, confirm, correct, take_over, opinion, accept, reject]
+TaskReportList:
+  type: object
+  required: [items, total]
+  properties:
+    items:
+      type: array
+      items: { $ref: '#/TaskReport' }
+    total: { type: integer }
+TaskReportConfirm:
+  type: object
+  required: [contentStamp]
+  properties:
+    contentStamp:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: Из отчёта, который видел работник. Заявку успели изменить ещё раз — 409 `task_changed_again`
+    otherWork:
+      type: string
+      minLength: 3
+      maxLength: 2000
+      description: «Сделал другое» — что именно. Без него — «Сделал эту работу»
+TaskReportAccept:
+  type: object
+  properties:
+    currentWork:
+      type: string
+      enum: [close, continue]
+      description: |
+        Что с работой нынешнего исполнителя, если он уже приступил: закрыть заявку этим отчётом или продолжать.
+        Не указано, а исполнитель приступил — 409 `current_work_decision_required`
+TaskReportText:
+  type: object
+  required: [text]
+  properties:
+    text: { type: string, minLength: 3, maxLength: 1000 }
+TaskReportReject:
+  type: object
+  required: [reason]
+  properties:
+    reason: { type: string, minLength: 3, maxLength: 500 }
