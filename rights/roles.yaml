@@ -15,6 +15,7 @@
     - { permission: tasks.view, scope: org }
     - { permission: tasks.create, scope: org }
     - { permission: tasks.assign, scope: org }
+    - { permission: tasks.handover, scope: org }
     - { permission: tasks.resolve, scope: org }
     - { permission: tasks.cancel, scope: org }
     - { permission: people.view, scope: org }
@@ -40,6 +41,7 @@
     - { permission: tasks.view, scope: service }
     - { permission: tasks.create, scope: service }
     - { permission: tasks.assign, scope: service }
+    - { permission: tasks.handover, scope: service }
     - { permission: tasks.confirm, scope: service }
     - { permission: tasks.resolve, scope: service }
     - { permission: tasks.cancel, scope: service }

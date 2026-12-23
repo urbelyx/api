@@ -13,6 +13,9 @@
 - code: tasks.assign
   title: Назначать и переназначать исполнителя
   scopes: [service, org]
+- code: tasks.handover
+  title: Передавать задачи между службами (service — просить и отвечать за свою службу, org — решать споры)
+  scopes: [service, org]
 - code: tasks.complete
   title: Отмечать выполнение с фото
   scopes: [own, service]

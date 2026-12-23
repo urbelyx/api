@@ -15,6 +15,7 @@
     - tasks.view
     - tasks.create
     - tasks.assign
+    - tasks.handover
     - tasks.confirm
     - tasks.resolve
     - tasks.cancel
