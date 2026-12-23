@@ -74,10 +74,13 @@ PartnerList:
         $ref: '#/Partner'
 AgreementInput:
   type: object
-  required: [partnerId, performer, houses, basis, validFrom]
+  required: [performer, houses, basis, validFrom]
   properties:
     partnerId:
-      $ref: common.yaml#/Id
+      description: Чьи дома; при `performer=partner` — кто работает. Пусто — наша организация, наша служба на своих домах (нужны `performer=us` и `serviceId`, дома `own` или `listed`)
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
     performer:
       type: string
       enum: [us, partner]
@@ -117,8 +120,11 @@ Agreement:
     id:
       $ref: common.yaml#/Id
     partnerId:
-      $ref: common.yaml#/Id
-    partnerTitle: { type: string }
+      description: Пусто — наша организация
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    partnerTitle: { type: [string, 'null'] }
     performer: { type: string, enum: [us, partner] }
     serviceId:
       oneOf:
