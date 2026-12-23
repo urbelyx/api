@@ -4,14 +4,16 @@ SignalKind:
     emergency — авария или признак опасности; overdue — срок прошёл; not_taken — не взяли в работу вовремя;
     unclassified — тема или участок не распознаны; review — ждёт приёмки; not_accepted — никто из предложенных
     не принял; needs_manual — распределить можно только вручную; report_confirm — работнику нужно подтвердить отчёт;
-    report_review — отчёт ждёт решения ответственного
-  enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review]
+    report_review — отчёт ждёт решения ответственного; transfer_request — другая служба просит принять заявку;
+    transfer_dispute — служба не приняла передачу, решает диспетчер
+  enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review, transfer_request, transfer_dispute]
 HazardKind:
   type: string
   description: |
     gas — газ, carbon_monoxide — угарный газ, trapped — человек не может выйти, medical — человеку плохо, fire — огонь или дым,
-    electric_water — вода у электричества, burst — прорыв горячей воды, explosion — взрыв, lift_trapped — застряли в лифте
-  enum: [gas, carbon_monoxide, trapped, medical, fire, electric_water, burst, explosion, lift_trapped]
+    electric_water — вода у электричества, burst — прорыв горячей воды, explosion — взрыв, lift_trapped — застряли в лифте,
+    reported — житель сам ответил, что есть опасность
+  enum: [gas, carbon_monoxide, trapped, medical, fire, electric_water, burst, explosion, lift_trapped, reported]
 PersonRef:
   type: object
   required: [id, name]
@@ -259,6 +261,7 @@ SignalRules:
   additionalProperties: false
   description: Порядок и сроки сигналов организации. Меняется целиком
   required: [emergency, overdue, notTaken, unclassified, review, reviewEmergency, notAccepted, needsManual, reportConfirm, reportReview,
+    transferRequest, transferDispute,
     reviewDigestHours, reviewEmergencyDigestHours, digestAt, workHours]
   properties:
     emergency: { $ref: '#/SignalRule' }
@@ -271,6 +274,8 @@ SignalRules:
     needsManual: { $ref: '#/SignalRule' }
     reportConfirm: { $ref: '#/SignalRule' }
     reportReview: { $ref: '#/SignalRule' }
+    transferRequest: { $ref: '#/SignalRule' }
+    transferDispute: { $ref: '#/SignalRule' }
     reviewDigestHours:
       type: integer
       minimum: 1
