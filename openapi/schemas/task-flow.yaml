@@ -66,8 +66,8 @@ TaskHistoryItem:
       description: |
         created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
         note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
-        handover_request (попросили другую службу), handover_decline (служба отказалась), handover_dispute (решает
-        диспетчер), handover_withdraw (просьбу отозвали), handover_keep (диспетчер оставил у прежней службы),
+        handover_request (попросили другую службу), handover_decline (служба отказалась), handover_dispute (нет ответа
+        в срок, решает диспетчер), handover_withdraw (просьбу отозвали), handover_keep (диспетчер оставил у прежней службы),
         handover_close (просьба закрыта вместе с задачей); принятая передача — transfer
     actorId:
       oneOf:
