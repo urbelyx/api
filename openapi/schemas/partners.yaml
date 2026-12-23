@@ -83,7 +83,7 @@ AgreementInput:
       enum: [us, partner]
       description: Кто делает работу — наша служба или партнёр
     serviceId:
-      description: Наша служба, обязательна при `performer=us`; при `partner` не указывается
+      description: При `us` — наша служба; пусто — участок из карточки дома, а если его нет, служба, которой передала внешняя система. При `partner` не указывается
       oneOf:
         - $ref: common.yaml#/Id
         - type: 'null'
