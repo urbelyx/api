@@ -1,0 +1,241 @@
+# Передача задачи между службами: просьба, ответ принимающей службы, решение диспетчера.
+request:
+  post:
+    operationId: requestHandover
+    summary: "Попросить другую службу принять задачу"
+    description: |
+      Просит начальник службы задачи или его заместитель. До принятия задача, исполнитель и срок не меняются.
+      Сразу к диспетчеру (`dispute`) уходит, если отвечать в той службе некому или по задаче уже была передача.
+      При «возможной аварии» диспетчер узнаёт сразу. 409: `handover_open` — уже есть открытая передача,
+      `same_service`, `bad_status`, `quiet_task`, `stale_version`.
+    tags: [tasks]
+    x-permission: tasks.handover
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/handovers.yaml#/HandoverRequest
+    responses:
+      '201':
+        description: Передача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/handovers.yaml#/Handover
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+list:
+  get:
+    operationId: listHandovers
+    summary: "Передачи между службами"
+    description: |
+      Диспетчер и директор видят все, начальник, заместитель и мастер — от своей службы и к ней.
+      Открытые — сначала споры и те, у кого раньше срок ответа; завершённые — новые сверху.
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - name: open
+        in: query
+        description: true (по умолчанию) — только открытые, false — только завершённые
+        schema:
+          type: boolean
+          default: true
+      - name: taskId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          maxLength: 200
+    responses:
+      '200':
+        description: Список
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/handovers.yaml#/HandoverList
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+accept:
+  post:
+    operationId: acceptHandover
+    summary: "Принять задачу в свою службу"
+    description: |
+      Начальник принимающей службы или его заместитель. Задача переходит в службу, прежний исполнитель снимается,
+      доставка — по порядку службы. Срок исполнения прежний. 409 `handover_closed` — на передачу уже ответили.
+    tags: [tasks]
+    x-permission: tasks.handover
+    parameters:
+      - name: handoverId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Передача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/handovers.yaml#/Handover
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+decline:
+  post:
+    operationId: declineHandover
+    summary: "Отказаться принять задачу"
+    description: |
+      Причина обязательна. Спор сразу уходит диспетчеру, задача остаётся у прежней службы.
+    tags: [tasks]
+    x-permission: tasks.handover
+    parameters:
+      - name: handoverId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/handovers.yaml#/HandoverDecline
+    responses:
+      '200':
+        description: Передача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/handovers.yaml#/Handover
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+withdraw:
+  post:
+    operationId: withdrawHandover
+    summary: "Отозвать просьбу"
+    description: |
+      Начальник службы, которая просила, или его заместитель; только пока ждут ответа (`waiting`).
+    tags: [tasks]
+    x-permission: tasks.handover
+    parameters:
+      - name: handoverId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Передача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/handovers.yaml#/Handover
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+settle:
+  post:
+    operationId: settleHandover
+    summary: "Решить, какая служба делает"
+    description: |
+      Диспетчер (охват org), пока передача открыта. Решение подтверждать не нужно. Выбрана прежняя служба —
+      задача остаётся как была.
+    tags: [tasks]
+    x-permission: tasks.handover
+    parameters:
+      - name: handoverId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/handovers.yaml#/HandoverSettle
+    responses:
+      '200':
+        description: Передача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/handovers.yaml#/Handover
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
