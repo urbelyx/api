@@ -60,7 +60,7 @@ HouseStanding:
       description: Решения о принадлежности, новые сверху
       items:
         $ref: '#/HouseOwnerRecord'
-HandoverInput:
+ReferralInput:
   type: object
   required: [kind, partnerId]
   properties:
@@ -72,7 +72,7 @@ HandoverInput:
     note: { type: string, maxLength: 2000 }
     expectedVersion:
       $ref: task-flow.yaml#/ExpectedVersion
-Handover:
+Referral:
   type: object
   description: Кому отдано обращение. Телефон — такой, какой дали жителю в тот момент
   required: [kind, partnerId, partnerTitle, phone, hours, acceptedBy, acceptedAt, note, at, byName]

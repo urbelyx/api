@@ -109,13 +109,13 @@ AgreementInput:
       items:
         $ref: common.yaml#/Id
     emergencyOnly: { type: boolean, default: false, description: Только аварии — обычные заявки по ней не идут }
-    handoverAllowed: { type: boolean, default: false, description: Партнёр принимает обращения от нас. Только при `performer=partner` }
+    referralAllowed: { type: boolean, default: false, description: Партнёр принимает обращения от нас. Только при `performer=partner` }
     basis: { type: string, minLength: 1, maxLength: 500, description: 'Основание: договор, письмо, устная договорённость с кем и когда' }
     validFrom: { type: string, format: date }
     validTo: { type: [string, 'null'], format: date, description: Последний день действия; пусто — без срока }
 Agreement:
   type: object
-  required: [id, partnerId, partnerTitle, performer, serviceId, houses, houseIds, workTypeIds, emergencyOnly, handoverAllowed, basis, validFrom, validTo]
+  required: [id, partnerId, partnerTitle, performer, serviceId, houses, houseIds, workTypeIds, emergencyOnly, referralAllowed, basis, validFrom, validTo]
   properties:
     id:
       $ref: common.yaml#/Id
@@ -140,7 +140,7 @@ Agreement:
       items:
         $ref: common.yaml#/Id
     emergencyOnly: { type: boolean }
-    handoverAllowed: { type: boolean }
+    referralAllowed: { type: boolean }
     basis: { type: string }
     validFrom: { type: string, format: date }
     validTo: { type: [string, 'null'], format: date }

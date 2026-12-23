@@ -218,9 +218,9 @@ Task:
         - $ref: task-flow.yaml#/TaskResolutionKind
         - type: 'null'
       description: Как закрыта без выезда (`POST /tasks/{id}/resolve`); пусто — обычным порядком
-    handover:
+    referral:
       oneOf:
-        - $ref: house-standing.yaml#/Handover
+        - $ref: house-standing.yaml#/Referral
         - type: 'null'
       description: Чьи контакты дали или кому передали; есть только при `contacts_given` и `passed_to_partner`
     externalRoute:

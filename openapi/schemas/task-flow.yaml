@@ -13,7 +13,7 @@ TaskResolutionKind:
   description: |
     consultation — консультация, работа не нужна; solved_by_phone — решено по телефону.
     contacts_given — жителю дали контакты его организации; passed_to_partner — обращение приняла другая организация
-    (оба — только через `POST /tasks/{id}/handover`, выполненным ремонтом не считаются).
+    (оба — только через `POST /tasks/{id}/referral`, выполненным ремонтом не считаются).
     Передано аварийной или электрикам устно — это не закрытие, а передача (`transfer`)
   enum: [consultation, solved_by_phone, contacts_given, passed_to_partner]
 TaskResolve:
@@ -67,7 +67,7 @@ TaskHistoryItem:
     action:
       type: string
       description: |
-        created, assign, take, start, complete, confirm, return, resolve, handover, transfer, cancel, classify, escalate,
+        created, assign, take, start, complete, confirm, return, resolve, referral, transfer, cancel, classify, escalate,
         note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
     actorId:
       oneOf:

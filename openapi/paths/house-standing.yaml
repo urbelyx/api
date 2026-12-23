@@ -76,9 +76,9 @@ owner:
         $ref: ../responses.yaml#/Conflict
       default:
         $ref: ../responses.yaml#/Error
-handover:
+referral:
   post:
-    operationId: handOverTask
+    operationId: referTask
     summary: "Дать контакты или передать другой организации"
     description: |
       Закрывает задачу без нашего ремонта, результат — `contacts_given` или `passed_to_partner`. Из статусов new и assigned.
@@ -96,7 +96,7 @@ handover:
       content:
         application/json:
           schema:
-            $ref: ../schemas/house-standing.yaml#/HandoverInput
+            $ref: ../schemas/house-standing.yaml#/ReferralInput
     responses:
       '200':
         description: Задача закрыта
