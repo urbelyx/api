@@ -65,15 +65,17 @@ TaskReportState:
   description: |
     `uploading` — пришли не все фото; `awaiting_worker` — содержание заявки изменилось, ждём подтверждения работника;
     `awaiting_review` — ждёт решения ответственного; `accepted` — принят; `rejected` — не принят, автор может прислать
-    исправленный; `submitted` — ушёл как обычный отчёт, заявка выполнена; `replaced` — автор прислал другую версию.
-  enum: [uploading, awaiting_worker, awaiting_review, accepted, rejected, submitted, replaced]
+    исправленный; `submitted` — ушёл как обычный отчёт, заявка выполнена; `replaced` — автор прислал другую версию;
+    `recheck` — автора отключили, назначена повторная проверка другим исполнителем: отчёт и фото сохранены.
+  enum: [uploading, awaiting_worker, awaiting_review, accepted, rejected, submitted, replaced, recheck]
 TaskReportHold:
   type: string
   description: |
     Почему отчёт удержан: содержание изменилось (`content_changed`), работник сделал другое (`other_work`),
     заявка у другого исполнителя (`reassigned`), в другой службе (`transferred`), отменена (`cancelled`),
-    закрыта (`closed`), уже отмечена выполненной (`already_done`)
-  enum: [content_changed, other_work, reassigned, transferred, cancelled, closed, already_done]
+    закрыта (`closed`), уже отмечена выполненной (`already_done`),
+    автора отключили, пока отчёт отправлялся или ждал его (`author_off`)
+  enum: [content_changed, other_work, reassigned, transferred, cancelled, closed, already_done, author_off]
 TaskReportChange:
   type: object
   required: [field, from, to]
@@ -176,13 +178,19 @@ TaskReport:
     decidedAt: { type: [string, 'null'], format: date-time }
     decisionNote:
       type: [string, 'null']
-      description: Почему не принят
+      description: Почему не принят или что проверить повторно
+    authorOffAt:
+      type: [string, 'null']
+      format: date-time
+      description: |
+        Когда автора отключили после получения отчёта и до решения. Такой отчёт сам не проводится. Дошли не все фото
+        (`photosUploaded` меньше `photosExpected`) — отчёт неполный, решение по нему всё равно принимает ответственный.
     allowed:
       type: array
       description: Что сейчас может сделать вошедший. `correct` — только у последней версии отклонённого отчёта
       items:
         type: string
-        enum: [upload, confirm, correct, take_over, opinion, accept, reject]
+        enum: [upload, confirm, correct, take_over, opinion, accept, reject, recheck]
 TaskReportList:
   type: object
   required: [items, total]
@@ -219,6 +227,16 @@ TaskReportText:
   required: [text]
   properties:
     text: { type: string, minLength: 3, maxLength: 1000 }
+TaskReportRecheck:
+  type: object
+  required: [assigneeId]
+  properties:
+    assigneeId:
+      $ref: common.yaml#/Id
+    note:
+      type: string
+      maxLength: 500
+      description: Что проверить. Попадает в записи к задаче
 TaskReportReject:
   type: object
   required: [reason]

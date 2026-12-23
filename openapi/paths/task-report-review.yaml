@@ -69,7 +69,8 @@ accept:
     summary: "Принять отчёт"
     description: |
       Только тот, кому поручена приёмка в службе, где задача сейчас. Свой отчёт и отчёт по задаче, где решающий сам
-      исполнитель, принять нельзя (403 `own_work`). Пришли не все фото — 409 `photos_incomplete`.
+      исполнитель, принять нельзя (403 `own_work`). Пришли не все фото — 409 `photos_incomplete`,
+      кроме отчёта отключённого сотрудника (`authorOffAt`).
       Открытая задача закрывается этим отчётом, кроме двух случаев: работник сделал другое — задача остаётся как есть;
       нынешний исполнитель приступил — решает поле `currentWork`. Отменённая и закрытая задача статус не меняет.
     tags: [tasks]
@@ -119,6 +120,44 @@ reject:
         application/json:
           schema:
             $ref: ../schemas/task-reports.yaml#/TaskReportReject
+    responses:
+      '200':
+        description: Отчёт после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+recheck:
+  post:
+    operationId: recheckReport
+    summary: "Назначить повторную проверку"
+    description: |
+      Только по отчёту сотрудника, которого отключили (`authorOffAt`), иначе 409 `author_working`. Назначает тот, кому
+      поручена приёмка, или диспетчер. Диспетчер отчёт не принимает и не отклоняет. Задача переходит названному
+      исполнителю службы и дальше идёт обычным порядком; отчёт и фото остаются.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-reports.yaml#/TaskReportRecheck
     responses:
       '200':
         description: Отчёт после действия
