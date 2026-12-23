@@ -28,9 +28,33 @@ HouseOwnerRecord:
     validTo: { type: [string, 'null'], format: date-time }
     basis: { type: string }
     createdByName: { type: [string, 'null'] }
+HouseRecord:
+  type: object
+  required: [address, role, live, partner]
+  properties:
+    address: { type: string, description: "Адрес, как он записан в учётной системе" }
+    role:
+      type: string
+      enum: [own, other, service]
+      description: own — наш раздел; other — другой организации; service — раздел, который о принадлежности дома не говорит
+    live: { type: boolean, description: Запись действует — используется и есть открытые счета }
+    partner:
+      description: Организация из справочника, чей это раздел; пусто — в справочнике её нет
+      oneOf:
+        - type: object
+          required: [id, title, kinds]
+          properties:
+            id:
+              $ref: common.yaml#/Id
+            title: { type: string }
+            kinds:
+              type: array
+              items:
+                $ref: partners.yaml#/PartnerKind
+        - type: 'null'
 HouseStanding:
   type: object
-  required: [kind, source, serviceId, partner, serving, history]
+  required: [kind, source, serviceId, partner, serving, records, history]
   properties:
     kind:
       type: string
@@ -55,6 +79,11 @@ HouseStanding:
       description: Действующие сегодня договорённости по этому дому (и виду работ из запроса)
       items:
         $ref: partners.yaml#/Agreement
+    records:
+      type: array
+      description: Все записи учётной системы по этому адресу без изменений, действующие первыми. Несколько организаций у дома — не противоречие
+      items:
+        $ref: '#/HouseRecord'
     history:
       type: array
       description: Решения о принадлежности, новые сверху
