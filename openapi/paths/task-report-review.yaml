@@ -6,7 +6,7 @@ takeOver:
     description: |
       Мастер или начальник службы, когда работник не отвечает.
     tags: [tasks]
-    x-permission: tasks.confirm
+    x-permission: tasks.assign
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/ReportId
       - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
@@ -34,7 +34,7 @@ opinion:
     description: |
       Решения не принимает и задачу не закрывает.
     tags: [tasks]
-    x-permission: tasks.confirm
+    x-permission: tasks.assign
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/ReportId
       - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey

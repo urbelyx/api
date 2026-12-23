@@ -23,6 +23,12 @@ WorkTypeId:
   required: true
   schema:
     $ref: schemas/common.yaml#/Id
+SignalId:
+  name: signalId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
 TaskId:
   name: taskId
   in: path

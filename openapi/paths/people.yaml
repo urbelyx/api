@@ -30,8 +30,11 @@ people:
   post:
     operationId: createPerson
     summary: "Добавить сотрудника"
+    description: |
+      Роли с пометкой `privileged` (администратор, директор, ответственный за сотрудников, подключения)
+      даёт только тот, у кого есть `people.privileged`, иначе 403 `privileged_role`.
     tags: [people]
-    x-permission: people.manage
+    x-permission: people.appoint
     requestBody:
       required: true
       content:
@@ -81,6 +84,11 @@ person:
   patch:
     operationId: updatePerson
     summary: "Изменить сотрудника: роли, службы, активность"
+    description: |
+      Имя и телефон — `people.manage`. Менять роли, службы и активность может только `people.appoint`
+      и обязательно с основанием (`reason`), иначе 400 `reason_required`. Себе их не меняет никто: 403 `own_rights`.
+      Роли с пометкой `privileged` и сотрудников с ними ведёт только `people.privileged`:
+      403 `privileged_role` и `privileged_person`. В журнал пишутся значения до и после.
     tags: [people]
     x-permission: people.manage
     parameters:
