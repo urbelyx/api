@@ -1,0 +1,181 @@
+# Сигналы сотрудникам: авария, просрочка, неизвестная тема, приёмка. Доставка и принятие — разные вещи.
+signals:
+  get:
+    operationId: listSignals
+    summary: "Сигналы"
+    description: |
+      Открытые сигналы (или недавно закончившиеся — `state=ended`, не больше 100, новые сверху).
+      `mine` (по умолчанию) — где сотрудник получатель или уже принял; `all` — все по его праву на просмотр задач.
+      Сигнал не расширяет права: адрес есть только у задачи, которую сотрудник и так видит.
+    tags: [signals]
+    x-permission: tasks.view
+    parameters:
+      - name: scope
+        in: query
+        schema:
+          type: string
+          enum: [mine, all]
+          default: mine
+      - name: state
+        in: query
+        schema:
+          type: string
+          enum: [open, ended]
+          default: open
+      - name: taskId
+        in: query
+        description: Только по этой задаче
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Ответ
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/SignalList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+digest:
+  get:
+    operationId: getSignalDigest
+    summary: "Сводка для директора"
+    description: |
+      То же, что приходит директору раз в сутки, но на текущий момент: просроченные задачи, работы, которые ждут приёмки
+      дольше срока, и сигналы, которые никто не принял. Нужен просмотр задач по всей организации, иначе 403.
+    tags: [signals]
+    x-permission: tasks.view
+    responses:
+      '200':
+        description: Ответ
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/SignalDigest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+accept:
+  post:
+    operationId: acceptSignal
+    summary: "Принять сигнал"
+    description: |
+      «Вижу и занимаюсь». Повторы остальным прекращаются. Принять может получатель сигнала или тот, кто вправе назначать
+      в службе задачи. Если за время контроля ничего не сдвинулось, сигнал снова открывается и идёт выше. У сигнала о
+      неизвестной теме это же означает «взять на разбор». Уже принят другим — 409 `already_accepted`, закончился — 409 `signal_ended`.
+    tags: [signals]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/SignalId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Сигнал принят
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/Signal
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+release:
+  post:
+    operationId: releaseSignal
+    summary: "Передать дальше"
+    description: |
+      Отказаться от принятого сигнала (конец смены, не могу заняться). Сигнал открывается заново и идёт нынешним
+      дежурным и ответственным. Может принявший или тот, кто вправе назначать в службе задачи.
+      Когда смена принявшего кончилась или его отметили отсутствующим, ядро делает это само.
+    tags: [signals]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/SignalId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Сигнал снова открыт
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/Signal
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+confirm:
+  post:
+    operationId: confirmEmergency
+    summary: "Подтвердить аварию"
+    description: |
+      Только для вида emergency. После подтверждения новые обращения с тем же видом работ по этому дому присоединяются без
+      новых уведомлений; каждое остаётся своей задачей. Тот, кто подтвердил, считается принявшим, если сигнал ещё никто не принял.
+    tags: [signals]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/SignalId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Авария подтверждена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/Signal
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+dismiss:
+  post:
+    operationId: dismissEmergency
+    summary: "Это не авария"
+    description: |
+      Только для вида emergency. Снимает с задач пометку аварии, сигнал заканчивается. Задачи остаются и идут обычным порядком.
+    tags: [signals]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/SignalId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Пометка снята
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/Signal
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

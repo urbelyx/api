@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.34.0
+  version: 0.37.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -36,6 +36,9 @@ tags:
     description: Виды работ и их сроки
   - name: tasks
     description: Единая задача
+  - name: signals
+    description: |
+      Сигналы сотрудникам: кому, когда, кто принял. Открывает и закрывает их ядро; порядок и сроки — настройка `signalRules`
   - name: settings
     description: Настройки организации
   - name: houses
@@ -148,6 +151,14 @@ paths:
   /tasks/{taskId}/complete: { $ref: 'paths/task-actions.yaml#/complete' }
   /tasks/{taskId}/confirm: { $ref: 'paths/task-actions.yaml#/confirm' }
   /tasks/{taskId}/classify: { $ref: 'paths/task-actions.yaml#/classify' }
+  /tasks/{taskId}/triage: { $ref: 'paths/task-triage.yaml#/triage' }
+  /tasks/{taskId}/triage/release: { $ref: 'paths/task-triage.yaml#/release' }
+  /signals: { $ref: 'paths/signals.yaml#/signals' }
+  /signals/digest: { $ref: 'paths/signals.yaml#/digest' }
+  /signals/{signalId}/accept: { $ref: 'paths/signals.yaml#/accept' }
+  /signals/{signalId}/release: { $ref: 'paths/signals.yaml#/release' }
+  /signals/{signalId}/confirm: { $ref: 'paths/signals.yaml#/confirm' }
+  /signals/{signalId}/dismiss: { $ref: 'paths/signals.yaml#/dismiss' }
   /tasks/{taskId}/cancel: { $ref: 'paths/task-actions.yaml#/cancel' }
   /integration/units: { $ref: 'paths/integration.yaml#/units' }
   /integration/houses: { $ref: 'paths/integration.yaml#/houses' }
@@ -215,6 +226,7 @@ components:
     ShiftId: { $ref: 'parameters.yaml#/ShiftId' }
     WorkTypeId: { $ref: 'parameters.yaml#/WorkTypeId' }
     TaskId: { $ref: 'parameters.yaml#/TaskId' }
+    SignalId: { $ref: 'parameters.yaml#/SignalId' }
     LoginRequestId: { $ref: 'parameters.yaml#/LoginRequestId' }
     DeviceId: { $ref: 'parameters.yaml#/DeviceId' }
     DeviceStateFilter: { $ref: 'parameters.yaml#/DeviceStateFilter' }

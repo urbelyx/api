@@ -232,6 +232,34 @@ Task:
         - string
         - 'null'
       description: Почему последний раз передали в другую службу
+    hazard:
+      oneOf:
+        - $ref: signals.yaml#/HazardKind
+        - type: 'null'
+      description: Признак опасности в тексте обращения. По нему идёт аварийный сигнал, даже если тема не распознана
+    emergencyConfirmed:
+      type: boolean
+      description: Аварию подтвердил человек (`POST /signals/{id}/confirm`)
+    originalText:
+      type: [string, 'null']
+      description: Текст обращения, каким он пришёл; правка описания его не меняет. У задач до версии 0.37.0 пусто
+    originalTopic:
+      type: [string, 'null']
+      description: Тема, какой она пришла (до указания вида работ)
+    triage:
+      oneOf:
+        - $ref: signals.yaml#/Triage
+        - type: 'null'
+      description: Кто сейчас разбирает задачу с нераспознанной темой
+    doneAt:
+      type: [string, 'null']
+      format: date-time
+      description: Когда ядро приняло отметку «выполнено»; от этого времени считается ожидание приёмки. Возврат на доработку очищает
+    review:
+      oneOf:
+        - $ref: signals.yaml#/ReviewState
+        - type: 'null'
+      description: Ожидание приёмки; есть только у выполненной задачи
     createdAt:
       type: string
       format: date-time
@@ -256,44 +284,3 @@ TaskPage:
       type: integer
       minimum: 0
       description: Сколько всего задач по этим отборам
-TaskAssign:
-  type: object
-  required: [assigneeId]
-  properties:
-    assigneeId:
-      $ref: common.yaml#/Id
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
-TaskComplete:
-  type: object
-  properties:
-    note:
-      type: string
-      maxLength: 2000
-      description: Что сделано. Фото — отдельным запросом `POST /tasks/{taskId}/photos` до отметки. Каждая отметка сохраняется отдельной записью (`GET /tasks/{taskId}/notes`)
-    fieldResult:
-      $ref: power.yaml#/FieldResult
-      description: Для задач по электроэнергии обязателен
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
-TaskCancel:
-  type: object
-  required: [reason]
-  properties:
-    reason:
-      type: string
-      minLength: 1
-      maxLength: 500
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
-TaskClassify:
-  type: object
-  required: [workTypeId]
-  properties:
-    workTypeId:
-      $ref: common.yaml#/Id
-    serviceId:
-      $ref: common.yaml#/Id
-      description: Если не указана — служба вида работ, иначе служба по умолчанию
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
