@@ -191,6 +191,7 @@ paths:
   /signals/{signalId}/release: { $ref: 'paths/signals.yaml#/release' }
   /signals/{signalId}/confirm: { $ref: 'paths/signals.yaml#/confirm' }
   /signals/{signalId}/dismiss: { $ref: 'paths/signals.yaml#/dismiss' }
+  /signals/{signalId}/resolve: { $ref: 'paths/signals.yaml#/resolve' }
   /tasks/{taskId}/cancel: { $ref: 'paths/task-actions.yaml#/cancel' }
   /integration/units: { $ref: 'paths/integration.yaml#/units' }
   /integration/houses: { $ref: 'paths/integration.yaml#/houses' }

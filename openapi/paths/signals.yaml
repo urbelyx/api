@@ -162,9 +162,51 @@ dismiss:
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/SignalId
       - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/EmergencyEnd
     responses:
       '200':
         description: Пометка снята
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/Signal
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+resolve:
+  post:
+    operationId: resolveEmergency
+    summary: "Авария устранена"
+    description: |
+      Только для вида emergency. Человек решил, что опасности больше нет: сигнал всей группы обращений заканчивается.
+      Заявки остаются, пометка опасности на них — история; ремонт может продолжаться. Новая опасность откроет новый сигнал.
+      Пока авария не устранена и не снята (`dismiss`), работу по заявке принять нельзя — 409 `emergency_active`.
+    tags: [signals]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/SignalId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/EmergencyEnd
+    responses:
+      '200':
+        description: Авария закончена
         content:
           application/json:
             schema:
