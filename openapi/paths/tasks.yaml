@@ -64,6 +64,16 @@ tasks:
         schema:
           type: string
           format: date-time
+      - name: outageId
+        in: query
+        description: Обращения, связанные с этим отключением
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: outageLink
+        in: query
+        description: check — ждут проверки связи с отключением, linked — связь подтверждена
+        schema:
+          $ref: ../schemas/outages.yaml#/TaskOutageLink
       - name: overdue
         in: query
         description: Только открытые задачи с прошедшим сроком

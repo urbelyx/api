@@ -136,7 +136,8 @@ Task:
         - 'null'
       description: |
         Код причины: unknown_topic — тема не распознана; no_one_on_duty — нет дежурного;
-        no_area — дом не закреплён за участком (или не найден), задача у диспетчера
+        no_area — дом не закреплён за участком (или не найден), задача у диспетчера;
+        outage_check — совпало с действующим отключением, проверить связь; outage_overdue — то же, но срок отключения прошёл
     residentWaiting:
       type: boolean
       default: false
@@ -217,6 +218,11 @@ Task:
         - $ref: task-flow.yaml#/TaskResolutionKind
         - type: 'null'
       description: Как закрыта без выезда (`POST /tasks/{id}/resolve`); пусто — обычным порядком
+    outage:
+      oneOf:
+        - $ref: outages.yaml#/TaskOutage
+        - type: 'null'
+      description: Связь с отключением из реестра
     cancelReason:
       type:
         - string
@@ -284,16 +290,5 @@ TaskCancel:
       type: string
       minLength: 1
       maxLength: 500
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
-TaskClassify:
-  type: object
-  required: [workTypeId]
-  properties:
-    workTypeId:
-      $ref: common.yaml#/Id
-    serviceId:
-      $ref: common.yaml#/Id
-      description: Если не указана — служба вида работ, иначе служба по умолчанию
     expectedVersion:
       $ref: task-flow.yaml#/ExpectedVersion

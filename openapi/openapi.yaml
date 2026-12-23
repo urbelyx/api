@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.36.0
+  version: 0.41.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -42,6 +42,8 @@ tags:
     description: Справочник домов (копия из учётной системы)
   - name: notices
     description: Оповещения жителям по дому (плановые работы, отключения)
+  - name: outages
+    description: Единый реестр отключений воды, тепла, света и газа
   - name: integration
     description: |
       Приём данных от агента подключений (учётная система организации и другие).
@@ -187,6 +189,16 @@ paths:
   /integration/topic-hints/check: { $ref: 'paths/mappings.yaml#/topicHintsCheck' }
   /settings: { $ref: 'paths/settings.yaml#/settings' }
   /notices: { $ref: 'paths/notices.yaml#/notices' }
+  /outages: { $ref: 'paths/outages.yaml#/outages' }
+  /outages/{outageId}: { $ref: 'paths/outages.yaml#/outage' }
+  /outages/{outageId}/places: { $ref: 'paths/outages.yaml#/places' }
+  /outages/{outageId}/confirm: { $ref: 'paths/outage-actions.yaml#/confirm' }
+  /outages/{outageId}/terms: { $ref: 'paths/outage-actions.yaml#/terms' }
+  /outages/{outageId}/restore: { $ref: 'paths/outage-actions.yaml#/restore' }
+  /outages/{outageId}/cancel: { $ref: 'paths/outage-actions.yaml#/cancel' }
+  /outages/{outageId}/history: { $ref: 'paths/outage-actions.yaml#/history' }
+  /outages/{outageId}/tasks: { $ref: 'paths/outage-actions.yaml#/tasks' }
+  /tasks/{taskId}/outage-repair: { $ref: 'paths/outage-actions.yaml#/repair' }
   /houses: { $ref: 'paths/houses.yaml#/houses' }
   /houses/services: { $ref: 'paths/houses.yaml#/houseServices' }
   /channel/events: { $ref: 'paths/channel.yaml#/events' }
@@ -219,6 +231,7 @@ components:
     ShiftId: { $ref: 'parameters.yaml#/ShiftId' }
     WorkTypeId: { $ref: 'parameters.yaml#/WorkTypeId' }
     TaskId: { $ref: 'parameters.yaml#/TaskId' }
+    OutageId: { $ref: 'parameters.yaml#/OutageId' }
     LoginRequestId: { $ref: 'parameters.yaml#/LoginRequestId' }
     DeviceId: { $ref: 'parameters.yaml#/DeviceId' }
     DeviceStateFilter: { $ref: 'parameters.yaml#/DeviceStateFilter' }

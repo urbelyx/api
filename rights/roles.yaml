@@ -21,6 +21,7 @@
     - { permission: services.view, scope: org }
     - { permission: accounts.view, scope: org }
     - { permission: accounts.confirm, scope: org }
+    - { permission: outages.view, scope: org }
 - code: master
   title: Мастер
   # Работу принимает только по поручению (rights/stand-ins.yaml).
@@ -33,6 +34,7 @@
     - { permission: people.view, scope: service }
     - { permission: services.view, scope: service }
     - { permission: duty.manage, scope: service }
+    - { permission: outages.view, scope: service }
 - code: chief
   title: Начальник участка (службы)
   grants:
@@ -50,6 +52,7 @@
     - { permission: people.view, scope: service }
     - { permission: services.view, scope: service }
     - { permission: duty.manage, scope: service }
+    - { permission: outages.view, scope: service }
 - code: director
   title: Директор
   privileged: true
@@ -66,6 +69,7 @@
     - { permission: journal.view, scope: org }
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
+    - { permission: outages.view, scope: org }
 - code: personnel
   title: Ответственный за сотрудников
   privileged: true

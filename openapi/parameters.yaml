@@ -29,6 +29,12 @@ TaskId:
   required: true
   schema:
     $ref: schemas/common.yaml#/Id
+OutageId:
+  name: outageId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
 LoginRequestId:
   name: requestId
   in: path

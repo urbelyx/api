@@ -1,0 +1,245 @@
+# Подтверждение, сроки, восстановление и история отключения.
+confirm:
+  post:
+    operationId: confirmOutage
+    summary: "Подтвердить отключение или его новые места"
+    tags: [outages]
+    x-permission: outages.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutageVersion
+    responses:
+      '200':
+        description: Подтверждено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        description: Такое отключение уже есть (`outage_exists`, список — в `existing`) или запись уже изменили
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/OutageConflict
+      default:
+        $ref: ../responses.yaml#/Error
+terms:
+  post:
+    operationId: changeOutageTerms
+    summary: "Изменить причину или сроки подтверждённого отключения"
+    description: |
+      Прежние значения остаются в истории.
+    tags: [outages]
+    x-permission: outages.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutageTerms
+    responses:
+      '200':
+        description: Изменено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        description: Такое отключение уже есть (`outage_exists`, список — в `existing`) или запись уже изменили
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/OutageConflict
+      default:
+        $ref: ../responses.yaml#/Error
+restore:
+  post:
+    operationId: restoreOutage
+    summary: "Отметить восстановление ресурса"
+    description: |
+      Без `places` — восстановлено везде. С `places` — только там; остальное продолжает действовать.
+      Когда восстановлены все места, отключение завершается. Само по сроку оно не завершается никогда.
+    tags: [outages]
+    x-permission: outages.close
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutageRestore
+    responses:
+      '200':
+        description: Отмечено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+cancel:
+  post:
+    operationId: cancelOutage
+    summary: "Отменить запись"
+    description: |
+      Ошибочная запись или работы не состоялись. Обращения, ждавшие проверки, остаются на проверке у диспетчера.
+    tags: [outages]
+    x-permission: outages.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutageCancel
+    responses:
+      '200':
+        description: Отменено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+history:
+  get:
+    operationId: getOutageHistory
+    summary: "История отключения: кто, когда и что изменил"
+    tags: [outages]
+    x-permission: outages.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    responses:
+      '200':
+        description: История, старые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outage-inputs.yaml#/OutageHistory
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+tasks:
+  post:
+    operationId: linkOutageTasks
+    summary: "Подтвердить связь обращений с отключением"
+    description: |
+      Одно или сразу несколько. Каждое обращение остаётся отдельной записью: закрывается с итогом `outage`,
+      как выполненный ремонт не считается. Неподходящие пропускаются с причиной, остальные проходят.
+      Право проверяется и на каждую задачу. Список — `GET /tasks?outageId=…&outageLink=check`.
+    tags: [outages]
+    x-permission: tasks.resolve
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutageTasksLink
+    responses:
+      '200':
+        description: Итог по каждому обращению
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outage-inputs.yaml#/OutageTasksResult
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+repair:
+  post:
+    operationId: sendOutageTaskToRepair
+    summary: "Направить обращение на ремонт"
+    description: |
+      Обращение не относится к отключению: связь снимается, задача идёт обычным порядком службы.
+      Работает и для обращения, связь которого уже подтвердили.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-flow.yaml#/TaskVersionCheck
+    responses:
+      '200':
+        description: Задача
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

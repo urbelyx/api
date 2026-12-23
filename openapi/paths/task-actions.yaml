@@ -149,7 +149,7 @@ classify:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskClassify
+            $ref: ../schemas/task-flow.yaml#/TaskClassify
     responses:
       '200':
         description: Вид работ указан, срок пересчитан

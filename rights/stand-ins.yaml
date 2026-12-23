@@ -14,7 +14,21 @@
     - people.view
     - services.view
     - duty.manage
+    - outages.view
 - code: acceptance
   title: Мастер, которому поручена приёмка работ
   grants:
     - tasks.confirm
+# Именные полномочия по отключениям: роли их не дают, назначаются человеку на службу или всю организацию.
+- code: outage_register
+  title: Регистрация отключений
+  grants: [outages.view, outages.register]
+- code: outage_confirm
+  title: Подтверждение отключений, их причины и сроков
+  grants: [outages.view, outages.confirm]
+- code: outage_close
+  title: Завершение отключений
+  grants: [outages.view, outages.close]
+- code: notice_publish
+  title: Публикация объявлений жителям
+  grants: [notices.publish]
