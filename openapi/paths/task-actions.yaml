@@ -102,6 +102,9 @@ confirm:
   post:
     operationId: confirmTask
     summary: "Подтвердить выполнение и закрыть"
+    description: |
+      Свою работу принять нельзя при любой должности и любых ролях: если вошедший — исполнитель задачи
+      или сам отметил её выполненной, ответ 403 `own_work`. Вернуть свою работу на доработку можно.
     tags: [tasks]
     x-permission: tasks.confirm
     parameters:
