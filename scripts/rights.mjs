@@ -59,14 +59,21 @@ function checkRoles(roles, byCode) {
   return errors;
 }
 
-export function checkRights(spec, permissions, roles) {
+/** Замещение даёт права в одной службе: право должно существовать и иметь охват service. */
+function checkStandIns(standIns, byCode) {
+  return standIns.flatMap((s) => (s.grants ?? [])
+    .filter((code) => !byCode.get(code)?.scopes.includes('service'))
+    .map((code) => `замещение ${s.code}: права ${code} с охватом service нет`));
+}
+
+export function checkRights(spec, permissions, roles, standIns = []) {
   const byCode = new Map(permissions.map((p) => [p.code, p]));
   const known = new Set(byCode.keys());
   const opErrors = listOperations(spec).flatMap((o) => checkOperation(o, known));
-  return [...checkPermissions(permissions), ...checkRoles(roles, byCode), ...opErrors];
+  return [...checkPermissions(permissions), ...checkRoles(roles, byCode), ...checkStandIns(standIns, byCode), ...opErrors];
 }
 
-export function buildCatalog(spec, permissions, roles) {
+export function buildCatalog(spec, permissions, roles, standIns = []) {
   const operations = listOperations(spec).map(({ path, method, op }) => ({
     operationId: op.operationId,
     method: method.toUpperCase(),
@@ -74,5 +81,5 @@ export function buildCatalog(spec, permissions, roles) {
     permission: op['x-permission'] ?? null,
     public: op['x-public'] === true,
   }));
-  return { contract: spec.info.version, permissions, roles, operations };
+  return { contract: spec.info.version, permissions, roles, standIns, operations };
 }

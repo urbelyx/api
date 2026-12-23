@@ -95,6 +95,8 @@ OrgSettings:
         сотрудник увидит предложение с опозданием
     botHours:
       $ref: '#/BotHours'
+    signalRules:
+      $ref: signals.yaml#/SignalRules
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -147,6 +149,8 @@ OrgSettingsUpdate:
       maximum: 50
     botHours:
       $ref: '#/BotHours'
+    signalRules:
+      $ref: signals.yaml#/SignalRules
 SecondFactorRoles:
   type: array
   uniqueItems: true
