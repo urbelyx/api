@@ -40,7 +40,7 @@ TaskTransfer:
       description: Новая служба (другой ЖЭУ, Аварийная, Электрослужба)
     workTypeId:
       $ref: common.yaml#/Id
-      description: Новый вид работ, если тема другая. Срок тогда считается заново от поступления
+      description: Новый вид работ, если тема другая. Срок исполнения не меняется
     reason:
       type: string
       minLength: 1
@@ -71,6 +71,9 @@ TaskHistoryItem:
         created, assign, take, start, complete, confirm, return, resolve, referral, transfer, cancel, classify, escalate,
         outage_check (совпало с отключением), outage_link (связь подтверждена), outage_repair (направлена на ремонт),
         note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
+        handover_request (попросили другую службу), handover_decline (служба отказалась), handover_dispute (нет ответа
+        в срок, решает диспетчер), handover_withdraw (просьбу отозвали), handover_keep (диспетчер оставил у прежней службы),
+        handover_close (просьба закрыта вместе с задачей); принятая передача — transfer,
         offered (предложили исполнителям), offer_declined (отказ), offers_closed (предложения отозваны),
         dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность),
         report_received, report_held, report_confirmed, report_other_work, report_taken, report_opinion, report_accepted,
@@ -116,7 +119,9 @@ TaskHistoryItem:
         type: string
     reason:
       type: [string, 'null']
-      description: Код причины — для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed
+      description: |
+        Для передачи (transfer, handover_*) — причина словами: передачи, отказа или решения диспетчера.
+        Для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed — код причины
     until:
       type: [string, 'null']
       format: date-time

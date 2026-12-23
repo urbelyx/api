@@ -2,7 +2,8 @@
 OrgSettings:
   type: object
   required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAi, residentAccounts, meterReminders, readingsExport,
-    taskOffers, houseChats, houseChatReporters, houseChatHazardReporters, houseChatWindowMinutes, houseChatDailyTasks]
+    houseChats, houseChatReporters, houseChatHazardReporters, houseChatWindowMinutes, houseChatDailyTasks,
+    handoverMinutes, handoverEmergencyMinutes, taskOffers]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -85,6 +86,18 @@ OrgSettings:
       maximum: 50
       default: 3
       description: Не больше стольких задач из одного чата в сутки; опасные проблемы — вдвое больше, чтобы лимит не скрыл аварию
+    handoverMinutes:
+      type: integer
+      minimum: 5
+      maximum: 1440
+      default: 30
+      description: Сколько ждать ответа службы на передачу задачи; потом решает диспетчер
+    handoverEmergencyMinutes:
+      type: integer
+      minimum: 1
+      maximum: 240
+      default: 10
+      description: То же при «возможной аварии»
     taskOffers:
       type: boolean
       default: false
@@ -147,6 +160,14 @@ OrgSettingsUpdate:
       type: integer
       minimum: 1
       maximum: 50
+    handoverMinutes:
+      type: integer
+      minimum: 5
+      maximum: 1440
+    handoverEmergencyMinutes:
+      type: integer
+      minimum: 1
+      maximum: 240
     botHours:
       $ref: '#/BotHours'
     signalRules:

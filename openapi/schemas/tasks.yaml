@@ -134,6 +134,8 @@ Task:
         foreign_house — дом другой организации; house_unclear — неясно, чей дом, решает диспетчер;
         outage_check — совпало с действующим отключением, проверить связь; outage_overdue — то же, но срок отключения прошёл;
         при подборе исполнителя — причина из `DispatchReason` (например, no_specialty, not_accepted)
+    handover:
+      $ref: handovers.yaml#/TaskHandoverOrNull
     dispatch:
       oneOf:
         - $ref: offers.yaml#/Dispatch
