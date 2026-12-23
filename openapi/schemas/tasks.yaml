@@ -83,17 +83,13 @@ Task:
         Растёт при каждом изменении задачи. Передайте его в действии как `expectedVersion` —
         если задачу уже изменил другой, ядро ответит 409 `stale_version`, ничего не меняя
     workTypeTitle:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Название вида работ
     serviceName:
       type: string
       description: Название службы
     assigneeName:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Имя исполнителя
     orgId:
       $ref: common.yaml#/Id
@@ -131,13 +127,22 @@ Task:
       type: boolean
       description: Программа не смогла решить сама (например, нет дежурного) — нужен человек
     attentionReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: |
         Код причины: unknown_topic — тема не распознана; no_one_on_duty — нет дежурного;
-        no_area — дом не закреплён за участком (или не найден), задача у диспетчера;
-        foreign_house — дом другой организации; house_unclear — неясно, чей дом, решает диспетчер
+        no_area — наш дом без участка (или дом не найден): ЖЭУ определяет диспетчер;
+        foreign_house — дом другой организации; house_unclear — неясно, чей дом, решает диспетчер;
+        при подборе исполнителя — причина из `DispatchReason` (например, no_specialty, not_accepted)
+    dispatch:
+      oneOf:
+        - $ref: offers.yaml#/Dispatch
+        - type: 'null'
+      description: Подбор исполнителя, пока он идёт или ждёт человека; пусто — подбора нет или он закончен
+    complexity:
+      $ref: offers.yaml#/Complexity
+    complexityManual:
+      type: boolean
+      description: Сложность этой заявки поправил человек (`PUT /tasks/{taskId}/complexity`); иначе она по виду работ
     residentWaiting:
       type: boolean
       default: false
@@ -204,9 +209,7 @@ Task:
         Состояние записи во внешней системе (open, transferred, dispatcher_closed, finished, cancelled),
         только для показа рядом: задачу по нему ядро не закрывает
     resultNote:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Что сделано (при выполнении или при закрытии без выезда)
     fieldWork:
       oneOf:
@@ -229,19 +232,13 @@ Task:
         Кому звонок передала внешняя система (как там написано). Это только факт передачи:
         «Аварийная» здесь не означает, что есть признаки аварии
     cancelReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Причина отмены
     returnReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Почему последний раз вернули на доработку
     transferReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Почему последний раз передали в другую службу
     hazard:
       oneOf:
