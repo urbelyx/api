@@ -50,12 +50,10 @@
     - { permission: duty.manage, scope: service }
 - code: director
   title: Директор
-  # Задачи не создаёт (владелец 18.12: «скорее нет»); подтверждает и отменяет.
+  # Только контролирует: задачи не создаёт (владелец 18.12), не принимает и не отменяет (владелец 23.12).
   grants:
     - { permission: self.view, scope: own }
     - { permission: tasks.view, scope: org }
-    - { permission: tasks.confirm, scope: org }
-    - { permission: tasks.cancel, scope: org }
     - { permission: debts.view, scope: org }
     - { permission: accounts.view, scope: org }
     - { permission: accounts.confirm, scope: org }
