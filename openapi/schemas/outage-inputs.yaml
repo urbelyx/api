@@ -135,6 +135,10 @@ OutageTasksLink:
       uniqueItems: true
       items:
         $ref: common.yaml#/Id
+    note:
+      type: string
+      maxLength: 400
+      description: Почему обращение относится к отключению. Обязательна при коде `reason_needed`, указывается для одного обращения, хранится в истории отключения
 OutageTasksResult:
   type: object
   required: [items]
@@ -151,7 +155,11 @@ OutageTasksResult:
             type: boolean
           code:
             type: string
-            description: Почему пропущено
+            description: |
+              Почему пропущено. `hazard_open` — признаки опасности, сначала разобрать аварию. `other_resource` — другой ресурс.
+              `own_fault` — признаки отдельной неисправности. `not_covered` — дом, подъезд, стояк или время вне отключения.
+              Эти четыре причиной не снимаются. `reason_needed` — неоднозначно: повторить для одного обращения с `note`.
+              Другие коды — обращения нет, нет прав, не то состояние.
           message:
             type: string
 OutageHistory:
