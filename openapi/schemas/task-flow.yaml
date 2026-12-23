@@ -12,14 +12,17 @@ TaskResolutionKind:
   type: string
   description: |
     consultation — консультация, работа не нужна; solved_by_phone — решено по телефону.
+    contacts_given — жителю дали контакты его организации; passed_to_partner — обращение приняла другая организация
+    (оба — только через `POST /tasks/{id}/handover`, выполненным ремонтом не считаются).
     Передано аварийной или электрикам устно — это не закрытие, а передача (`transfer`)
-  enum: [consultation, solved_by_phone]
+  enum: [consultation, solved_by_phone, contacts_given, passed_to_partner]
 TaskResolve:
   type: object
   required: [kind, note]
   properties:
     kind:
-      $ref: '#/TaskResolutionKind'
+      type: string
+      enum: [consultation, solved_by_phone]
     note:
       type: string
       minLength: 1
@@ -64,7 +67,7 @@ TaskHistoryItem:
     action:
       type: string
       description: |
-        created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
+        created, assign, take, start, complete, confirm, return, resolve, handover, transfer, cancel, classify, escalate,
         note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
     actorId:
       oneOf:

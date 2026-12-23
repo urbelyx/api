@@ -1,0 +1,22 @@
+# Тела действий с задачей (вынесены из tasks.yaml по размеру).
+TaskCancel:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
+TaskClassify:
+  type: object
+  required: [workTypeId]
+  properties:
+    workTypeId:
+      $ref: common.yaml#/Id
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Если не указана — служба вида работ, иначе служба по умолчанию
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion

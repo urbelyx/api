@@ -1,0 +1,242 @@
+# Организации-партнёры, договорённости с ними, принадлежность дома и передача обращения.
+PartnerKind:
+  type: string
+  description: house_service — обслуживает дома; contractor — подрядчик на отдельные работы
+  enum: [house_service, contractor]
+PartnerInput:
+  type: object
+  required: [title, kinds]
+  properties:
+    title: { type: string, minLength: 1, maxLength: 200 }
+    kinds:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/PartnerKind'
+    phone: { type: [string, 'null'], maxLength: 200, description: Телефон для жителей }
+    hours: { type: [string, 'null'], maxLength: 200, description: 'Когда отвечают, например «пн–пт 8:00–17:00»' }
+    note: { type: [string, 'null'], maxLength: 1000, description: Только для сотрудников }
+    sections:
+      type: array
+      maxItems: 20
+      uniqueItems: true
+      description: Разделы учётной системы с домами этой организации (начало адреса до запятой). Один раздел — у одной организации
+      items: { type: string, minLength: 1, maxLength: 100 }
+    contactChecked: { type: boolean, description: Телефон и часы проверены — их можно давать жителям }
+PartnerPatch:
+  type: object
+  minProperties: 1
+  properties:
+    title: { type: string, minLength: 1, maxLength: 200 }
+    kinds:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/PartnerKind'
+    phone: { type: [string, 'null'], maxLength: 200 }
+    hours: { type: [string, 'null'], maxLength: 200 }
+    note: { type: [string, 'null'], maxLength: 1000 }
+    sections:
+      type: array
+      maxItems: 20
+      uniqueItems: true
+      items: { type: string, minLength: 1, maxLength: 100 }
+    contactChecked: { type: boolean }
+    active: { type: boolean, description: false — в архив }
+Partner:
+  type: object
+  required: [id, title, kinds, phone, hours, note, sections, contactCheckedAt, active]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    title: { type: string }
+    kinds:
+      type: array
+      items:
+        $ref: '#/PartnerKind'
+    phone: { type: [string, 'null'] }
+    hours: { type: [string, 'null'] }
+    note: { type: [string, 'null'] }
+    sections:
+      type: array
+      items: { type: string }
+    contactCheckedAt: { type: [string, 'null'], format: date-time, description: Пусто — телефон не проверен и жителям не даётся }
+    active: { type: boolean }
+PartnerList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Partner'
+AgreementInput:
+  type: object
+  required: [partnerId, performer, houses, basis, validFrom]
+  properties:
+    partnerId:
+      $ref: common.yaml#/Id
+    performer:
+      type: string
+      enum: [us, partner]
+      description: Кто делает работу — наша служба или партнёр
+    serviceId:
+      description: Наша служба, обязательна при `performer=us`; при `partner` не указывается
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    houses:
+      type: string
+      enum: [partner, own, listed]
+      description: partner — все дома этого партнёра; own — все свои дома; listed — только из `houseIds`
+    houseIds:
+      type: array
+      maxItems: 2000
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/Id
+    workTypeIds:
+      type: [array, 'null']
+      minItems: 1
+      maxItems: 200
+      uniqueItems: true
+      description: Виды работ; пусто — все
+      items:
+        $ref: common.yaml#/Id
+    emergencyOnly: { type: boolean, default: false, description: Только аварии — обычные заявки по ней не идут }
+    handoverAllowed: { type: boolean, default: false, description: Партнёр принимает обращения от нас. Только при `performer=partner` }
+    basis: { type: string, minLength: 1, maxLength: 500, description: 'Основание: договор, письмо, устная договорённость с кем и когда' }
+    validFrom: { type: string, format: date }
+    validTo: { type: [string, 'null'], format: date, description: Последний день действия; пусто — без срока }
+Agreement:
+  type: object
+  required: [id, partnerId, partnerTitle, performer, serviceId, houses, houseIds, workTypeIds, emergencyOnly, handoverAllowed, basis, validFrom, validTo]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    partnerId:
+      $ref: common.yaml#/Id
+    partnerTitle: { type: string }
+    performer: { type: string, enum: [us, partner] }
+    serviceId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    houses: { type: string, enum: [partner, own, listed] }
+    houseIds:
+      type: array
+      items:
+        $ref: common.yaml#/Id
+    workTypeIds:
+      type: [array, 'null']
+      items:
+        $ref: common.yaml#/Id
+    emergencyOnly: { type: boolean }
+    handoverAllowed: { type: boolean }
+    basis: { type: string }
+    validFrom: { type: string, format: date }
+    validTo: { type: [string, 'null'], format: date }
+AgreementList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Agreement'
+AgreementEnd:
+  type: object
+  required: [validTo]
+  properties:
+    validTo: { type: string, format: date }
+HouseOwnerInput:
+  type: object
+  required: [kind, basis]
+  properties:
+    kind:
+      type: string
+      enum: [own, partner, by_records]
+      description: own — наш дом; partner — дом другой организации; by_records — снять решение и снова смотреть записи учётной системы
+    partnerId:
+      $ref: common.yaml#/Id
+      description: Обязателен при `partner`
+    validFrom: { type: string, format: date-time, description: С какого времени; по умолчанию сейчас. Не в будущем и не раньше начала прежнего решения }
+    basis: { type: string, minLength: 1, maxLength: 500, description: Откуда это известно }
+HouseOwnerRecord:
+  type: object
+  required: [id, kind, partnerId, partnerTitle, validFrom, validTo, basis, createdByName]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    kind: { type: string, enum: [own, partner] }
+    partnerId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    partnerTitle: { type: [string, 'null'] }
+    validFrom: { type: string, format: date-time }
+    validTo: { type: [string, 'null'], format: date-time }
+    basis: { type: string }
+    createdByName: { type: [string, 'null'] }
+HouseStanding:
+  type: object
+  required: [kind, source, serviceId, partner, serving, history]
+  properties:
+    kind:
+      type: string
+      enum: [own, foreign, unclear]
+      description: own — наш; foreign — другой организации; unclear — должен решить диспетчер
+    source:
+      type: string
+      enum: [decision, records]
+      description: decision — решил диспетчер; records — по записям учётной системы
+    serviceId:
+      description: Наш участок; у чужого и неясного дома пусто
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    partner:
+      description: Чей дом, если организация известна
+      oneOf:
+        - $ref: '#/Partner'
+        - type: 'null'
+    serving:
+      type: array
+      description: Действующие сегодня договорённости по этому дому (и виду работ из запроса)
+      items:
+        $ref: '#/Agreement'
+    history:
+      type: array
+      description: Решения о принадлежности, новые сверху
+      items:
+        $ref: '#/HouseOwnerRecord'
+HandoverInput:
+  type: object
+  required: [kind, partnerId]
+  properties:
+    kind: { type: string, enum: [contacts, passed] }
+    partnerId:
+      $ref: common.yaml#/Id
+    acceptedBy: { type: string, minLength: 1, maxLength: 200, description: Кто принял обращение; обязателен при `passed` }
+    acceptedAt: { type: string, format: date-time, description: Когда приняли; по умолчанию сейчас }
+    note: { type: string, maxLength: 2000 }
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
+Handover:
+  type: object
+  description: Кому отдано обращение. Телефон — такой, какой дали жителю в тот момент
+  required: [kind, partnerId, partnerTitle, phone, hours, acceptedBy, acceptedAt, note, at, byName]
+  properties:
+    kind: { type: string, enum: [contacts, passed] }
+    partnerId:
+      $ref: common.yaml#/Id
+    partnerTitle: { type: string }
+    phone: { type: [string, 'null'] }
+    hours: { type: [string, 'null'] }
+    acceptedBy: { type: [string, 'null'] }
+    acceptedAt: { type: [string, 'null'], format: date-time }
+    note: { type: [string, 'null'] }
+    at: { type: string, format: date-time }
+    byName: { type: [string, 'null'], description: Кто отдал; пусто — бот }

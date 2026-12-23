@@ -1,0 +1,325 @@
+# Организации-партнёры (обслуживающие и подрядчики), договорённости с ними и чей дом.
+partners:
+  get:
+    operationId: listPartners
+    summary: "Справочник организаций"
+    description: |
+      Обслуживающие организации и подрядчики — один справочник. Архивные — только с `archived=true`.
+    tags: [partners]
+    x-permission: services.view
+    parameters:
+      - name: kind
+        in: query
+        schema:
+          $ref: ../schemas/partners.yaml#/PartnerKind
+      - name: archived
+        in: query
+        schema:
+          type: boolean
+          default: false
+    responses:
+      '200':
+        description: Организации
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/PartnerList
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: createPartner
+    summary: "Добавить организацию"
+    description: |
+      Телефон можно не заполнять. Жителю его дают только после отметки «проверен» (`contactChecked`).
+    tags: [partners]
+    x-permission: partners.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/partners.yaml#/PartnerInput
+    responses:
+      '201':
+        description: Организация добавлена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/Partner
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+partner:
+  patch:
+    operationId: updatePartner
+    summary: "Изменить организацию"
+    description: |
+      Смена телефона или часов снимает отметку «проверен», если в том же запросе её не поставили снова.
+      Организация не удаляется, а уходит в архив (`active=false`): история обращений остаётся.
+    tags: [partners]
+    x-permission: partners.manage
+    parameters:
+      - name: partnerId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/partners.yaml#/PartnerPatch
+    responses:
+      '200':
+        description: Организация изменена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/Partner
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+agreements:
+  get:
+    operationId: listAgreements
+    summary: "Договорённости об обслуживании"
+    description: |
+      Действующие и прошлые. У одного дома их может быть несколько: по видам работ и по срокам.
+    tags: [partners]
+    x-permission: services.view
+    parameters:
+      - name: partnerId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: current
+        in: query
+        description: Только действующие сегодня
+        schema:
+          type: boolean
+    responses:
+      '200':
+        description: Договорённости
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/AgreementList
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: createAgreement
+    summary: "Записать договорённость"
+    description: |
+      `performer=us` — наша служба работает на домах партнёра: обычные заявки по этим домам и видам работ идут ей.
+      `performer=partner` — работу делает партнёр: диспетчер видит его в карточке, а при `handoverAllowed` может передать ему обращение.
+      Записанная договорённость не правится: её закрывают датой и заводят новую, чтобы история осталась.
+    tags: [partners]
+    x-permission: partners.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/partners.yaml#/AgreementInput
+    responses:
+      '201':
+        description: Договорённость записана
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/Agreement
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+agreementEnd:
+  post:
+    operationId: endAgreement
+    summary: "Закончить договорённость"
+    description: |
+      Последний день действия — `validTo`. Уже созданные задачи не меняются.
+    tags: [partners]
+    x-permission: partners.manage
+    parameters:
+      - name: agreementId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/partners.yaml#/AgreementEnd
+    responses:
+      '200':
+        description: Дата окончания записана
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/Agreement
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+standing:
+  get:
+    operationId: getHouseStanding
+    summary: "Чей дом и кто его обслуживает"
+    description: |
+      Решение диспетчера важнее записей учётной системы. Записи разных организаций по одному адресу —
+      `unclear`, пока диспетчер не решит. Дома при этом не склеиваются.
+    tags: [partners]
+    x-permission: services.view
+    parameters:
+      - name: houseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: workTypeId
+        in: query
+        description: Для какого вида работ показать обслуживающих; без него — по всем
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Принадлежность дома
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/HouseStanding
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+owner:
+  post:
+    operationId: setHouseOwner
+    summary: "Решить, чей дом"
+    description: |
+      Нужен охват на всю организацию (диспетчер). Решение действует на все записи этого адреса.
+      Прежнее решение не стирается: у него появляется дата окончания.
+    tags: [partners]
+    x-permission: tasks.assign
+    parameters:
+      - name: houseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/partners.yaml#/HouseOwnerInput
+    responses:
+      '200':
+        description: Решение записано
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/partners.yaml#/HouseStanding
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+handover:
+  post:
+    operationId: handOverTask
+    summary: "Дать контакты или передать другой организации"
+    description: |
+      Закрывает задачу без нашего ремонта, результат — `contacts_given` или `passed_to_partner`. Из статусов new и assigned.
+      `contacts` — жителю дали телефон организации; телефон должен быть проверен (иначе 409 `contact_not_checked`).
+      `passed` — обращение приняла другая организация; нужна действующая договорённость с передачей
+      по этому дому и виду работ (иначе 409 `no_agreement`) и кто принял.
+      Возможную аварию так закрыть нельзя (409 `emergency_task`).
+    tags: [tasks]
+    x-permission: tasks.resolve
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/partners.yaml#/HandoverInput
+    responses:
+      '200':
+        description: Задача закрыта
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
