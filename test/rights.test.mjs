@@ -34,6 +34,12 @@ test('роль с недопустимым охватом — ошибка', () 
   assert.match(errors.join(), /нет охвата service/);
 });
 
+test('замещение с правом без охвата «служба» — ошибка', () => {
+  const op = spec({ operationId: 'x', 'x-permission': 'tasks.view' });
+  const errors = checkRights(op, permissions, roles, [{ code: 'deputy', grants: ['tasks.view'] }]);
+  assert.match(errors.join(), /замещение deputy/);
+});
+
 test('справочник содержит запросы с правами', () => {
   const c = buildCatalog(spec({ operationId: 'x', 'x-permission': 'tasks.view' }), permissions, roles);
   assert.equal(c.operations[0].permission, 'tasks.view');
