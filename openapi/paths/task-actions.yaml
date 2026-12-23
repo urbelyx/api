@@ -2,6 +2,9 @@ assign:
   post:
     operationId: assignTask
     summary: "Назначить или переназначить исполнителя"
+    description: |
+      Исполнителем может быть только сотрудник службы заявки, которому роль разрешает выполнять работы (tasks.complete).
+      Иначе — 409: `not_in_service` — не состоит в службе или неактивен; `not_performer` — выполнять заявки не вправе (например, начальник).
     tags: [tasks]
     x-permission: tasks.assign
     parameters:
