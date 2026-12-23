@@ -97,10 +97,7 @@ Signal:
     confirmed:
       type: boolean
       description: Аварию подтвердил человек
-    dangerAt:
-      type: [string, 'null']
-      format: date-time
-      description: Когда по этой аварии в последний раз назвали новую опасность. Верните его в `resolve` и `dismiss`
+    dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали новую опасность. Верните в `resolve` и `dismiss` }
     reports:
       type: integer
       minimum: 1
