@@ -31,13 +31,17 @@
 # Именные полномочия по отключениям: роли их не дают, назначаются человеку на службу или всю организацию.
 - code: outage_register
   title: Регистрация отключений
+  scopes: [service, org]
   grants: [outages.view, outages.register]
 - code: outage_confirm
   title: Подтверждение отключений, их причины и сроков
+  scopes: [service, org]
   grants: [outages.view, outages.confirm]
 - code: outage_close
   title: Завершение отключений
+  scopes: [service, org]
   grants: [outages.view, outages.close]
 - code: notice_publish
   title: Публикация объявлений жителям
+  scopes: [service, org]
   grants: [notices.publish]
