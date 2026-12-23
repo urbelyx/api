@@ -5,8 +5,8 @@ SignalKind:
     unclassified — тема или участок не распознаны; review — ждёт приёмки; not_accepted — никто из предложенных
     не принял; needs_manual — распределить можно только вручную; report_confirm — работнику нужно подтвердить отчёт;
     report_review — отчёт ждёт решения ответственного; transfer_request — другая служба просит принять заявку;
-    transfer_dispute — служба не приняла передачу, решает диспетчер
-  enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review, transfer_request, transfer_dispute]
+    transfer_dispute — служба не приняла передачу, решает диспетчер; outage_check — срок отключения прошёл или не указан, уточнить
+  enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review, transfer_request, transfer_dispute, outage_check]
 HazardKind:
   type: string
   description: |
@@ -45,17 +45,22 @@ SignalRecipient:
       description: Когда ушло уведомление на телефон; пусто — телефона нет или ещё не отправлено. Это не принятие
 Signal:
   type: object
-  required: [id, kind, taskId, taskNumber, title, serviceId, serviceName, state, step, openedAt, nextAt, acceptedBy, acceptedAt, endedAt,
+  required: [id, kind, subjectId, taskId, taskNumber, title, serviceId, serviceName, state, step, openedAt, nextAt, acceptedBy, acceptedAt, endedAt,
     confirmed, reports, noDuty, unreached, handover, mine, canAccept, canRelease, canConfirm, recipients]
   properties:
     id:
       $ref: common.yaml#/Id
     kind:
       $ref: '#/SignalKind'
-    taskId:
+    subjectId:
       $ref: common.yaml#/Id
+    taskId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Пусто, если сигнал не о задаче (например, об отключении — его номер в subjectId)
     taskNumber:
-      type: integer
+      type: [integer, 'null']
     title:
       type: string
     addressText:
@@ -211,7 +216,7 @@ SignalTarget:
     duty_dispatcher — дежурный диспетчер (никто не дежурит — все доступные диспетчеры); all_dispatchers — все доступные диспетчеры;
     service_lead — начальник службы, а если его нет на месте — заместитель; chief — начальник; deputy — заместитель;
     master — мастера службы (нет мастеров — начальник); acceptor — кто вправе принять работу; dispatch_lead — начальник
-    диспетчерской службы или заместитель; director — директор; person — сам работник; reserve — все ответственные,
+    диспетчерской службы или заместитель; director — директор; person — названный сотрудник (работник — по его отчёту, тот, кто вправе завершить, — по отключению); reserve — все ответственные,
     когда по порядку не нашлось никого (в настройке не указывается)
   enum: [duty_dispatcher, all_dispatchers, service_lead, chief, deputy, master, acceptor, dispatch_lead, director, person, reserve]
 SignalStep:
@@ -261,7 +266,7 @@ SignalRules:
   additionalProperties: false
   description: Порядок и сроки сигналов организации. Меняется целиком
   required: [emergency, overdue, notTaken, unclassified, review, reviewEmergency, notAccepted, needsManual, reportConfirm, reportReview,
-    transferRequest, transferDispute,
+    transferRequest, transferDispute, outageCheck,
     reviewDigestHours, reviewEmergencyDigestHours, digestAt, workHours]
   properties:
     emergency: { $ref: '#/SignalRule' }
@@ -276,6 +281,7 @@ SignalRules:
     reportReview: { $ref: '#/SignalRule' }
     transferRequest: { $ref: '#/SignalRule' }
     transferDispute: { $ref: '#/SignalRule' }
+    outageCheck: { $ref: '#/SignalRule' }
     reviewDigestHours:
       type: integer
       minimum: 1
