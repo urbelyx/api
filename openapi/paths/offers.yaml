@@ -1,0 +1,150 @@
+# Предложение заявок исполнителям: мои предложения, принять, отказаться, кому предложено, сложность.
+mine:
+  get:
+    operationId: listMyOffers
+    summary: "Предложенные мне заявки"
+    description: |
+      Предложения, на которые я ещё не ответил, по заявкам, которые никто не взял. Без квартиры, телефона и текста жителя.
+    tags: [tasks]
+    x-permission: tasks.complete
+    responses:
+      '200':
+        description: Предложения
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/offers.yaml#/MyOfferList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+offers:
+  get:
+    operationId: listTaskOffers
+    summary: "Кому предложена заявка"
+    description: |
+      Предложения текущего подбора и ответы: для диспетчера, мастера и начальника службы.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Предложения
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/offers.yaml#/TaskOfferList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+accept:
+  post:
+    operationId: acceptTaskOffer
+    summary: "Принять предложенную заявку"
+    description: |
+      Кто первым принял — тому и назначена, остальные предложения отзываются. Второму — 409 `already_taken`.
+      Подбор начат заново или предложение отозвано — 409 `offer_closed`. Повтор своего принятия возвращает задачу.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Задача назначена мне
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+decline:
+  post:
+    operationId: declineTaskOffer
+    summary: "Отказаться от предложенной заявки"
+    description: |
+      Заявка сразу предлагается следующему подходящему. Отказавшемуся в этом подборе она больше не предлагается.
+      Ответ — мои оставшиеся предложения.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/offers.yaml#/OfferDecline
+    responses:
+      '200':
+        description: Отказ принят
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/offers.yaml#/MyOfferList
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+complexity:
+  put:
+    operationId: setTaskComplexity
+    summary: "Поправить сложность заявки"
+    description: |
+      Диспетчер или начальник службы — для открытой заявки. null — вернуть сложность по виду работ.
+      На идущий подбор не влияет, меняет загрузку исполнителя.
+    tags: [tasks]
+    x-permission: tasks.resolve
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/offers.yaml#/TaskComplexity
+    responses:
+      '200':
+        description: Сложность изменена
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

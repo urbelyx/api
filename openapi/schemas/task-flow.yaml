@@ -65,7 +65,9 @@ TaskHistoryItem:
       type: string
       description: |
         created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
-        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
+        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
+        offered (предложили исполнителям), offer_declined (отказ), offers_closed (предложения отозваны),
+        dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -98,6 +100,18 @@ TaskHistoryItem:
         - integer
         - 'null'
       description: Уровень подъёма (для escalate)
+    people:
+      type: array
+      description: Имена — для offered, offer_declined и offers_closed
+      items:
+        type: string
+    reason:
+      type: [string, 'null']
+      description: Код причины — для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed
+    until:
+      type: [string, 'null']
+      format: date-time
+      description: Начало смены — для dispatch_waiting
     changes:
       type: array
       description: Для edit — что исправили. У описания from и to пустые (текст в журнал не пишется)
