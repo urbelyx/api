@@ -60,6 +60,12 @@ SessionId:
   required: true
   schema:
     $ref: schemas/common.yaml#/Id
+ReportId:
+  name: reportId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
 PhotoId:
   name: photoId
   in: path
@@ -77,7 +83,8 @@ IdempotencyKey:
   in: header
   description: |
     Ключ операции (8–100 знаков, например UUID), чтобы повтор после обрыва связи не выполнил действие дважды.
-    Повтор с тем же ключом возвращает первый ответ. Тот же ключ для другого действия или от другого сотрудника — 409
+    Повтор с тем же ключом и теми же данными возвращает первый ответ. Тот же ключ для другого действия, от другого
+    сотрудника или с другими данными — 409 `idempotency_key_reused` (`expectedVersion` и `sentAt` при повторе могут отличаться)
   schema:
     type: string
     minLength: 8
