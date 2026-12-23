@@ -1,0 +1,140 @@
+# Разбор отчётов ответственным: забрать, заключение, принять, не принять.
+takeOver:
+  post:
+    operationId: takeOverReport
+    summary: "Забрать на разбор неподтверждённый отчёт"
+    description: |
+      Мастер или начальник службы, когда работник не отвечает.
+    tags: [tasks]
+    x-permission: tasks.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Отчёт после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+opinion:
+  post:
+    operationId: addReportOpinion
+    summary: "Заключение мастера по отчёту"
+    description: |
+      Решения не принимает и задачу не закрывает.
+    tags: [tasks]
+    x-permission: tasks.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-reports.yaml#/TaskReportText
+    responses:
+      '200':
+        description: Отчёт после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+accept:
+  post:
+    operationId: acceptReport
+    summary: "Принять отчёт"
+    description: |
+      Только тот, кому поручена приёмка в службе, где задача сейчас. Свой отчёт и отчёт по задаче, где решающий сам
+      исполнитель, принять нельзя (403 `own_work`). Пришли не все фото — 409 `photos_incomplete`.
+      Открытая задача закрывается этим отчётом, кроме двух случаев: работник сделал другое — задача остаётся как есть;
+      нынешний исполнитель приступил — решает поле `currentWork`. Отменённая и закрытая задача статус не меняет.
+    tags: [tasks]
+    x-permission: tasks.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-reports.yaml#/TaskReportAccept
+    responses:
+      '200':
+        description: Отчёт после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+reject:
+  post:
+    operationId: rejectReport
+    summary: "Не принять отчёт"
+    description: |
+      Автор узнаёт причину и может прислать исправленную версию.
+    tags: [tasks]
+    x-permission: tasks.confirm
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-reports.yaml#/TaskReportReject
+    responses:
+      '200':
+        description: Отчёт после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

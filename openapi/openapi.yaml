@@ -148,10 +148,10 @@ paths:
   /task-reports/{reportId}: { $ref: 'paths/task-reports.yaml#/report' }
   /task-reports/{reportId}/photos/{photoId}: { $ref: 'paths/task-reports.yaml#/photo' }
   /task-reports/{reportId}/confirm: { $ref: 'paths/task-reports.yaml#/confirm' }
-  /task-reports/{reportId}/take-over: { $ref: 'paths/task-reports.yaml#/takeOver' }
-  /task-reports/{reportId}/opinion: { $ref: 'paths/task-reports.yaml#/opinion' }
-  /task-reports/{reportId}/accept: { $ref: 'paths/task-reports.yaml#/accept' }
-  /task-reports/{reportId}/reject: { $ref: 'paths/task-reports.yaml#/reject' }
+  /task-reports/{reportId}/take-over: { $ref: 'paths/task-report-review.yaml#/takeOver' }
+  /task-reports/{reportId}/opinion: { $ref: 'paths/task-report-review.yaml#/opinion' }
+  /task-reports/{reportId}/accept: { $ref: 'paths/task-report-review.yaml#/accept' }
+  /task-reports/{reportId}/reject: { $ref: 'paths/task-report-review.yaml#/reject' }
   /tasks/{taskId}/assign: { $ref: 'paths/task-actions.yaml#/assign' }
   /tasks/{taskId}/start: { $ref: 'paths/task-actions.yaml#/start' }
   /tasks/{taskId}/complete: { $ref: 'paths/task-actions.yaml#/complete' }

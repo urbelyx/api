@@ -179,7 +179,7 @@ TaskReport:
       description: Почему не принят
     allowed:
       type: array
-      description: Что сейчас может сделать вошедший
+      description: Что сейчас может сделать вошедший. `correct` — только у последней версии отклонённого отчёта
       items:
         type: string
         enum: [upload, confirm, correct, take_over, opinion, accept, reject]
