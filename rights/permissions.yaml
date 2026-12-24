@@ -13,6 +13,9 @@
 - code: tasks.assign
   title: Назначать и переназначать исполнителя
   scopes: [service, org]
+- code: tasks.handover
+  title: Передавать задачи между службами (service — просить и отвечать за свою службу, org — решать споры)
+  scopes: [service, org]
 - code: tasks.complete
   title: Отмечать выполнение с фото
   scopes: [own, service]
@@ -35,7 +38,16 @@
   title: Видеть сотрудников
   scopes: [service, org]
 - code: people.manage
-  title: Управлять сотрудниками и их ролями
+  title: Вести данные и вход сотрудников (телефон, пароль, входы, телефоны)
+  scopes: [service, org]
+- code: people.appoint
+  title: Оформлять сотрудников, рабочие роли и переводы между службами
+  scopes: [org]
+- code: people.privileged
+  title: Назначать администратора, директора и ответственных за сотрудников, вести их вход
+  scopes: [org]
+- code: standins.manage
+  title: Назначать заместителей. Охват «служба» — только временно и из утверждённого списка своей службы
   scopes: [service, org]
 - code: services.view
   title: Видеть службы, виды работ и график дежурств
@@ -45,6 +57,9 @@
   scopes: [service, org]
 - code: settings.manage
   title: Менять настройки организации (виды работ, сроки, службы)
+  scopes: [org]
+- code: partners.manage
+  title: Вести справочник организаций и договорённости с ними
   scopes: [org]
 - code: integration.push
   title: Передавать данные из внешних систем (только учётка агента подключений)

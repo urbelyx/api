@@ -12,14 +12,17 @@ TaskResolutionKind:
   type: string
   description: |
     consultation — консультация, работа не нужна; solved_by_phone — решено по телефону.
+    contacts_given — жителю дали контакты его организации; passed_to_partner — обращение приняла другая организация
+    (оба — только через `POST /tasks/{id}/referral`, выполненным ремонтом не считаются).
     Передано аварийной или электрикам устно — это не закрытие, а передача (`transfer`)
-  enum: [consultation, solved_by_phone]
+  enum: [consultation, solved_by_phone, contacts_given, passed_to_partner]
 TaskResolve:
   type: object
   required: [kind, note]
   properties:
     kind:
-      $ref: '#/TaskResolutionKind'
+      type: string
+      enum: [consultation, solved_by_phone]
     note:
       type: string
       minLength: 1
@@ -36,7 +39,7 @@ TaskTransfer:
       description: Новая служба (другой ЖЭУ, Аварийная, Электрослужба)
     workTypeId:
       $ref: common.yaml#/Id
-      description: Новый вид работ, если тема другая. Срок тогда считается заново от поступления
+      description: Новый вид работ, если тема другая. Срок исполнения не меняется
     reason:
       type: string
       minLength: 1
@@ -64,8 +67,18 @@ TaskHistoryItem:
     action:
       type: string
       description: |
-        created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
-        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
+        created, assign, take, start, complete, confirm, return, resolve, referral, transfer, cancel, classify, escalate,
+        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
+        handover_request (попросили другую службу), handover_decline (служба отказалась), handover_dispute (нет ответа
+        в срок, решает диспетчер), handover_withdraw (просьбу отозвали), handover_keep (диспетчер оставил у прежней службы),
+        handover_close (просьба закрыта вместе с задачей); принятая передача — transfer,
+        offered (предложили исполнителям), offer_declined (отказ), offers_closed (предложения отозваны),
+        dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность),
+        report_received, report_held, report_confirmed, report_other_work, report_taken, report_opinion, report_accepted,
+        report_rejected (отчёт с телефона, см. `GET /tasks/{taskId}/reports`),
+        triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
+        передали, передан со сменой), emergency_confirmed, emergency_dismissed (не авария),
+        emergency_resolved (авария устранена), danger_resolved и danger_dismissed (устранена или снята одна из опасностей, авария идёт)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -98,6 +111,20 @@ TaskHistoryItem:
         - integer
         - 'null'
       description: Уровень подъёма (для escalate)
+    people:
+      type: array
+      description: Имена — для offered, offer_declined и offers_closed
+      items:
+        type: string
+    reason:
+      type: [string, 'null']
+      description: |
+        Для передачи (transfer, handover_*) — причина словами: передачи, отказа или решения диспетчера.
+        Для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed — код причины
+    until:
+      type: [string, 'null']
+      format: date-time
+      description: Начало смены — для dispatch_waiting
     changes:
       type: array
       description: Для edit — что исправили. У описания from и to пустые (текст в журнал не пишется)
@@ -228,6 +255,13 @@ TaskNote:
     createdAt:
       type: string
       format: date-time
+    reportId:
+      type: [string, 'null']
+      format: uuid
+      description: Отчёт с телефона, из которого сделана запись
+    performedAt: { type: [string, 'null'], format: date-time }
+    composedAt: { type: [string, 'null'], format: date-time }
+    sentAt: { type: [string, 'null'], format: date-time }
 TaskNoteList:
   type: object
   required: [items]
