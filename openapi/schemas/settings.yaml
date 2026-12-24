@@ -87,6 +87,8 @@ OrgSettings:
       description: Не больше стольких задач из одного чата в сутки; опасные проблемы — вдвое больше, чтобы лимит не скрыл аварию
     botHours:
       $ref: '#/BotHours'
+    signalRules:
+      $ref: signals.yaml#/SignalRules
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -137,6 +139,8 @@ OrgSettingsUpdate:
       maximum: 50
     botHours:
       $ref: '#/BotHours'
+    signalRules:
+      $ref: signals.yaml#/SignalRules
 SecondFactorRoles:
   type: array
   uniqueItems: true
