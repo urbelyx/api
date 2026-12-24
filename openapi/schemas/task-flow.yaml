@@ -75,7 +75,7 @@ TaskHistoryItem:
         report_rejected (отчёт с телефона, см. `GET /tasks/{taskId}/reports`),
         triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
         передали, передан со сменой), emergency_confirmed, emergency_dismissed (не авария),
-        emergency_resolved (авария устранена)
+        emergency_resolved (авария устранена), danger_resolved и danger_dismissed (устранена или снята одна из опасностей, авария идёт)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -266,12 +266,3 @@ TaskNoteList:
       description: Старые сверху
       items:
         $ref: '#/TaskNote'
-EmergencyEnd:
-  type: object
-  additionalProperties: false
-  properties:
-    dangerAt:
-      type: [string, 'null']
-      format: date-time
-      description: |
-        `Signal.dangerAt` из карточки, которую видел человек. За это время назвали новую опасность — 409 `new_danger`, ничего не меняется
