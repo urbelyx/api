@@ -1,0 +1,299 @@
+SignalKind:
+  type: string
+  description: |
+    emergency — авария или признак опасности; overdue — срок прошёл; not_taken — не взяли в работу вовремя;
+    unclassified — тема или участок не распознаны; review — ждёт приёмки; not_accepted — никто из предложенных
+    не принял; needs_manual — распределить можно только вручную; report_confirm — работнику нужно подтвердить отчёт;
+    report_review — отчёт ждёт решения ответственного; transfer_request — другая служба просит принять заявку;
+    transfer_dispute — служба не приняла передачу, решает диспетчер; outage_check — срок отключения прошёл или не указан, уточнить
+  enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review, transfer_request, transfer_dispute, outage_check]
+HazardKind:
+  type: string
+  description: |
+    gas — газ, carbon_monoxide — угарный газ, trapped — человек не может выйти, medical — человеку плохо, fire — огонь или дым,
+    electric_water — вода у электричества, burst — прорыв горячей воды, explosion — взрыв, lift_trapped — застряли в лифте,
+    reported — житель сам ответил, что есть опасность
+  enum: [gas, carbon_monoxide, trapped, medical, fire, electric_water, burst, explosion, lift_trapped, reported]
+PersonRef:
+  type: object
+  required: [id, name]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    name:
+      type: string
+SignalRecipient:
+  type: object
+  required: [personId, name, reason, step, notifiedAt, sentAt]
+  properties:
+    personId:
+      $ref: common.yaml#/Id
+    name:
+      type: string
+    reason:
+      $ref: '#/SignalTarget'
+    step:
+      type: integer
+      minimum: 0
+    notifiedAt:
+      type: string
+      format: date-time
+      description: Когда сигнал появился у человека в панели и приложении (последний раз)
+    sentAt:
+      type: [string, 'null']
+      format: date-time
+      description: Когда ушло уведомление на телефон; пусто — телефона нет или ещё не отправлено. Это не принятие
+Signal:
+  type: object
+  required: [id, kind, subjectId, taskId, taskNumber, title, serviceId, serviceName, state, step, openedAt, nextAt, acceptedBy, acceptedAt, endedAt,
+    confirmed, reports, noDuty, unreached, handover, mine, canAccept, canRelease, canConfirm, recipients]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    kind:
+      $ref: '#/SignalKind'
+    subjectId:
+      $ref: common.yaml#/Id
+    taskId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Пусто, если сигнал не о задаче (например, об отключении — его номер в subjectId)
+    taskNumber:
+      type: [integer, 'null']
+    title:
+      type: string
+    addressText:
+      type: [string, 'null']
+      description: Пусто, если задачу сотрудник не видит
+    serviceId:
+      $ref: common.yaml#/Id
+    serviceName:
+      type: string
+    state:
+      type: string
+      enum: [open, accepted, ended]
+    step:
+      type: integer
+      minimum: 0
+      description: На какой ступени порядка сигнал сейчас, с нуля
+    openedAt:
+      type: string
+      format: date-time
+    nextAt:
+      type: [string, 'null']
+      format: date-time
+      description: Открытый — когда пойдёт повтор или следующая ступень; принятый — когда ядро проверит, сдвинулось ли дело
+    acceptedBy:
+      oneOf:
+        - $ref: '#/PersonRef'
+        - type: 'null'
+    acceptedAt:
+      type: [string, 'null']
+      format: date-time
+    endedAt:
+      type: [string, 'null']
+      format: date-time
+    confirmed:
+      type: boolean
+      description: Аварию подтвердил человек
+    dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали опасность. Верните в `resolve` и `dismiss` }
+    dangers: { type: array, items: { $ref: task-flow.yaml#/SignalDanger }, description: Названные и ещё не снятые опасности аварии. Пусто — сигнал закончился или не об аварии }
+    reports:
+      type: integer
+      minimum: 1
+      description: Сколько обращений стоит за сигналом
+    noDuty:
+      type: boolean
+      description: На момент сигнала дежурного диспетчера не было
+    unreached:
+      type: boolean
+      description: Никто из предусмотренных людей не доступен — сигнал ушёл всем ответственным независимо от графика и повторяется
+    handover:
+      type: boolean
+      description: Передан от прежнего принявшего и ждёт нового
+    mine: { type: boolean }
+    canAccept:
+      type: boolean
+    canRelease:
+      type: boolean
+    canConfirm:
+      type: boolean
+      description: Можно подтвердить аварию или снять пометку
+    recipients:
+      type: array
+      items:
+        $ref: '#/SignalRecipient'
+SignalList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Signal'
+DigestItem:
+  type: object
+  required: [taskId, number, title, serviceName, since, waitingMinutes, responsible]
+  properties:
+    taskId:
+      $ref: common.yaml#/Id
+    number:
+      type: integer
+    title:
+      type: string
+    serviceName:
+      type: string
+    since:
+      type: string
+      format: date-time
+      description: Срок (просрочка), отметка «выполнено» (приёмка) или время сигнала
+    waitingMinutes:
+      type: integer
+      minimum: 0
+    responsible:
+      type: array
+      items:
+        $ref: '#/PersonRef'
+SignalDigest:
+  type: object
+  required: [at, overdue, reviews, unanswered, overdueTotal, reviewsTotal, unansweredTotal]
+  properties:
+    at:
+      type: string
+      format: date-time
+    overdueTotal:
+      type: integer
+    reviewsTotal:
+      type: integer
+    unansweredTotal:
+      type: integer
+    overdue:
+      type: array
+      description: Самые давние, не больше 100; полное число — overdueTotal
+      items:
+        $ref: '#/DigestItem'
+    reviews:
+      type: array
+      items:
+        $ref: '#/DigestItem'
+    unanswered:
+      type: array
+      description: Аварийные и другие сигналы, которые никто не принял
+      items:
+        $ref: '#/DigestItem'
+TriageTake:
+  type: object
+  additionalProperties: false
+  properties:
+    takeOver:
+      type: boolean
+      default: false
+Triage:
+  type: object
+  required: [by, at]
+  properties:
+    by:
+      $ref: '#/PersonRef'
+    at:
+      type: string
+      format: date-time
+ReviewState:
+  type: object
+  required: [level, responsible]
+  properties:
+    level:
+      type: string
+      enum: [waiting, reminded, digest]
+      description: waiting — ждёт; reminded — напомнили ответственному и начальнику; digest — попала в сводку директору
+    responsible:
+      type: array
+      description: Кому ушёл сигнал о приёмке
+      items:
+        $ref: '#/PersonRef'
+SignalTarget:
+  type: string
+  description: |
+    duty_dispatcher — дежурный диспетчер (никто не дежурит — все доступные диспетчеры); all_dispatchers — все доступные диспетчеры;
+    service_lead — начальник службы, а если его нет на месте — заместитель; chief — начальник; deputy — заместитель;
+    master — мастера службы (нет мастеров — начальник); acceptor — кто вправе принять работу; dispatch_lead — начальник
+    диспетчерской службы или заместитель; director — директор; person — названный сотрудник (работник — по его отчёту, тот, кто вправе завершить, — по отключению); reserve — все ответственные,
+    когда по порядку не нашлось никого (в настройке не указывается)
+  enum: [duty_dispatcher, all_dispatchers, service_lead, chief, deputy, master, acceptor, dispatch_lead, director, person, reserve]
+SignalStep:
+  type: object
+  additionalProperties: false
+  required: [afterMinutes, to, anyTime]
+  properties:
+    afterMinutes:
+      type: integer
+      minimum: 0
+      maximum: 10080
+      description: Через сколько минут после прошлой ступени, если сигнал никто не принял
+    to:
+      type: array
+      minItems: 1
+      maxItems: 6
+      uniqueItems: true
+      items:
+        type: string
+        enum: [duty_dispatcher, all_dispatchers, service_lead, chief, deputy, master, acceptor, dispatch_lead, director, person]
+    anyTime:
+      type: boolean
+      description: Присылать и в нерабочее время. Без этого вне рабочих часов сигнал получают только те, кто на смене, а остальные — с началом рабочего дня
+SignalRule:
+  type: object
+  additionalProperties: false
+  required: [steps, repeatMinutes, controlMinutes]
+  properties:
+    steps:
+      type: array
+      minItems: 1
+      maxItems: 6
+      items:
+        $ref: '#/SignalStep'
+    repeatMinutes:
+      type: integer
+      minimum: 5
+      maximum: 10080
+      description: После последней ступени сигнал повторяется всем получателям с этим промежутком, пока его не примут
+    controlMinutes:
+      type: integer
+      minimum: 5
+      maximum: 10080
+      description: Через сколько минут после принятия проверить, сдвинулось ли дело
+SignalRules:
+  type: object
+  additionalProperties: false
+  description: Порядок и сроки сигналов организации. Меняется целиком
+  required: [emergency, overdue, notTaken, unclassified, review, reviewEmergency, notAccepted, needsManual, reportConfirm, reportReview,
+    transferRequest, transferDispute, outageCheck,
+    reviewDigestHours, reviewEmergencyDigestHours, digestAt, workHours]
+  properties:
+    emergency: { $ref: '#/SignalRule' }
+    overdue: { $ref: '#/SignalRule' }
+    notTaken: { $ref: '#/SignalRule' }
+    unclassified: { $ref: '#/SignalRule' }
+    review: { $ref: '#/SignalRule' }
+    reviewEmergency: { $ref: '#/SignalRule' }
+    notAccepted: { $ref: '#/SignalRule' }
+    needsManual: { $ref: '#/SignalRule' }
+    reportConfirm: { $ref: '#/SignalRule' }
+    reportReview: { $ref: '#/SignalRule' }
+    transferRequest: { $ref: '#/SignalRule' }
+    transferDispute: { $ref: '#/SignalRule' }
+    outageCheck: { $ref: '#/SignalRule' }
+    reviewDigestHours:
+      type: integer
+      minimum: 1
+      maximum: 720
+    reviewEmergencyDigestHours:
+      type: integer
+      minimum: 1
+      maximum: 720
+    digestAt:
+      type: string
+      pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+      description: Когда директору приходит сводка, по часовому поясу workHours
+    workHours:
+      $ref: settings.yaml#/BotHours

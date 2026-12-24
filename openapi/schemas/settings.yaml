@@ -2,7 +2,7 @@
 OrgSettings:
   type: object
   required: [honorDispatcherClosed, emergencyThreshold, emergencyWindowMinutes, secondFactorRoles, messengerLogin, aiSuggestions, residentReplies, residentAi, residentAccounts, meterReminders, readingsExport,
-    houseChats, houseChatReporters, houseChatHazardReporters, houseChatWindowMinutes, houseChatDailyTasks]
+    taskOffers, houseChats, houseChatReporters, houseChatHazardReporters, houseChatWindowMinutes, houseChatDailyTasks]
   properties:
     honorDispatcherClosed:
       type: boolean
@@ -85,8 +85,18 @@ OrgSettings:
       maximum: 50
       default: 3
       description: Не больше стольких задач из одного чата в сутки; опасные проблемы — вдвое больше, чтобы лимит не скрыл аварию
+    taskOffers:
+      type: boolean
+      default: false
+      description: |
+        Предлагать заявки дежурным исполнителям службы с доставкой on_duty (правила — в `Service.offers`): двум наименее
+        загруженным подходящим, кто первым принял — за тем и закрепится. Без галочки (по умолчанию) — прежний порядок:
+        первому дежурному. Включать только после проверки мгновенных уведомлений на настоящем телефоне: без них
+        сотрудник увидит предложение с опозданием
     botHours:
       $ref: '#/BotHours'
+    signalRules:
+      $ref: signals.yaml#/SignalRules
 OrgSettingsUpdate:
   type: object
   minProperties: 1
@@ -117,6 +127,8 @@ OrgSettingsUpdate:
       type: boolean
     readingsExport:
       type: boolean
+    taskOffers:
+      type: boolean
     houseChats:
       type: boolean
     houseChatReporters:
@@ -137,6 +149,8 @@ OrgSettingsUpdate:
       maximum: 50
     botHours:
       $ref: '#/BotHours'
+    signalRules:
+      $ref: signals.yaml#/SignalRules
 SecondFactorRoles:
   type: array
   uniqueItems: true

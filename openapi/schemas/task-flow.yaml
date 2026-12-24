@@ -65,7 +65,14 @@ TaskHistoryItem:
       type: string
       description: |
         created, assign, take, start, complete, confirm, return, resolve, transfer, cancel, classify, escalate,
-        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание)
+        note (промежуточный отчёт; текст — в `GET /tasks/{taskId}/notes`), edit (исправили адрес или описание),
+        offered (предложили исполнителям), offer_declined (отказ), offers_closed (предложения отозваны),
+        dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность),
+        report_received, report_held, report_confirmed, report_other_work, report_taken, report_opinion, report_accepted,
+        report_rejected (отчёт с телефона, см. `GET /tasks/{taskId}/reports`),
+        triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
+        передали, передан со сменой), emergency_confirmed, emergency_dismissed (не авария),
+        emergency_resolved (авария устранена), danger_resolved и danger_dismissed (устранена или снята одна из опасностей, авария идёт)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -98,6 +105,18 @@ TaskHistoryItem:
         - integer
         - 'null'
       description: Уровень подъёма (для escalate)
+    people:
+      type: array
+      description: Имена — для offered, offer_declined и offers_closed
+      items:
+        type: string
+    reason:
+      type: [string, 'null']
+      description: Код причины — для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed
+    until:
+      type: [string, 'null']
+      format: date-time
+      description: Начало смены — для dispatch_waiting
     changes:
       type: array
       description: Для edit — что исправили. У описания from и to пустые (текст в журнал не пишется)
@@ -228,6 +247,13 @@ TaskNote:
     createdAt:
       type: string
       format: date-time
+    reportId:
+      type: [string, 'null']
+      format: uuid
+      description: Отчёт с телефона, из которого сделана запись
+    performedAt: { type: [string, 'null'], format: date-time }
+    composedAt: { type: [string, 'null'], format: date-time }
+    sentAt: { type: [string, 'null'], format: date-time }
 TaskNoteList:
   type: object
   required: [items]
@@ -237,3 +263,37 @@ TaskNoteList:
       description: Старые сверху
       items:
         $ref: '#/TaskNote'
+SignalDangerKind:
+  type: string
+  description: Виды опасности — как в HazardKind; requests — много обращений по одному дому без признака опасности в части из них
+  enum: [gas, carbon_monoxide, trapped, medical, fire, electric_water, burst, explosion, lift_trapped, reported, requests]
+SignalDanger:
+  type: object
+  required: [kind, at]
+  properties:
+    kind:
+      $ref: '#/SignalDangerKind'
+    at:
+      type: string
+      format: date-time
+      description: Когда об этой опасности сказали в последний раз
+EmergencyEnd:
+  type: object
+  additionalProperties: false
+  required: [dangerAt]
+  properties:
+    dangerAt:
+      type: [string, 'null']
+      format: date-time
+      description: |
+        `Signal.dangerAt` из карточки, которую видел человек. Пусто, если там пусто. Нет поля — 400.
+        За это время о какой-то опасности сказали снова или её сняли — 409 `new_danger`, ничего не меняется
+    kinds:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/SignalDangerKind'
+      description: |
+        Какие опасности закончились. Остальные остаются, и сигнал идёт дальше; он заканчивается с последней.
+        Можно не указывать, если опасность одна; названо несколько — 400 `choose_dangers`

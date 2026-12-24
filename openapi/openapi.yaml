@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.34.0
+  version: 0.39.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -36,6 +36,9 @@ tags:
     description: Виды работ и их сроки
   - name: tasks
     description: Единая задача
+  - name: signals
+    description: |
+      Сигналы сотрудникам: кому, когда, кто принял. Открывает и закрывает их ядро; порядок и сроки — настройка `signalRules`
   - name: settings
     description: Настройки организации
   - name: houses
@@ -80,6 +83,7 @@ paths:
   /auth/second-factor/confirm: { $ref: 'paths/second-factor.yaml#/confirm' }
   /me/sessions: { $ref: 'paths/sessions.yaml#/mySessions' }
   /me/sessions/{sessionId}: { $ref: 'paths/sessions.yaml#/mySession' }
+  /me/offers: { $ref: 'paths/offers.yaml#/mine' }
   /me/device: { $ref: 'paths/app.yaml#/device' }
   /ai/suggestions: { $ref: 'paths/ai-suggestions.yaml#/list' }
   /ai/suggestions/{suggestionId}/decision: { $ref: 'paths/ai-suggestions.yaml#/decision' }
@@ -126,6 +130,12 @@ paths:
   /services/{serviceId}/duty: { $ref: 'paths/duty.yaml#/duty' }
   /services/{serviceId}/duty/now: { $ref: 'paths/duty.yaml#/now' }
   /services/{serviceId}/duty/{shiftId}: { $ref: 'paths/duty.yaml#/shift' }
+  /delegations: { $ref: 'paths/delegations.yaml#/delegations' }
+  /delegations/{delegationId}/end: { $ref: 'paths/delegations.yaml#/end' }
+  /services/{serviceId}/stand-ins: { $ref: 'paths/stand-ins.yaml#/standIns' }
+  /services/{serviceId}/stand-ins/{standInId}/end: { $ref: 'paths/stand-ins.yaml#/end' }
+  /services/{serviceId}/deputy-order: { $ref: 'paths/stand-ins.yaml#/order' }
+  /services/{serviceId}/responsible: { $ref: 'paths/stand-ins.yaml#/responsible' }
   /absences: { $ref: 'paths/absences.yaml#/absences' }
   /absences/{absenceId}: { $ref: 'paths/absences.yaml#/absence' }
   /journal: { $ref: 'paths/journal.yaml#/journal' }
@@ -141,13 +151,35 @@ paths:
   /tasks/{taskId}/transfer: { $ref: 'paths/task-flow.yaml#/transfer' }
   /tasks/{taskId}/return: { $ref: 'paths/task-flow.yaml#/return' }
   /tasks/{taskId}/take: { $ref: 'paths/task-flow.yaml#/take' }
+  /tasks/{taskId}/offers: { $ref: 'paths/offers.yaml#/offers' }
+  /tasks/{taskId}/offer/accept: { $ref: 'paths/offers.yaml#/accept' }
+  /tasks/{taskId}/offer/decline: { $ref: 'paths/offers.yaml#/decline' }
+  /tasks/{taskId}/complexity: { $ref: 'paths/offers.yaml#/complexity' }
   /tasks/{taskId}/photos: { $ref: 'paths/task-photos.yaml#/photos' }
   /tasks/{taskId}/photos/{photoId}: { $ref: 'paths/task-photos.yaml#/photo' }
+  /tasks/{taskId}/reports: { $ref: 'paths/task-reports.yaml#/ofTask' }
+  /task-reports: { $ref: 'paths/task-reports.yaml#/reports' }
+  /task-reports/{reportId}: { $ref: 'paths/task-reports.yaml#/report' }
+  /task-reports/{reportId}/photos/{photoId}: { $ref: 'paths/task-reports.yaml#/photo' }
+  /task-reports/{reportId}/confirm: { $ref: 'paths/task-reports.yaml#/confirm' }
+  /task-reports/{reportId}/take-over: { $ref: 'paths/task-report-review.yaml#/takeOver' }
+  /task-reports/{reportId}/opinion: { $ref: 'paths/task-report-review.yaml#/opinion' }
+  /task-reports/{reportId}/accept: { $ref: 'paths/task-report-review.yaml#/accept' }
+  /task-reports/{reportId}/reject: { $ref: 'paths/task-report-review.yaml#/reject' }
   /tasks/{taskId}/assign: { $ref: 'paths/task-actions.yaml#/assign' }
   /tasks/{taskId}/start: { $ref: 'paths/task-actions.yaml#/start' }
   /tasks/{taskId}/complete: { $ref: 'paths/task-actions.yaml#/complete' }
   /tasks/{taskId}/confirm: { $ref: 'paths/task-actions.yaml#/confirm' }
   /tasks/{taskId}/classify: { $ref: 'paths/task-actions.yaml#/classify' }
+  /tasks/{taskId}/triage: { $ref: 'paths/task-triage.yaml#/triage' }
+  /tasks/{taskId}/triage/release: { $ref: 'paths/task-triage.yaml#/release' }
+  /signals: { $ref: 'paths/signals.yaml#/signals' }
+  /signals/digest: { $ref: 'paths/signals.yaml#/digest' }
+  /signals/{signalId}/accept: { $ref: 'paths/signals.yaml#/accept' }
+  /signals/{signalId}/release: { $ref: 'paths/signals.yaml#/release' }
+  /signals/{signalId}/confirm: { $ref: 'paths/signals.yaml#/confirm' }
+  /signals/{signalId}/dismiss: { $ref: 'paths/signals.yaml#/dismiss' }
+  /signals/{signalId}/resolve: { $ref: 'paths/signals.yaml#/resolve' }
   /tasks/{taskId}/cancel: { $ref: 'paths/task-actions.yaml#/cancel' }
   /integration/units: { $ref: 'paths/integration.yaml#/units' }
   /integration/houses: { $ref: 'paths/integration.yaml#/houses' }
@@ -215,10 +247,12 @@ components:
     ShiftId: { $ref: 'parameters.yaml#/ShiftId' }
     WorkTypeId: { $ref: 'parameters.yaml#/WorkTypeId' }
     TaskId: { $ref: 'parameters.yaml#/TaskId' }
+    SignalId: { $ref: 'parameters.yaml#/SignalId' }
     LoginRequestId: { $ref: 'parameters.yaml#/LoginRequestId' }
     DeviceId: { $ref: 'parameters.yaml#/DeviceId' }
     DeviceStateFilter: { $ref: 'parameters.yaml#/DeviceStateFilter' }
     SessionId: { $ref: 'parameters.yaml#/SessionId' }
+    ReportId: { $ref: 'parameters.yaml#/ReportId' }
     PhotoId: { $ref: 'parameters.yaml#/PhotoId' }
     Cursor: { $ref: 'parameters.yaml#/Cursor' }
     IdempotencyKey: { $ref: 'parameters.yaml#/IdempotencyKey' }

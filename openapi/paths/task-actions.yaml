@@ -12,7 +12,7 @@ assign:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskAssign
+            $ref: ../schemas/task-actions.yaml#/TaskAssign
     responses:
       '200':
         description: Задача назначена
@@ -78,7 +78,7 @@ complete:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskComplete
+            $ref: ../schemas/task-actions.yaml#/TaskComplete
     responses:
       '200':
         description: Задача выполнена, ждёт подтверждения
@@ -102,6 +102,10 @@ confirm:
   post:
     operationId: confirmTask
     summary: "Подтвердить выполнение и закрыть"
+    description: |
+      Свою работу принять нельзя при любой должности и любых ролях: если вошедший — исполнитель задачи
+      или сам отметил её выполненной, ответ 403 `own_work`. Вернуть свою работу на доработку можно.
+      По заявке идёт авария — 409 `emergency_active`: сначала человек решает, устранена ли она (`POST /signals/{signalId}/resolve`).
     tags: [tasks]
     x-permission: tasks.confirm
     parameters:
@@ -146,7 +150,7 @@ classify:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskClassify
+            $ref: ../schemas/task-actions.yaml#/TaskClassify
     responses:
       '200':
         description: Вид работ указан, срок пересчитан
@@ -170,6 +174,8 @@ cancel:
   post:
     operationId: cancelTask
     summary: "Отменить задачу"
+    description: |
+      По заявке идёт авария — 409 `emergency_active`. Лишний дубль отменить можно, пока ту же аварию ведёт другая открытая заявка.
     tags: [tasks]
     x-permission: tasks.cancel
     parameters:
@@ -180,7 +186,7 @@ cancel:
       content:
         application/json:
           schema:
-            $ref: ../schemas/tasks.yaml#/TaskCancel
+            $ref: ../schemas/task-actions.yaml#/TaskCancel
     responses:
       '200':
         description: Задача отменена
