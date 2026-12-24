@@ -38,6 +38,11 @@ HouseNotice:
       type:
         - string
         - 'null'
+    outageId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Отключение, зарегистрированное по этому черновику; пусто — ещё не разобран
     createdAt:
       type: string
       format: date-time

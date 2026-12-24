@@ -64,6 +64,16 @@ tasks:
         schema:
           type: string
           format: date-time
+      - name: outageId
+        in: query
+        description: Обращения, связанные с этим отключением
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+      - name: outageLink
+        in: query
+        description: check — ждут проверки связи с отключением, linked — связь подтверждена
+        schema:
+          $ref: ../schemas/outages.yaml#/TaskOutageLink
       - name: overdue
         in: query
         description: Только открытые задачи с прошедшим сроком
@@ -80,7 +90,7 @@ tasks:
         in: query
         description: |
           Очередь своих служб, которую можно взять себе (`POST /tasks/{id}/take`): новые без исполнителя.
-          Для работника с правом tasks.complete — даже если он видит только свои задачи
+          Только задачи, которые сотрудник и так видит по праву tasks.view. Работник до взятия видит краткий вид — `GET /me/offers`
         schema:
           type: boolean
       - name: sort
@@ -106,6 +116,12 @@ tasks:
         description: Только задачи, поднятые выше (просрочены или не взяты вовремя)
         schema:
           type: boolean
+      - name: resolution
+        in: query
+        description: Как закрыты без выезда; `repair` — только закрытые обычным порядком (выполненная работа)
+        schema:
+          type: string
+          enum: [consultation, solved_by_phone, contacts_given, passed_to_partner, repair]
       - name: emergency
         in: query
         description: Только открытые задачи с пометкой «возможная авария»
