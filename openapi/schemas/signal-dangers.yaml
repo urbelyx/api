@@ -1,22 +1,94 @@
-# Опасности аварии: какие названы и какие человек закончил.
-SignalDangerKind:
+# Опасности: виды, сами опасности на карточках сигнала и заявки, решения человека о них.
+DangerKindCode:
   type: string
-  description: Виды опасности — как в HazardKind; requests — много обращений по одному дому без признака опасности в части из них
-  enum: [gas, carbon_monoxide, trapped, medical, fire, electric_water, burst, explosion, lift_trapped, reported, requests]
+  pattern: '^[a-z][a-z_]{1,39}$'
+  description: |
+    Код вида из `GET /danger-kinds`. Список открытый: новый вид появляется без новой версии договора, незнакомый код — не ошибка,
+    показывайте `title`. Сейчас: gas, carbon_monoxide, trapped, medical, fire, collapse, electric_water, electricity, burst, explosion,
+    falling, open_shaft, flood, lift_trapped, reported (житель сообщил об опасности, вид неизвестен), requests (много обращений по одному дому)
+DangerKind:
+  type: object
+  required: [code, title, rank, aboutPeople]
+  properties:
+    code:
+      $ref: '#/DangerKindCode'
+    title: { type: string, description: Название для человека }
+    rank: { type: integer, description: 'Порядок: меньше — страшнее' }
+    aboutPeople: { type: boolean, description: 'О людях. В другом обращении это может быть другой человек, поэтому сама с прежней не сливается' }
+DangerKindList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, description: От самой страшной, items: { $ref: '#/DangerKind' } }
+DangerSource:
+  type: string
+  enum: [resident, call, staff, report, assistant, system]
+  description: |
+    Кто сказал: resident — житель в мессенджере, call — звонок, staff — сотрудник, report — отчёт исполнителя, assistant — помощник ИИ,
+    system — само ядро (по числу обращений)
+DangerReport:
+  type: object
+  description: Одно обращение о ней
+  required: [id, taskId, taskNumber, source, place, firstAt, at]
+  properties:
+    id: { $ref: common.yaml#/Id }
+    taskId: { $ref: common.yaml#/Id }
+    taskNumber: { type: integer }
+    source: { $ref: '#/DangerSource' }
+    place: { type: [string, 'null'], description: 'Место словами, например «подъезд 2, подвал». Пусто — не назвали или заявка сотруднику не видна' }
+    firstAt: { type: string, format: date-time }
+    at: { type: string, format: date-time, description: Когда в этом обращении сказали о ней в последний раз }
 SignalDanger:
   type: object
-  required: [kind, at]
+  description: Самостоятельная опасность. Две одного вида в разных местах — две записи, снимаются по отдельности
+  required: [id, kind, title, foundAt, at, places, reports]
   properties:
-    kind:
-      $ref: '#/SignalDangerKind'
-    at:
+    id: { $ref: common.yaml#/Id }
+    kind: { $ref: '#/DangerKindCode' }
+    title: { type: string }
+    foundAt: { type: string, format: date-time, description: Когда обнаружена }
+    at: { type: string, format: date-time, description: Когда о ней сказали в последний раз }
+    places: { type: array, description: 'Все названные места: одна опасность могла распространиться', items: { type: string } }
+    reports: { type: array, items: { $ref: '#/DangerReport' } }
+TaskDanger:
+  type: object
+  required: [id, kind, title, state, foundAt, at, places, source, endedAt, endedBy, basis, mergedInto]
+  properties:
+    id: { $ref: common.yaml#/Id }
+    kind: { $ref: '#/DangerKindCode' }
+    title: { type: string }
+    state:
       type: string
-      format: date-time
-      description: Когда об этой опасности сказали в последний раз
+      enum: [active, parted, resolved, dismissed, merged, closed]
+      description: |
+        active — идёт; resolved — устранена; dismissed — опасности не было; merged — объединена с другой (`mergedInto`);
+        parted — заявка оказалась не о ней (разделил человек или ей исправили адрес); closed — открытых заявок о ней не осталось
+    foundAt: { type: string, format: date-time }
+    at: { type: string, format: date-time }
+    places: { type: array, items: { type: string } }
+    source: { $ref: '#/DangerSource' }
+    endedAt: { type: [string, 'null'], format: date-time }
+    endedBy:
+      oneOf: [{ $ref: signals.yaml#/PersonRef }, { type: 'null' }]
+      description: Кто решил. Пусто — идёт или закончило само ядро
+    basis: { type: [string, 'null'], description: На каком основании }
+    mergedInto:
+      oneOf: [{ $ref: common.yaml#/Id }, { type: 'null' }]
+TaskDangerList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, description: По времени обнаружения, items: { $ref: '#/TaskDanger' } }
+Basis:
+  type: string
+  minLength: 1
+  maxLength: 1000
+  pattern: '\S'
+  description: Своими словами, на чём основано решение. Остаётся в истории заявки. Телефоны и ФИО жителей не писать
 EmergencyEnd:
   type: object
   additionalProperties: false
-  required: [dangerAt]
+  required: [dangerAt, basis]
   properties:
     dangerAt:
       type: [string, 'null']
@@ -24,12 +96,33 @@ EmergencyEnd:
       description: |
         `Signal.dangerAt` из карточки, которую видел человек. Пусто, если там пусто. Нет поля — 400.
         За это время о какой-то опасности сказали снова или её сняли — 409 `new_danger`, ничего не меняется
-    kinds:
+    basis: { $ref: '#/Basis' }
+    dangers:
       type: array
       minItems: 1
+      maxItems: 100
       uniqueItems: true
-      items:
-        $ref: '#/SignalDangerKind'
+      items: { $ref: common.yaml#/Id }
       description: |
-        Какие опасности закончились. Остальные остаются, и сигнал идёт дальше; он заканчивается с последней.
-        Можно не указывать, если опасность одна; названо несколько — 400 `choose_dangers`
+        Какие опасности закончились (`Signal.dangers[].id`). Остальные остаются, и сигнал идёт дальше; он заканчивается с последней.
+        Можно не указывать, если опасность одна; их несколько — 400 `choose_dangers`
+DangerMerge:
+  type: object
+  additionalProperties: false
+  required: [into, reason]
+  properties:
+    into: { $ref: common.yaml#/Id }
+    reason: { $ref: '#/Basis' }
+DangerSplit:
+  type: object
+  additionalProperties: false
+  required: [reports, reason]
+  properties:
+    reports:
+      type: array
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+      items: { $ref: common.yaml#/Id }
+      description: Обращения о другой опасности (`reports[].id`). Все сразу — 400
+    reason: { $ref: '#/Basis' }

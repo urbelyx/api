@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.43.0
+  version: 0.44.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -193,6 +193,10 @@ paths:
   /signals/{signalId}/confirm: { $ref: 'paths/signals.yaml#/confirm' }
   /signals/{signalId}/dismiss: { $ref: 'paths/signals.yaml#/dismiss' }
   /signals/{signalId}/resolve: { $ref: 'paths/signals.yaml#/resolve' }
+  /danger-kinds: { $ref: 'paths/dangers.yaml#/kinds' }
+  /tasks/{taskId}/dangers: { $ref: 'paths/dangers.yaml#/ofTask' }
+  /dangers/{dangerId}/merge: { $ref: 'paths/dangers.yaml#/merge' }
+  /dangers/{dangerId}/split: { $ref: 'paths/dangers.yaml#/split' }
   /tasks/{taskId}/cancel: { $ref: 'paths/task-actions.yaml#/cancel' }
   /integration/units: { $ref: 'paths/integration.yaml#/units' }
   /integration/houses: { $ref: 'paths/integration.yaml#/houses' }
@@ -278,6 +282,7 @@ components:
     TaskId: { $ref: 'parameters.yaml#/TaskId' }
     OutageId: { $ref: 'parameters.yaml#/OutageId' }
     SignalId: { $ref: 'parameters.yaml#/SignalId' }
+    DangerId: { $ref: 'parameters.yaml#/DangerId' }
     LoginRequestId: { $ref: 'parameters.yaml#/LoginRequestId' }
     DeviceId: { $ref: 'parameters.yaml#/DeviceId' }
     DeviceStateFilter: { $ref: 'parameters.yaml#/DeviceStateFilter' }

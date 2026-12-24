@@ -29,6 +29,12 @@ SignalId:
   required: true
   schema:
     $ref: schemas/common.yaml#/Id
+DangerId:
+  name: dangerId
+  in: path
+  required: true
+  schema:
+    $ref: schemas/common.yaml#/Id
 TaskId:
   name: taskId
   in: path

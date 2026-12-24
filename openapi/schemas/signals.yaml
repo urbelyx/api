@@ -7,13 +7,6 @@ SignalKind:
     report_review — отчёт ждёт решения ответственного; transfer_request — другая служба просит принять заявку;
     transfer_dispute — служба не приняла передачу, решает диспетчер; outage_check — срок отключения прошёл или не указан, уточнить
   enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review, transfer_request, transfer_dispute, outage_check]
-HazardKind:
-  type: string
-  description: |
-    gas — газ, carbon_monoxide — угарный газ, trapped — человек не может выйти, medical — человеку плохо, fire — огонь или дым,
-    electric_water — вода у электричества, burst — прорыв горячей воды, explosion — взрыв, lift_trapped — застряли в лифте,
-    reported — житель сам ответил, что есть опасность
-  enum: [gas, carbon_monoxide, trapped, medical, fire, electric_water, burst, explosion, lift_trapped, reported]
 PersonRef:
   type: object
   required: [id, name]
@@ -98,7 +91,7 @@ Signal:
       type: boolean
       description: Аварию подтвердил человек
     dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали опасность. Верните в `resolve` и `dismiss` }
-    dangers: { type: array, items: { $ref: signal-dangers.yaml#/SignalDanger }, description: Названные и ещё не снятые опасности аварии. Пусто — сигнал закончился или не об аварии }
+    dangers: { type: array, items: { $ref: signal-dangers.yaml#/SignalDanger }, description: Идущие опасности аварии от самой страшной. Пусто — сигнал закончился или не об аварии }
     reports:
       type: integer
       minimum: 1

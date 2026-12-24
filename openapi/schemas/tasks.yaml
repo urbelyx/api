@@ -247,9 +247,9 @@ Task:
       description: Почему последний раз передали в другую службу
     hazard:
       oneOf:
-        - $ref: signals.yaml#/HazardKind
+        - $ref: signal-dangers.yaml#/DangerKindCode
         - type: 'null'
-      description: Признак опасности в тексте обращения. По нему идёт аварийный сигнал, даже если тема не распознана
+      description: Самая страшная опасность заявки. По ней идёт аварийный сигнал, даже если тема не распознана. Все — `GET /tasks/{taskId}/dangers`
     emergencyConfirmed:
       type: boolean
       description: Аварию подтвердил человек (`POST /signals/{id}/confirm`)

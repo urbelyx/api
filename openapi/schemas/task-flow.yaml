@@ -81,7 +81,8 @@ TaskHistoryItem:
         report_rejected, report_recheck (отчёт с телефона, см. `GET /tasks/{taskId}/reports`),
         triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
         передали, передан со сменой), emergency_confirmed, emergency_dismissed (не авария),
-        emergency_resolved (авария устранена), danger_resolved и danger_dismissed (устранена или снята одна из опасностей, авария идёт)
+        emergency_resolved (авария устранена), danger_resolved и danger_dismissed (устранена или снята одна из опасностей, авария идёт),
+        dangers_merged (человек решил, что опасность одна), danger_split (что их несколько)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
