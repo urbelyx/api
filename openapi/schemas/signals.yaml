@@ -97,7 +97,8 @@ Signal:
     confirmed:
       type: boolean
       description: Аварию подтвердил человек
-    dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали новую опасность. Верните в `resolve` и `dismiss` }
+    dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали опасность. Верните в `resolve` и `dismiss` }
+    dangers: { type: array, items: { $ref: task-flow.yaml#/SignalDanger }, description: Названные и ещё не снятые опасности аварии. Пусто — сигнал закончился или не об аварии }
     reports:
       type: integer
       minimum: 1
@@ -111,8 +112,7 @@ Signal:
     handover:
       type: boolean
       description: Передан от прежнего принявшего и ждёт нового
-    mine:
-      type: boolean
+    mine: { type: boolean }
     canAccept:
       type: boolean
     canRelease:
