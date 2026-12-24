@@ -156,18 +156,19 @@ dismiss:
     operationId: dismissEmergency
     summary: "Это не авария"
     description: |
-      Только для вида emergency. Снимает с задач пометку аварии, сигнал заканчивается. Задачи остаются и идут обычным порядком.
+      Только для вида emergency. Снимает с задач пометку об указанных опасностях; не осталось ни одной — сигнал заканчивается.
+      Задачи остаются и идут обычным порядком. Об опасности сказали снова — новый сигнал.
     tags: [signals]
     x-permission: tasks.assign
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/SignalId
       - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
     requestBody:
-      required: false
+      required: true
       content:
         application/json:
           schema:
-            $ref: ../schemas/task-flow.yaml#/EmergencyEnd
+            $ref: ../schemas/signal-dangers.yaml#/EmergencyEnd
     responses:
       '200':
         description: Пометка снята
@@ -175,6 +176,8 @@ dismiss:
           application/json:
             schema:
               $ref: ../schemas/signals.yaml#/Signal
+      '400':
+        $ref: ../responses.yaml#/BadRequest
       '401':
         $ref: ../responses.yaml#/Unauthorized
       '403':
@@ -190,20 +193,21 @@ resolve:
     operationId: resolveEmergency
     summary: "Авария устранена"
     description: |
-      Только для вида emergency. Человек решил, что опасности больше нет: сигнал всей группы обращений заканчивается.
-      Заявки остаются, пометка опасности на них — история; ремонт может продолжаться. Новая опасность откроет новый сигнал.
-      Пока авария не устранена и не снята (`dismiss`), работу по заявке принять нельзя — 409 `emergency_active`.
+      Только для вида emergency. Человек решил, что указанных опасностей больше нет. Устранение одной не снимает остальные:
+      сигнал всей группы обращений заканчивается, когда не осталось ни одной.
+      Заявки остаются, пометка опасности на них — история; ремонт может продолжаться. Об опасности сказали снова (в том числе о той же) — новый сигнал.
+      Пока авария не устранена и не снята (`dismiss`), работу по заявке не принять, саму заявку не закрыть без выезда и не отменить — 409 `emergency_active`.
     tags: [signals]
     x-permission: tasks.assign
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/SignalId
       - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
     requestBody:
-      required: false
+      required: true
       content:
         application/json:
           schema:
-            $ref: ../schemas/task-flow.yaml#/EmergencyEnd
+            $ref: ../schemas/signal-dangers.yaml#/EmergencyEnd
     responses:
       '200':
         description: Авария закончена
@@ -211,6 +215,8 @@ resolve:
           application/json:
             schema:
               $ref: ../schemas/signals.yaml#/Signal
+      '400':
+        $ref: ../responses.yaml#/BadRequest
       '401':
         $ref: ../responses.yaml#/Unauthorized
       '403':
