@@ -59,6 +59,7 @@ resolve:
     description: |
       Когда работа не нужна: консультация или решено по телефону. Из статусов new и assigned.
       Повтор или ошибка — это отмена (`cancel`), устная передача аварийной — передача (`transfer`).
+      По заявке идёт авария — 409 `emergency_active`: сначала `POST /signals/{signalId}/resolve` или `dismiss`.
     tags: [tasks]
     x-permission: tasks.resolve
     parameters:
