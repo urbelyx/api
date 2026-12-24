@@ -1,0 +1,80 @@
+# Именные полномочия: один механизм для всех модулей. Виды — в справочнике прав (standIns).
+DelegationCreate:
+  type: object
+  required: [personId, kind, serviceId, reason]
+  properties:
+    personId:
+      $ref: common.yaml#/Id
+    kind:
+      type: string
+      maxLength: 64
+      description: Код вида из справочника прав
+    serviceId:
+      type: [string, 'null']
+      format: uuid
+      description: Служба, где действует полномочие; null — вся организация (если вид это допускает)
+    startsAt:
+      type: string
+      format: date-time
+      description: По умолчанию сейчас. Задним числом нельзя
+    endsAt:
+      type: string
+      format: date-time
+      description: Нет — бессрочно
+    toDeputy:
+      type: boolean
+      default: false
+      description: Разрешить передачу заместителю начальника на время замещения. Только для полномочия в службе
+    reason:
+      $ref: stand-ins.yaml#/Reason
+Delegation:
+  type: object
+  required: [id, serviceId, personId, personName, kind, toDeputy, state, startsAt, endsAt, reason, createdAt, endedAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    serviceId:
+      type: [string, 'null']
+      format: uuid
+    personId:
+      $ref: common.yaml#/Id
+    personName:
+      type: string
+    kind:
+      type: string
+    toDeputy:
+      type: boolean
+      description: Переходит заместителю на время замещения
+    state:
+      type: string
+      enum: [planned, active, ended]
+    startsAt:
+      type: string
+      format: date-time
+    endsAt:
+      type: [string, 'null']
+      format: date-time
+    reason:
+      $ref: stand-ins.yaml#/Reason
+    createdBy:
+      type: [string, 'null']
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    endedAt:
+      type: [string, 'null']
+      format: date-time
+    endedBy:
+      type: [string, 'null']
+      format: uuid
+    endReason:
+      type: [string, 'null']
+DelegationList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Delegation'
