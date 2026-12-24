@@ -78,7 +78,7 @@ TaskDangerList:
   type: object
   required: [items]
   properties:
-    items: { type: array, description: По времени обнаружения, items: { $ref: '#/TaskDanger' } }
+    items: { type: array, description: 'Сначала идущие, от самой страшной, потом прошлые', items: { $ref: '#/TaskDanger' } }
 Basis:
   type: string
   minLength: 1
