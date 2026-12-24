@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.44.0
+  version: 0.45.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -100,6 +100,8 @@ paths:
   /tasks/{taskId}/resident-messages: { $ref: 'paths/resident-messages.yaml#/messages' }
   /resident-messages/failed: { $ref: 'paths/resident-messages.yaml#/failed' }
   /resident-messages/failed/{messageId}/retry: { $ref: 'paths/resident-messages.yaml#/retry' }
+  /resident-messages/unparsed: { $ref: 'paths/incoming.yaml#/unparsed' }
+  /resident-messages/unparsed/{messageId}/close: { $ref: 'paths/incoming.yaml#/close' }
   /tasks/{taskId}/resident-messages/read: { $ref: 'paths/resident-messages.yaml#/read' }
   /tasks/{taskId}/resident-messages/photos/{photoId}: { $ref: 'paths/resident-messages.yaml#/photo' }
   /auth/messenger/channels: { $ref: 'paths/messenger-login.yaml#/channels' }
@@ -255,6 +257,7 @@ paths:
   /house-chats/{houseChatId}: { $ref: 'paths/house-chats.yaml#/chat' }
   /houses/{houseId}/chats: { $ref: 'paths/house-chats.yaml#/ofHouse' }
   /channel/photos: { $ref: 'paths/channel.yaml#/photo' }
+  /channel/memo: { $ref: 'paths/incoming.yaml#/memo' }
   /channel/outbox: { $ref: 'paths/channel.yaml#/outbox' }
   /channel/outbox/{messageId}/result: { $ref: 'paths/channel.yaml#/outboxResult' }
   /debts/summary: { $ref: 'paths/debts.yaml#/summary' }

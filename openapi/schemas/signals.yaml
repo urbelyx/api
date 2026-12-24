@@ -5,8 +5,9 @@ SignalKind:
     unclassified — тема или участок не распознаны; review — ждёт приёмки; not_accepted — никто из предложенных
     не принял; needs_manual — распределить можно только вручную; report_confirm — работнику нужно подтвердить отчёт;
     report_review — отчёт ждёт решения ответственного; transfer_request — другая служба просит принять заявку;
-    transfer_dispute — служба не приняла передачу, решает диспетчер; outage_check — срок отключения прошёл или не указан, уточнить
-  enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review, transfer_request, transfer_dispute, outage_check]
+    transfer_dispute — служба не приняла передачу, решает диспетчер; outage_check — срок отключения прошёл или не указан, уточнить;
+    unparsed — ядро не смогло разобрать сообщение жителя, его надо прочитать (`GET /resident-messages/unparsed`, номер в subjectId)
+  enum: [emergency, overdue, not_taken, unclassified, review, not_accepted, needs_manual, report_confirm, report_review, transfer_request, transfer_dispute, outage_check, unparsed]
 PersonRef:
   type: object
   required: [id, name]
@@ -51,7 +52,7 @@ Signal:
       oneOf:
         - $ref: common.yaml#/Id
         - type: 'null'
-      description: Пусто, если сигнал не о задаче (например, об отключении — его номер в subjectId)
+      description: Пусто, если сигнал не о задаче (об отключении, о неразобранном сообщении — их номера в subjectId)
     taskNumber:
       type: [integer, 'null']
     title:
@@ -258,7 +259,7 @@ SignalRule:
 SignalRules:
   type: object
   additionalProperties: false
-  description: Порядок и сроки сигналов организации. Меняется целиком
+  description: Порядок и сроки сигналов организации. Меняется целиком; не прислали `unparsed` — для него действует порядок по умолчанию
   required: [emergency, overdue, notTaken, unclassified, review, reviewEmergency, notAccepted, needsManual, reportConfirm, reportReview,
     transferRequest, transferDispute, outageCheck,
     reviewDigestHours, reviewEmergencyDigestHours, digestAt, workHours]
@@ -276,6 +277,8 @@ SignalRules:
     transferRequest: { $ref: '#/SignalRule' }
     transferDispute: { $ref: '#/SignalRule' }
     outageCheck: { $ref: '#/SignalRule' }
+    unparsed:
+      $ref: '#/SignalRule'
     reviewDigestHours:
       type: integer
       minimum: 1
