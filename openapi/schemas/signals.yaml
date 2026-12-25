@@ -91,7 +91,10 @@ Signal:
     confirmed:
       type: boolean
       description: Аварию подтвердил человек
-    dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали опасность. Верните в `resolve` и `dismiss` }
+    dangerAt: { type: [string, 'null'], format: date-time, description: Когда в последний раз назвали опасность }
+    dangersVersion:
+      oneOf: [{ $ref: signal-dangers.yaml#/DangersVersion }, { type: 'null' }]
+      description: Что именно человек видит на карточке. Верните в `resolve` и `dismiss`. Пусто — опасностей на карточке нет
     dangers: { type: array, items: { $ref: signal-dangers.yaml#/SignalDanger }, description: Идущие опасности аварии от самой страшной. Пусто — сигнал закончился или не об аварии }
     reports:
       type: integer
