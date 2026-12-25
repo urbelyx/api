@@ -1,0 +1,270 @@
+# Распределение заявок: предложение исполнителям, подбор, сложность.
+Complexity:
+  type: integer
+  minimum: 1
+  maximum: 3
+  description: Сложность работы — 1 простая, 2 обычная, 3 сложная. Столько же весит заявка в загрузке исполнителя
+WorkSpecialties:
+  type: array
+  uniqueItems: true
+  maxItems: 9
+  description: |
+    Кому подходит работа: достаточно одной из специальностей (`GET /people/specialties`). Пусто и работа не
+    универсальная — подбор не идёт, заявка у человека на ручном распределении
+  items:
+    type: string
+    maxLength: 40
+OfferRules:
+  type: object
+  additionalProperties: false
+  description: |
+    Правила предложения заявок в службе с доставкой on_duty (работают при `OrgSettings.taskOffers`).
+    Минуты считаются от первого предложения заявки.
+  required: [count, widenMinutes, alertMinutes, minShiftMinutes, maxPending]
+  properties:
+    count:
+      type: integer
+      minimum: 1
+      maximum: 10
+      default: 2
+      description: Скольким исполнителям предлагать сразу
+    widenMinutes:
+      type: integer
+      minimum: 1
+      maximum: 240
+      default: 5
+      description: Никто не принял — через столько минут предложить всем остальным подходящим на смене
+    alertMinutes:
+      type: integer
+      minimum: 2
+      maximum: 480
+      default: 10
+      description: Никто не принял — через столько минут уведомить руководителя и диспетчера. Больше widenMinutes
+    minShiftMinutes:
+      type: integer
+      minimum: 0
+      maximum: 720
+      default: 60
+      description: Не предлагать тому, у кого до конца смены (или начала отсутствия) осталось меньше
+    maxPending:
+      type: integer
+      minimum: 1
+      maximum: 20
+      default: 3
+      description: Не больше стольких неотвеченных предложений одному исполнителю за раз; остальные заявки ждут очереди
+DispatchState:
+  type: string
+  description: |
+    queued — ставится в подбор или ждёт, пока исполнители ответят на прежние предложения;
+    waiting_shift — «Ожидает начала смены»; offering — предложена исполнителям;
+    alerted — никто не принял или все отказались, руководитель и диспетчер уведомлены;
+    manual — подобрать нельзя, исполнителя назначает человек
+  enum: [queued, waiting_shift, offering, alerted, manual]
+DispatchReason:
+  type: string
+  description: |
+    Почему понадобился человек: not_accepted — никто не принял вовремя; all_declined — все отказались;
+    no_candidates — смена идёт, подходящих нет; no_schedule — график не заполнен, ближайшая смена неизвестна;
+    no_specialty — виду работ не указана специальность; due_before_shift — срок истечёт до начала смены;
+    switched_off — распределение выключили, пока шёл подбор
+  enum: [not_accepted, all_declined, no_candidates, no_schedule, no_specialty, due_before_shift, switched_off]
+Dispatch:
+  type: object
+  required: [state, waitingUntil, reason, pending]
+  properties:
+    state:
+      $ref: '#/DispatchState'
+    waitingUntil:
+      type: [string, 'null']
+      format: date-time
+      description: Начало ближайшей подходящей смены (для waiting_shift)
+    reason:
+      oneOf:
+        - $ref: '#/DispatchReason'
+        - type: 'null'
+      description: Последняя причина, по которой понадобился человек
+    pending:
+      type: integer
+      minimum: 0
+      description: Скольким предложена и ещё ждёт ответа
+DeclineReason:
+  type: string
+  description: busy — занят на другой заявке; not_mine — не моя работа; no_parts — нет материалов или инструмента; shift_ends — не успею до конца смены; other — другое
+  enum: [busy, not_mine, no_parts, shift_ends, other]
+OfferId:
+  allOf:
+    - $ref: common.yaml#/Id
+  description: |
+    Номер предложения (`MyOffer.id`), на которое человек отвечает. При новом подборе предложение новое — ответ со старой
+    карточки ему не засчитывается
+OfferAccept:
+  type: object
+  required: [offerId]
+  properties:
+    offerId:
+      $ref: '#/OfferId'
+OfferDecline:
+  type: object
+  required: [offerId, reason]
+  properties:
+    offerId:
+      $ref: '#/OfferId'
+    reason:
+      $ref: '#/DeclineReason'
+    comment:
+      type: string
+      maxLength: 300
+      description: Пояснение для руководителя и диспетчера
+Urgency:
+  type: string
+  description: emergency — авария или опасность; raised — поднята выше по срокам; normal — обычная
+  enum: [emergency, raised, normal]
+MyOffer:
+  type: object
+  description: |
+    Предложение исполнителю до принятия: что за работа, срок, улица и дом. Квартиры, телефона и текста жителя
+    здесь нет — они открываются после принятия
+  required: [id, taskId, number, title, categories, detail, urgency, serviceName, address, dueAt, complexity, offeredAt, expiresAt, expired]
+  properties:
+    id:
+      $ref: '#/OfferId'
+    taskId:
+      $ref: common.yaml#/Id
+    number:
+      type: integer
+    title:
+      type: string
+      description: Вид работ из справочника или «Вид работ уточняется»
+    categories:
+      type: array
+      description: Специальности, которым подходит работа, названиями; пусто — не указаны
+      items:
+        type: string
+    detail:
+      type: [string, 'null']
+      description: Уточнение из справочника тем («Протекает стояк»); текст жителя и оператора сюда не попадает
+    urgency:
+      $ref: '#/Urgency'
+    serviceName:
+      type: string
+    address:
+      type: [string, 'null']
+      description: Улица и дом из реестра домов; пусто — дом не определён, показывать «Адрес уточняется»
+    dueAt:
+      type: string
+      format: date-time
+    complexity:
+      $ref: '#/Complexity'
+    offeredAt:
+      type: string
+      format: date-time
+    expiresAt:
+      type: string
+      format: date-time
+      description: До этого времени предложение считается в загрузке
+    expired:
+      type: boolean
+      description: Время ответа вышло; принять ещё можно, пока заявку не взял другой
+OpenTask:
+  type: object
+  description: |
+    Заявка без исполнителя, которую я могу взять сам. Служба раздаёт предложениями — после `OfferRules.alertMinutes` без
+    принятия и только тому, кто состоит в службе исполнителем, на смене, на связи, имеет нужную специальность и не
+    отказался в этом подборе; если отказались все или виду работ не указана специальность — назначает человек.
+    В остальных службах — вся очередь службы. Вид до принятия тот же, что у предложения: без квартиры, телефона,
+    имени, фото и текста жителя. Полная карточка открывается после взятия
+  required: [taskId, version, number, title, categories, detail, urgency, serviceName, address, dueAt, complexity]
+  properties:
+    taskId:
+      $ref: common.yaml#/Id
+    version:
+      type: integer
+      description: Передать в `expectedVersion` при взятии — заявку могли изменить, пока человек читал карточку
+    number:
+      type: integer
+    title:
+      type: string
+      description: Вид работ из справочника или «Вид работ уточняется»
+    categories:
+      type: array
+      description: Специальности, которым подходит работа, названиями; пусто — не указаны
+      items:
+        type: string
+    detail:
+      type: [string, 'null']
+      description: Уточнение из справочника тем («Протекает стояк»); текст жителя и оператора сюда не попадает
+    urgency:
+      $ref: '#/Urgency'
+    serviceName:
+      type: string
+    address:
+      type: [string, 'null']
+      description: Улица и дом из реестра домов; пусто — дом не определён, показывать «Адрес уточняется»
+    dueAt:
+      type: string
+      format: date-time
+    complexity:
+      $ref: '#/Complexity'
+MyOfferList:
+  type: object
+  required: [items, open, openTotal]
+  properties:
+    openTotal:
+      type: integer
+      minimum: 0
+      description: Сколько всего заявок можно взять; в `open` — не больше 200
+    open:
+      type: array
+      description: Можно взять самому. Аварийные, затем с ближайшим сроком
+      items:
+        $ref: '#/OpenTask'
+    items:
+      type: array
+      description: Срочные сверху
+      items:
+        $ref: '#/MyOffer'
+TaskOffer:
+  type: object
+  required: [personId, personName, status, offeredAt, expiresAt, answeredAt, reason, comment]
+  properties:
+    personId:
+      $ref: common.yaml#/Id
+    personName:
+      type: string
+    status:
+      type: string
+      description: offered — ждёт ответа; accepted — принял; declined — отказался; withdrawn — предложение отозвано
+      enum: [offered, accepted, declined, withdrawn]
+    offeredAt:
+      type: string
+      format: date-time
+    expiresAt:
+      type: string
+      format: date-time
+    answeredAt:
+      type: [string, 'null']
+      format: date-time
+    reason:
+      oneOf:
+        - $ref: '#/DeclineReason'
+        - type: 'null'
+    comment:
+      type: [string, 'null']
+TaskOfferList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      description: Предложения текущего подбора, по времени
+      items:
+        $ref: '#/TaskOffer'
+TaskComplexity:
+  type: object
+  required: [complexity]
+  properties:
+    complexity:
+      oneOf:
+        - $ref: '#/Complexity'
+        - type: 'null'
+      description: null — вернуть сложность по виду работ
