@@ -34,15 +34,11 @@ TaskAddress:
       maxLength: 300
       description: Адрес текстом, пока нет справочника домов
     premise:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       maxLength: 50
       description: Помещение или квартира
     entrance:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       maxLength: 20
 TaskCreate:
   type: object
@@ -83,17 +79,13 @@ Task:
         Растёт при каждом изменении задачи. Передайте его в действии как `expectedVersion` —
         если задачу уже изменил другой, ядро ответит 409 `stale_version`, ничего не меняя
     workTypeTitle:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Название вида работ
     serviceName:
       type: string
       description: Название службы
     assigneeName:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Имя исполнителя
     orgId:
       $ref: common.yaml#/Id
@@ -131,12 +123,26 @@ Task:
       type: boolean
       description: Программа не смогла решить сама (например, нет дежурного) — нужен человек
     attentionReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: |
         Код причины: unknown_topic — тема не распознана; no_one_on_duty — нет дежурного;
-        no_area — дом не закреплён за участком (или не найден), задача у диспетчера
+        no_area — наш дом без участка (или дом не найден): ЖЭУ определяет диспетчер;
+        foreign_house — дом другой организации; house_unclear — неясно, чей дом, решает диспетчер;
+        outage_check — совпало с действующим отключением, проверить связь; outage_overdue — то же, но срок отключения прошёл;
+        work_conflict — на этот вид работ действуют равные договорённости с разными исполнителями, решает диспетчер;
+        при подборе исполнителя — причина из `DispatchReason` (например, no_specialty, not_accepted)
+    handover:
+      $ref: handovers.yaml#/TaskHandoverOrNull
+    dispatch:
+      oneOf:
+        - $ref: offers.yaml#/Dispatch
+        - type: 'null'
+      description: Подбор исполнителя, пока он идёт или ждёт человека; пусто — подбора нет или он закончен
+    complexity:
+      $ref: offers.yaml#/Complexity
+    complexityManual:
+      type: boolean
+      description: Сложность этой заявки поправил человек (`PUT /tasks/{taskId}/complexity`); иначе она по виду работ
     residentWaiting:
       type: boolean
       default: false
@@ -203,9 +209,7 @@ Task:
         Состояние записи во внешней системе (open, transferred, dispatcher_closed, finished, cancelled),
         только для показа рядом: задачу по нему ядро не закрывает
     resultNote:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Что сделано (при выполнении или при закрытии без выезда)
     fieldWork:
       oneOf:
@@ -217,21 +221,58 @@ Task:
         - $ref: task-flow.yaml#/TaskResolutionKind
         - type: 'null'
       description: Как закрыта без выезда (`POST /tasks/{id}/resolve`); пусто — обычным порядком
+    outage:
+      oneOf:
+        - $ref: outages.yaml#/TaskOutage
+        - type: 'null'
+      description: Связь с отключением из реестра
+    referral:
+      oneOf:
+        - $ref: house-standing.yaml#/Referral
+        - type: 'null'
+      description: Чьи контакты дали или кому передали; есть только при `contacts_given` и `passed_to_partner`
+    externalRoute:
+      type: [string, 'null']
+      description: |
+        Кому звонок передала внешняя система (как там написано). Это только факт передачи:
+        «Аварийная» здесь не означает, что есть признаки аварии
     cancelReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Причина отмены
     returnReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Почему последний раз вернули на доработку
     transferReason:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
       description: Почему последний раз передали в другую службу
+    hazard:
+      oneOf:
+        - $ref: signal-dangers.yaml#/DangerKindCode
+        - type: 'null'
+      description: Самая страшная опасность заявки. По ней идёт аварийный сигнал, даже если тема не распознана. Все — `GET /tasks/{taskId}/dangers`
+    emergencyConfirmed:
+      type: boolean
+      description: Аварию подтвердил человек (`POST /signals/{id}/confirm`)
+    originalText:
+      type: [string, 'null']
+      description: Текст обращения, каким он пришёл; правка описания его не меняет. У задач до версии 0.37.0 пусто
+    originalTopic:
+      type: [string, 'null']
+      description: Тема, какой она пришла (до указания вида работ)
+    triage:
+      oneOf:
+        - $ref: signals.yaml#/Triage
+        - type: 'null'
+      description: Кто сейчас разбирает задачу с нераспознанной темой
+    doneAt:
+      type: [string, 'null']
+      format: date-time
+      description: Когда ядро приняло отметку «выполнено»; от этого времени считается ожидание приёмки. Возврат на доработку очищает
+    review:
+      oneOf:
+        - $ref: signals.yaml#/ReviewState
+        - type: 'null'
+      description: Ожидание приёмки; есть только у выполненной задачи
     createdAt:
       type: string
       format: date-time
@@ -249,51 +290,8 @@ TaskPage:
       items:
         $ref: '#/Task'
     nextCursor:
-      type:
-        - string
-        - 'null'
+      type: [string, 'null']
     total:
       type: integer
       minimum: 0
       description: Сколько всего задач по этим отборам
-TaskAssign:
-  type: object
-  required: [assigneeId]
-  properties:
-    assigneeId:
-      $ref: common.yaml#/Id
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
-TaskComplete:
-  type: object
-  properties:
-    note:
-      type: string
-      maxLength: 2000
-      description: Что сделано. Фото — отдельным запросом `POST /tasks/{taskId}/photos` до отметки. Каждая отметка сохраняется отдельной записью (`GET /tasks/{taskId}/notes`)
-    fieldResult:
-      $ref: power.yaml#/FieldResult
-      description: Для задач по электроэнергии обязателен
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
-TaskCancel:
-  type: object
-  required: [reason]
-  properties:
-    reason:
-      type: string
-      minLength: 1
-      maxLength: 500
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion
-TaskClassify:
-  type: object
-  required: [workTypeId]
-  properties:
-    workTypeId:
-      $ref: common.yaml#/Id
-    serviceId:
-      $ref: common.yaml#/Id
-      description: Если не указана — служба вида работ, иначе служба по умолчанию
-    expectedVersion:
-      $ref: task-flow.yaml#/ExpectedVersion

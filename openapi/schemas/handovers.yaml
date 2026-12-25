@@ -1,0 +1,198 @@
+# Передача задачи между службами с подтверждением (решения владельца 23.12).
+HandoverState:
+  type: string
+  description: |
+    waiting — ждёт ответа принимающей службы; dispute — решает диспетчер; accepted — принята, задача в новой службе;
+    settled — решил диспетчер (в том числе передал сам); withdrawn — отозвана; closed — задачу закрыли или отменили раньше ответа.
+    Открытые — waiting и dispute: на задачу не больше одной
+  enum: [waiting, dispute, accepted, settled, withdrawn, closed]
+HandoverCause:
+  type: string
+  description: |
+    Почему решает диспетчер: declined — служба отказалась; no_answer — не ответила в срок; nobody — отвечать некому;
+    repeat — по этой задаче передача уже была; direct — диспетчер передал сразу
+  enum: [declined, no_answer, nobody, repeat, direct]
+HandoverTask:
+  type: object
+  description: |
+    Сведения о задаче для решения. Телефона жителя здесь нет никогда, номер в тексте обращения скрыт:
+    принимающая служба увидит его только после принятия
+  required: [id, number, version, title, address, status, dueAt, emergency]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    number:
+      type: integer
+    version:
+      type: integer
+    title:
+      type: string
+    description:
+      type: [string, 'null']
+    address:
+      $ref: tasks.yaml#/TaskAddress
+    status:
+      $ref: tasks.yaml#/TaskStatus
+    dueAt:
+      type: string
+      format: date-time
+    emergency:
+      type: boolean
+      description: Пометка «возможная авария»
+Handover:
+  type: object
+  required: [id, state, cause, fromServiceId, fromServiceName, toServiceId, toServiceName, reason, requestedBy, requestedByName, requestedAt,
+    respondBy, answerReason, answeredByName, answeredAt, decidedServiceId, decidedServiceName, decisionReason, decidedByName, decidedAt, canAnswer, canWithdraw, canSettle, task]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    state:
+      $ref: '#/HandoverState'
+    cause:
+      oneOf:
+        - $ref: '#/HandoverCause'
+        - type: 'null'
+    fromServiceId:
+      $ref: common.yaml#/Id
+      description: Служба, которая просит передать. Отвечает за задачу, пока передачу не приняли
+    fromServiceName:
+      type: string
+    toServiceId:
+      $ref: common.yaml#/Id
+    toServiceName:
+      type: string
+    reason:
+      type: string
+    requestedBy:
+      $ref: common.yaml#/Id
+    requestedByName:
+      type: [string, 'null']
+    requestedAt:
+      type: string
+      format: date-time
+    respondBy:
+      type: [string, 'null']
+      format: date-time
+      description: До какого времени ждём ответа службы
+    answerReason:
+      type: [string, 'null']
+      description: Причина отказа
+    answeredByName:
+      type: [string, 'null']
+    answeredAt:
+      type: [string, 'null']
+      format: date-time
+    decidedServiceId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+      description: Служба по решению диспетчера
+    decidedServiceName:
+      type: [string, 'null']
+    decisionReason:
+      type: [string, 'null']
+    decidedByName:
+      type: [string, 'null']
+    decidedAt:
+      type: [string, 'null']
+      format: date-time
+    canAnswer:
+      type: boolean
+      description: Вошедший может принять или отказаться
+    canWithdraw:
+      type: boolean
+    canSettle:
+      type: boolean
+      description: Вошедший может решить как диспетчер
+    task:
+      $ref: '#/HandoverTask'
+HandoverList:
+  type: object
+  required: [items, nextCursor, counts]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Handover'
+    nextCursor:
+      type: [string, 'null']
+    counts:
+      type: object
+      description: Открытые передачи по своим правам
+      required: [incoming, outgoing, disputes]
+      properties:
+        incoming:
+          type: integer
+          description: Ждут ответа вошедшего
+        outgoing:
+          type: integer
+          description: Попросили свои службы, ответа ещё нет
+        disputes:
+          type: integer
+          description: Ждут решения диспетчера
+HandoverServiceList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [id, title]
+        properties:
+          id:
+            $ref: common.yaml#/Id
+          title:
+            type: string
+HandoverRequest:
+  type: object
+  required: [serviceId, reason]
+  properties:
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Какой службе передать
+    reason:
+      $ref: '#/HandoverReason'
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
+HandoverDecline:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      $ref: '#/HandoverReason'
+HandoverSettle:
+  type: object
+  required: [serviceId, reason]
+  properties:
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Кто делает — прежняя служба, та, которую просили, или любая другая
+    reason:
+      $ref: '#/HandoverReason'
+HandoverReason:
+  type: string
+  minLength: 1
+  maxLength: 500
+  pattern: '\S'
+TaskHandover:
+  type: object
+  description: Открытая передача задачи в другую службу
+  required: [id, state, toServiceId, toServiceName, respondBy]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    state:
+      $ref: '#/HandoverState'
+    toServiceId:
+      $ref: common.yaml#/Id
+    toServiceName:
+      type: string
+    respondBy:
+      type: [string, 'null']
+      format: date-time
+TaskHandoverOrNull:
+  description: Открытая передача в другую службу (ждёт ответа или решения диспетчера); нет — null
+  oneOf:
+    - $ref: '#/TaskHandover'
+    - type: 'null'

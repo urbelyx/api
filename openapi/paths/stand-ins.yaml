@@ -1,0 +1,189 @@
+standIns:
+  get:
+    operationId: listStandIns
+    summary: "Замещения и поручения службы"
+    description: |
+      Вместе с законченными: это история назначений. Новые первыми, не больше 200.
+    tags: [services]
+    x-permission: services.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    responses:
+      '200':
+        description: Назначения
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stand-ins.yaml#/StandInList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: createStandIn
+    summary: "Назначить заместителя или поручить приёмку мастеру"
+    description: |
+      Охват org — любой сотрудник службы, на срок или бессрочно.
+      Охват service (начальник) — только временно, только заместителя и только из утверждённого списка
+      своей службы (`deputy-order`), иначе 403 `not_in_order` или 400 `end_required`.
+      Себя назначить нельзя: 403 `own_rights`. Приёмку поручают только мастеру этой службы: 409 `not_master`.
+      Права на время назначения — в справочнике прав, `standIns`. По окончании срока снимаются сами.
+    tags: [services]
+    x-permission: standins.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/stand-ins.yaml#/StandInCreate
+    responses:
+      '201':
+        description: Назначено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stand-ins.yaml#/StandIn
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+end:
+  post:
+    operationId: endStandIn
+    summary: "Прекратить замещение досрочно"
+    description: |
+      Права снимаются сразу. Начальник прекращает только временное замещение в своей службе. Уже законченное — 409 `already_ended`.
+    tags: [services]
+    x-permission: standins.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+      - name: standInId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/stand-ins.yaml#/StandInEnd
+    responses:
+      '200':
+        description: Прекращено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stand-ins.yaml#/StandIn
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+order:
+  get:
+    operationId: getDeputyOrder
+    summary: "Утверждённый порядок замещения"
+    description: |
+      Кто и в каком порядке замещает начальника при внезапном отсутствии.
+    tags: [services]
+    x-permission: services.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    responses:
+      '200':
+        description: Список по порядку
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stand-ins.yaml#/DeputyOrder
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+  put:
+    operationId: setDeputyOrder
+    summary: "Утвердить порядок замещения"
+    description: |
+      Только с охватом org. Список заменяется целиком. В списке только сотрудники этой службы, кроме начальника.
+      Включить в список себя нельзя: 403 `own_rights`.
+    tags: [services]
+    x-permission: standins.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/stand-ins.yaml#/DeputyOrderUpdate
+    responses:
+      '200':
+        description: Список утверждён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stand-ins.yaml#/DeputyOrder
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+responsible:
+  get:
+    operationId: getResponsible
+    summary: "Кто сейчас отвечает за службу"
+    description: |
+      Начальник, заместители и кто вправе принять работу — с учётом отпуска, больничного и «не на связи».
+      Свободная смена в графике недоступностью не считается.
+    tags: [services]
+    x-permission: services.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    responses:
+      '200':
+        description: Ответственные на сейчас
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/stand-ins.yaml#/Responsible
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
