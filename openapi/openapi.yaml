@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.48.0
+  version: 0.49.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -52,8 +52,7 @@ tags:
     description: |
       Приём данных от агента подключений (учётная система организации и другие).
       Агент говорит общим языком ядра: подразделения, дома, лицевые счета, долги, обращения.
-      Агент входит не по паролю, а ключом организации из ядра (роль `agent`, ключ можно отозвать).
-      Повтор пачки после обрыва безопасен: записи узнаются по `externalId`.
+      Агент входит не по паролю, а ключом организации из ядра (роль `agent`, ключ можно отозвать). Повтор пачки после обрыва безопасен: записи узнаются по `externalId`.
   - name: channel
     description: |
       Канал жителей (мессенджер MAX). Бот входит ключом организации (роль `messenger`), передаёт
@@ -248,6 +247,7 @@ paths:
   /houses: { $ref: 'paths/houses.yaml#/houses' }
   /houses/services: { $ref: 'paths/houses.yaml#/houseServices' }
   /houses/{houseId}/standing: { $ref: 'paths/house-standing.yaml#/standing' }
+  /houses/{houseId}/now: { $ref: 'paths/house-now.yaml#/now' }
   /houses/{houseId}/owner: { $ref: 'paths/house-standing.yaml#/owner' }
   /partners: { $ref: 'paths/partners.yaml#/partners' }
   /partners/{partnerId}: { $ref: 'paths/partners.yaml#/partner' }
