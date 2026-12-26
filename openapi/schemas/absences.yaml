@@ -39,6 +39,19 @@ Absence:
         createdAt:
           type: string
           format: date-time
+AbsenceUpdate:
+  type: object
+  additionalProperties: false
+  required: [endsAt, expectedEndsAt]
+  properties:
+    endsAt:
+      type: string
+      format: date-time
+      description: Новый конец. Позже начала и не позже чем через 366 дней после него
+    expectedEndsAt:
+      type: string
+      format: date-time
+      description: Конец, который видел человек (`Absence.endsAt`). Не совпал — 409 `stale_version`
 AbsenceList:
   type: object
   required: [items]
