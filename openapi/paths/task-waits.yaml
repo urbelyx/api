@@ -1,0 +1,60 @@
+# Ожидание заявки: причина и день возврата.
+wait:
+  post:
+    operationId: setTaskWait
+    summary: "Отложить заявку: причина и день возврата"
+    description: |
+      Назначенная или начатая заявка (иначе 409 `bad_status`); начинать работу ради этого не нужно. Повторный вызов
+      продлевает или исправляет: прежняя запись остаётся в истории, те же причина, день и слова ничего не меняют.
+      Свою заявку откладывает исполнитель, в своей службе — мастер, начальник и его заместитель. Диспетчер — нет (403).
+      Дальше 30 дней — только начальник службы или заместитель, иначе 403 `wait_too_long`. День раньше завтрашнего — 400.
+      По заявке идёт авария — 409 `emergency_active`. Если опасность названа в самом `note`, заявка не откладывается:
+      слова сохраняются записью к заявке, уходит сигнал об аварии, в ответе `wait` пуст.
+      Ожидание кончается: «Продолжить» (DELETE), начало или сдача работы, закрытие, отмена, другой исполнитель или служба,
+      появление опасности и утро дня возврата. В этот день исполнитель получает уведомление; если он отсутствует, отключён
+      или больше не в службе, у заявки появляется `needsAttention` с причиной `wait_over`.
+    tags: [tasks]
+    # Право уточняет ядро: исполнителю нужно tasks.complete, мастеру и начальнику — tasks.assign и должность в службе.
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-waits.yaml#/TaskWaitInput
+    responses: &answers
+      '200':
+        description: Заявка после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+  delete:
+    operationId: endTaskWait
+    summary: "Продолжить: снять ожидание раньше дня возврата"
+    description: Те же люди, что могут отложить. Заявка уже не ждёт — не ошибка, вернётся как есть.
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+      - name: expectedVersion
+        in: query
+        description: Версия заявки, которую видел человек. Не совпала — 409 `stale_version`
+        schema: { type: integer, minimum: 1 }
+    responses: *answers

@@ -44,7 +44,8 @@ npm run check   # размер файлов, проверка описания, 
 | Разбор текста помощником | `GET /ai/requests` (длинный опрос до 25 с), `POST /ai/requests/{id}/answer` — обезличенный текст жителя и списки ярлыков; помощник возвращает ярлыки, ядро решает по своим спискам и порогам. Право `ai.understand`, роль `assistant`. Галочка организации `residentAi` (выключена по умолчанию) |
 | Домовые чаты | `GET /house-chats`, `PUT /house-chats/{id}` — привязка чата к дому (`settings.manage`); `GET /houses/{id}/chats` — о чём пишут в чате дома за 7 дней, без имён и цитат; `GET /ai/house-batches`, `POST …/{id}/answer` — пачки обезличенных сообщений помощнику. Галочка `houseChats` (выключена по умолчанию) и пороги — в настройках |
 | Справка бота (черновик) | `GET /reference/topics`, `PUT /reference/topics/{code}` — готовые ответы организации; бот отвечает только темами «согласовано». Право `settings.manage` |
-| Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
+| Ожидание | `POST /tasks/{id}/wait` (0.51.0) — отложить заявку: причина и день возврата, повтор продлевает; `DELETE` — продолжить раньше. Поле `Task.wait`, отбор `waiting`; срок и напоминания не меняются |
+| Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`, `waiting`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
 
 ## Вход (решение владельца 11.12)
 Логин и пароль на сервере. ПИН и отпечаток пальца в приложении только открывают сохранённый ключ на телефоне.

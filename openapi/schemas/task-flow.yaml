@@ -82,7 +82,8 @@ TaskHistoryItem:
         triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
         передали, передан со сменой), emergency_confirmed, emergency_dismissed (не авария),
         emergency_resolved (авария устранена), danger_resolved и danger_dismissed (устранена или снята одна из опасностей, авария идёт),
-        dangers_merged (человек решил, что опасность одна), danger_split (что их несколько)
+        dangers_merged (человек решил, что опасность одна), danger_split (что их несколько),
+        wait (отложили: причина и день возврата), wait_ended (ожидание кончилось само или нажали «Продолжить»)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -124,11 +125,16 @@ TaskHistoryItem:
       type: [string, 'null']
       description: |
         Для передачи (transfer, handover_*) — причина словами: передачи, отказа или решения диспетчера.
-        Для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed — код причины
+        Для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed — код причины.
+        Для wait — `TaskWaitReason`; для wait_ended — returned (нажали «Продолжить»), expired (пришёл день), danger (авария)
     until:
       type: [string, 'null']
       format: date-time
       description: Начало смены — для dispatch_waiting
+    waitUntil:
+      type: [string, 'null']
+      format: date
+      description: День возврата — для wait
     changes:
       type: array
       description: Для edit — что исправили. У описания from и to пустые (текст в журнал не пишется)
@@ -154,7 +160,7 @@ TaskHistory:
 TaskCounts:
   type: object
   description: Счётчики вкладок по своим правам, без «тихих» задач
-  required: [open, needsAttention, unassigned, overdue, inProgress, awaitingConfirm, emergency, mine, new, escalated]
+  required: [open, needsAttention, unassigned, overdue, inProgress, awaitingConfirm, emergency, mine, new, escalated, waiting]
   properties:
     open:
       type: integer
@@ -185,6 +191,9 @@ TaskCounts:
     escalated:
       type: integer
       description: Открытые, поднятые выше по срокам (escalation_level > 0); столько же, сколько `GET /tasks?escalated=true`
+    waiting:
+      type: integer
+      description: Отложенные (`wait`). Они же входят в open, inProgress и overdue
 Workload:
   type: object
   required: [items]
@@ -193,7 +202,7 @@ Workload:
       type: array
       items:
         type: object
-        required: [personId, name, position, onDuty, absent, open, inProgress]
+        required: [personId, name, position, onDuty, absent, open, inProgress, waiting]
         properties:
           personId:
             $ref: common.yaml#/Id
@@ -214,12 +223,16 @@ Workload:
             description: Начальник отметил «не на связи» (такой сотрудник тоже absent)
           open:
             type: integer
-            description: Открытые задачи (назначена и в работе)
+            description: Назначенные и начатые, которые можно делать сейчас. Отложенных здесь нет, они в waiting
           inProgress:
             type: integer
+            description: Из них начатые
+          waiting:
+            type: integer
+            description: Отложенные (`Task.wait`)
           overdue:
             type: integer
-            description: Открытые задачи сотрудника с прошедшим сроком
+            description: Назначенные и начатые с прошедшим сроком, вместе с отложенными
           review:
             type: integer
             description: Выполненные, ждут проверки начальником

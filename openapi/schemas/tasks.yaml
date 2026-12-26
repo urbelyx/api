@@ -126,6 +126,7 @@ Task:
         work_conflict — на этот вид работ действуют равные договорённости с разными исполнителями, решает диспетчер;
         call_mismatch — внешняя система исправила запись звонка, а программа исправление не приняла: сверьте заявку с записью
         (непринятые слова — в ходе заявки); снимается правкой заявки или когда исправление принято;
+        wait_over — пришёл день возврата (`wait`), а исполнителя нет: отдайте заявку другому;
         при подборе исполнителя — причина из `DispatchReason` (например, no_specialty, not_accepted)
     handover:
       $ref: handovers.yaml#/TaskHandoverOrNull
@@ -164,13 +165,9 @@ Task:
       minimum: 0
       maximum: 3
       description: Насколько задача поднялась выше — 0 нет, 1 мастер, 2 начальник участка (службы), 3 директор
-    escalatedAt:
-      type: [string, 'null']
-      format: date-time
-    startedAt:
-      type: [string, 'null']
-      format: date-time
-      description: Когда взяли в работу
+    escalatedAt: { type: [string, 'null'], format: date-time }
+    startedAt: { type: [string, 'null'], format: date-time, description: Когда взяли в работу }
+    wait: { $ref: task-waits.yaml#/TaskWaitOrNull }
     dueAt:
       type: string
       format: date-time
