@@ -36,6 +36,8 @@ duty:
   post:
     operationId: createDutyShift
     summary: "Поставить смену дежурства"
+    description: |
+      Та же смена ещё раз (служба, сотрудник, начало и конец) вторую запись не создаёт: ответ 201 с прежней.
     tags: [services]
     x-permission: duty.manage
     parameters:
