@@ -18,7 +18,7 @@ HouseNowTask:
     away: { type: boolean, description: "Исполнитель назначен или начал, но сейчас отсутствует. Причина не сообщается. У сданной работы всегда false" }
     startedAt: { type: [string, 'null'], format: date-time, description: "Когда исполнитель начал. Пусто — работа не начата" }
     receivedAt: { type: string, format: date-time }
-    emergency: { type: boolean, description: Авария или подозрение на неё }
+    emergency: { type: boolean, description: "Авария или подозрение на неё сейчас, как `Task.emergency`" }
     emergencyConfirmed: { type: boolean, description: Аварию подтвердил человек }
 HouseNowOutage:
   type: object

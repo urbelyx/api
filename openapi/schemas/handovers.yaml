@@ -38,7 +38,7 @@ HandoverTask:
       format: date-time
     emergency:
       type: boolean
-      description: Пометка «возможная авария»
+      description: Авария или подозрение на неё сейчас, как `Task.emergency`
 Handover:
   type: object
   required: [id, state, cause, fromServiceId, fromServiceName, toServiceId, toServiceName, reason, requestedBy, requestedByName, requestedAt,

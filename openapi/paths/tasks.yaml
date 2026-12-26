@@ -96,7 +96,7 @@ tasks:
       - name: sort
         in: query
         description: |
-          created — новые сверху (по умолчанию). due — срочные сверху: «возможная авария», затем по сроку
+          created — новые сверху (по умолчанию). due — срочные сверху: идущая авария (`Task.emergency`), затем по сроку
         schema:
           type: string
           enum: [created, due]
@@ -124,7 +124,7 @@ tasks:
           enum: [consultation, solved_by_phone, contacts_given, passed_to_partner, repair]
       - name: emergency
         in: query
-        description: Только открытые задачи с пометкой «возможная авария»
+        description: Только открытые задачи, по которым авария идёт сейчас (`Task.emergency`); false — остальные
         schema:
           type: boolean
     responses:

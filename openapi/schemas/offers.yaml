@@ -117,7 +117,7 @@ OfferDecline:
       description: Пояснение для руководителя и диспетчера
 Urgency:
   type: string
-  description: emergency — авария или опасность; raised — поднята выше по срокам; normal — обычная
+  description: emergency — авария или опасность сейчас (устранённая не считается); raised — поднята выше по срокам; normal — обычная
   enum: [emergency, raised, normal]
 MyOffer:
   type: object
