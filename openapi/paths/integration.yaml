@@ -120,6 +120,8 @@ calls:
   post:
     operationId: pushCalls
     summary: "Новые и изменённые обращения из журнала звонков"
+    description: |
+      В организации нет службы по умолчанию — 409 `no_default_service`: пачка не принята целиком, агент пришлёт её снова.
     tags: [integration]
     x-permission: integration.push
     x-status: draft
@@ -142,6 +144,8 @@ calls:
         $ref: ../responses.yaml#/Unauthorized
       '403':
         $ref: ../responses.yaml#/Forbidden
+      '409':
+        $ref: ../responses.yaml#/Conflict
       default:
         $ref: ../responses.yaml#/Error
 

@@ -1,0 +1,232 @@
+# Отчёты с телефона: приём, досылка фото, подтверждение работником, разбор ответственным.
+ofTask:
+  get:
+    operationId: listTaskReports
+    summary: "Отчёты по задаче"
+    description: |
+      Всем, кто видит задачу: удержанные, принятые и отклонённые, со всеми версиями.
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Новые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReportList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: createTaskReport
+    summary: "Отправить отчёт о выполнении"
+    description: |
+      Отчёт сохраняется, даже если задачу изменили, передали, отменили или закрыли, пока у работника не было сети.
+      Прислать может исполнитель и тот, кто был исполнителем: по своему прежнему назначению, один отчёт. Доступа к самой
+      задаче это не возвращает. Прежнее назначение ядро проверяет по журналу.
+      Решает ядро, когда пришли все фото: содержание не менялось — обычный отчёт (`submitted`, задача выполнена); изменились
+      адрес, квартира, подъезд, вид работ или текст задания — `awaiting_worker`; задача уже не у автора — `awaiting_review`.
+      Повтор с тем же `id` второй отчёт не создаёт и возвращает сохранённый; другие данные с тем же `id` — 409 `report_id_reused`.
+      Отклонённый отчёт исправляется новым отчётом с новым `id`: это следующая версия. Уже есть принятый или ждущий решения — 409 `report_exists`.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-reports.yaml#/TaskReportInput
+    responses:
+      '201':
+        description: Отчёт сохранён
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+reports:
+  get:
+    operationId: listReports
+    summary: "Отчёты, которые ждут"
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - name: state
+        in: query
+        description: Состояния; не указано — uploading, awaiting_worker, awaiting_review. Отклонённые версии, у которых уже есть исправление, не отдаются
+        schema:
+          type: array
+          maxItems: 7
+          items:
+            $ref: ../schemas/task-reports.yaml#/TaskReportState
+      - name: mine
+        in: query
+        description: Только свои. Без него — отчёты своих служб, куда входит и прежняя служба отчёта
+        schema: { type: boolean, default: false }
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+    responses:
+      '200':
+        description: Старые сверху
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReportList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+report:
+  get:
+    operationId: getReport
+    summary: "Один отчёт"
+    description: |
+      Автору — всегда, остальным — если видят задачу или отчёт из их службы.
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+    responses:
+      '200':
+        description: Отчёт
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+photo:
+  get:
+    operationId: getReportPhoto
+    summary: "Снимок из отчёта"
+    tags: [tasks]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/PhotoId
+      - name: size
+        in: query
+        schema: { type: string, enum: [full, small], default: full }
+    responses:
+      '200':
+        description: Снимок; не кэшируется
+        content:
+          image/jpeg:
+            schema: { type: string, format: binary }
+          image/png:
+            schema: { type: string, format: binary }
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+  put:
+    operationId: putReportPhoto
+    summary: "Дослать фото отчёта"
+    description: |
+      Тело — сам снимок, до 8 МБ. Номер фото должен быть в `photoIds` отчёта. Повтор того же снимка ничего не меняет,
+      другой снимок с тем же номером — 409. С последним фото ядро решает, что делать с отчётом.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/PhotoId
+    requestBody:
+      required: true
+      content:
+        image/jpeg:
+          schema: { type: string, format: binary }
+        image/png:
+          schema: { type: string, format: binary }
+    responses:
+      '200':
+        description: Отчёт после приёма фото
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      '413':
+        $ref: ../responses.yaml#/TooLarge
+      '415':
+        $ref: ../responses.yaml#/BadMediaType
+      default:
+        $ref: ../responses.yaml#/Error
+confirm:
+  post:
+    operationId: confirmReport
+    summary: "Работник: сделал эту работу или другое"
+    description: |
+      Отчёт в `awaiting_worker`. «Сделал эту работу» — отчёт уходит как обычный. «Сделал другое» — на разбор.
+      Задачу изменили ещё раз — 409 `task_changed_again`: перечитать отчёт и подтвердить заново. Задачу успели передать,
+      отменить или закрыть — отчёт уходит на разбор.
+    tags: [tasks]
+    x-permission: tasks.complete
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ReportId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/task-reports.yaml#/TaskReportConfirm
+    responses:
+      '200':
+        description: Отчёт после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/task-reports.yaml#/TaskReport
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

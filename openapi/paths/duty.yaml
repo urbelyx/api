@@ -36,6 +36,8 @@ duty:
   post:
     operationId: createDutyShift
     summary: "Поставить смену дежурства"
+    description: |
+      Та же смена ещё раз (служба, сотрудник, начало и конец) вторую запись не создаёт: ответ 201 с прежней.
     tags: [services]
     x-permission: duty.manage
     parameters:
@@ -100,6 +102,78 @@ shift:
     responses:
       '204':
         description: Смена убрана
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+plan:
+  post:
+    operationId: planDutyShifts
+    summary: "Поставить сотруднику смены вперёд"
+    description: |
+      Все смены ставятся одной операцией: или все, или ни одной. От первого начала до последнего не больше 93 дней.
+      Уже закончившиеся смены ядро не принимает. Смену, на время которой у сотрудника отмечено отсутствие
+      или стоит другая смена в любой службе, ядро пропускает и говорит об этом в ответе.
+      Повтор запроса вторых записей не создаёт.
+    tags: [services]
+    x-permission: duty.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/duty-plan.yaml#/DutyPlan
+    responses:
+      '200':
+        description: Что поставлено и что пропущено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/duty-plan.yaml#/DutyPlanResult
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+planRemove:
+  post:
+    operationId: removeDutyShifts
+    summary: "Убрать будущие смены сотрудника"
+    description: |
+      Убираются только перечисленные смены этого сотрудника в этой службе и только те, что ещё не начались.
+      Уже убранные не мешают: повтор запроса безопасен.
+    tags: [services]
+    x-permission: duty.manage
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/ServiceId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/duty-plan.yaml#/DutyPlanRemove
+    responses:
+      '200':
+        description: Сколько смен убрано
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/duty-plan.yaml#/DutyPlanRemoved
+      '400':
+        $ref: ../responses.yaml#/BadRequest
       '401':
         $ref: ../responses.yaml#/Unauthorized
       '403':
