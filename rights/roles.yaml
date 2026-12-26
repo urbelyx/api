@@ -1,5 +1,6 @@
 # Роли по умолчанию. Организация может завести свои роли из тех же прав.
 # Черновик: состав ролей и прав ещё утверждает владелец.
+# privileged: true — такую роль даёт и снимает только people.privileged; учётки с ней ведёт он же.
 - code: worker
   title: Работник
   grants:
@@ -14,24 +15,27 @@
     - { permission: tasks.view, scope: org }
     - { permission: tasks.create, scope: org }
     - { permission: tasks.assign, scope: org }
+    - { permission: tasks.handover, scope: org }
     - { permission: tasks.resolve, scope: org }
     - { permission: tasks.cancel, scope: org }
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
     - { permission: accounts.view, scope: org }
     - { permission: accounts.confirm, scope: org }
+    - { permission: outages.view, scope: org }
 - code: master
   title: Мастер
+  # Работу принимает только по поручению (rights/stand-ins.yaml).
   grants:
     - { permission: self.view, scope: own }
     - { permission: tasks.view, scope: service }
     - { permission: tasks.create, scope: service }
     - { permission: tasks.assign, scope: service }
     - { permission: tasks.complete, scope: service }
-    - { permission: tasks.confirm, scope: service }
     - { permission: people.view, scope: service }
     - { permission: services.view, scope: service }
     - { permission: duty.manage, scope: service }
+    - { permission: outages.view, scope: service }
 - code: chief
   title: Начальник участка (службы)
   grants:
@@ -39,52 +43,76 @@
     - { permission: tasks.view, scope: service }
     - { permission: tasks.create, scope: service }
     - { permission: tasks.assign, scope: service }
+    - { permission: tasks.handover, scope: service }
     - { permission: tasks.confirm, scope: service }
     - { permission: tasks.resolve, scope: service }
     - { permission: tasks.cancel, scope: service }
     - { permission: journal.view, scope: service }
     - { permission: accounts.view, scope: service }
     - { permission: people.manage, scope: service }
+    - { permission: standins.manage, scope: service }
     - { permission: people.view, scope: service }
     - { permission: services.view, scope: service }
     - { permission: duty.manage, scope: service }
+    - { permission: outages.view, scope: service }
 - code: director
   title: Директор
-  # Задачи не создаёт (владелец 18.12: «скорее нет»); подтверждает и отменяет.
+  privileged: true
+  # Только контролирует: задачи не создаёт (владелец 18.12), не принимает, не отменяет
+  # и сотрудников не ведёт (владелец 23.12).
   grants:
     - { permission: self.view, scope: own }
     - { permission: tasks.view, scope: org }
-    - { permission: tasks.confirm, scope: org }
-    - { permission: tasks.cancel, scope: org }
     - { permission: debts.view, scope: org }
     - { permission: accounts.view, scope: org }
     - { permission: accounts.confirm, scope: org }
     - { permission: power.manage, scope: org }
     - { permission: readings.manage, scope: org }
     - { permission: journal.view, scope: org }
-    - { permission: people.manage, scope: org }
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
-- code: admin
-  title: Администратор организации
+    - { permission: outages.view, scope: org }
+- code: personnel
+  title: Ответственный за сотрудников
+  privileged: true
+  # Оформляет сотрудников, рабочие роли, переводы и замещения (владелец 23.12). Назначает его администратор.
   grants:
     - { permission: self.view, scope: own }
     - { permission: people.manage, scope: org }
+    - { permission: people.appoint, scope: org }
+    - { permission: standins.manage, scope: org }
+    - { permission: people.view, scope: org }
+    - { permission: services.view, scope: org }
+    - { permission: duty.manage, scope: org }
+    - { permission: journal.view, scope: org }
+- code: admin
+  title: Администратор организации
+  privileged: true
+  grants:
+    - { permission: self.view, scope: own }
+    - { permission: people.manage, scope: org }
+    - { permission: people.appoint, scope: org }
+    - { permission: people.privileged, scope: org }
+    - { permission: standins.manage, scope: org }
     - { permission: settings.manage, scope: org }
+    - { permission: partners.manage, scope: org }
     - { permission: journal.view, scope: org }
     - { permission: people.view, scope: org }
     - { permission: services.view, scope: org }
     - { permission: duty.manage, scope: org }
 - code: agent
   title: Агент подключений (не человек)
+  privileged: true
   grants:
     - { permission: integration.push, scope: org }
 - code: messenger
   title: Бот мессенджера (не человек)
+  privileged: true
   grants:
     - { permission: channel.exchange, scope: org }
 - code: assistant
   title: Помощник подсказок (не человек)
+  privileged: true
   grants:
     - { permission: ai.propose, scope: org }
     - { permission: ai.understand, scope: org }
