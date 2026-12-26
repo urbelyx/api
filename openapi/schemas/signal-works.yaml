@@ -1,0 +1,25 @@
+# Кто на самом деле занят делом, о котором сигнал.
+SignalWork:
+  type: object
+  description: |
+    Заявка сигнала глазами того, кто его ведёт. Принявший сигнал организует, а работу делает исполнитель — это разные люди.
+    К какой опасности относится заявка, видно по `dangers[].reports[].taskId`
+  required: [taskId, taskNumber, serviceId, serviceName, status, assigned, assignee, startedAt, lastActionAt]
+  properties:
+    taskId: { $ref: common.yaml#/Id }
+    taskNumber: { type: integer }
+    serviceId: { $ref: common.yaml#/Id }
+    serviceName: { type: string }
+    status: { $ref: tasks.yaml#/TaskStatus }
+    assigned: { type: boolean, description: Исполнитель назначен }
+    assignee:
+      oneOf: [{ $ref: signals.yaml#/PersonRef }, { type: 'null' }]
+      description: Пусто, если не назначен или заявка сотруднику не видна. Не спутать помогает `assigned`
+    startedAt:
+      type: [string, 'null']
+      format: date-time
+      description: Когда исполнитель начал работу. Пусто — не начата, в том числе после смены исполнителя
+    lastActionAt:
+      type: [string, 'null']
+      format: date-time
+      description: Последнее действие сотрудника по заявке (назначил, начал, записал, исправил, передал, сдал, вернул). Действия программы не считаются

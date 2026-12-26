@@ -96,6 +96,7 @@ Signal:
       oneOf: [{ $ref: signal-dangers.yaml#/DangersVersion }, { type: 'null' }]
       description: Что именно человек видит на карточке. Верните в `resolve` и `dismiss`. Пусто — опасностей на карточке нет
     dangers: { type: array, items: { $ref: signal-dangers.yaml#/SignalDanger }, description: Идущие опасности аварии от самой страшной. Пусто — сигнал закончился или не об аварии }
+    works: { type: array, items: { $ref: signal-works.yaml#/SignalWork }, description: 'Заявки идущего сигнала: у аварии — все её открытые, у «срок прошёл» и «не взяли» — одна. У других видов и у закончившегося пусто' }
     reports:
       type: integer
       minimum: 1
