@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.34.0
+  version: 0.49.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -36,18 +36,23 @@ tags:
     description: Виды работ и их сроки
   - name: tasks
     description: Единая задача
+  - name: signals
+    description: "Сигналы сотрудникам: кому, когда, кто принял. Открывает и закрывает их ядро; порядок и сроки — настройка `signalRules`"
   - name: settings
     description: Настройки организации
   - name: houses
     description: Справочник домов (копия из учётной системы)
+  - name: partners
+    description: Обслуживающие организации и подрядчики, договорённости с ними, чей дом
   - name: notices
     description: Оповещения жителям по дому (плановые работы, отключения)
+  - name: outages
+    description: Единый реестр отключений воды, тепла, света и газа
   - name: integration
     description: |
       Приём данных от агента подключений (учётная система организации и другие).
       Агент говорит общим языком ядра: подразделения, дома, лицевые счета, долги, обращения.
-      Агент входит не по паролю, а ключом организации из ядра (роль `agent`, ключ можно отозвать).
-      Повтор пачки после обрыва безопасен: записи узнаются по `externalId`.
+      Агент входит не по паролю, а ключом организации из ядра (роль `agent`, ключ можно отозвать). Повтор пачки после обрыва безопасен: записи узнаются по `externalId`.
   - name: channel
     description: |
       Канал жителей (мессенджер MAX). Бот входит ключом организации (роль `messenger`), передаёт
@@ -80,6 +85,7 @@ paths:
   /auth/second-factor/confirm: { $ref: 'paths/second-factor.yaml#/confirm' }
   /me/sessions: { $ref: 'paths/sessions.yaml#/mySessions' }
   /me/sessions/{sessionId}: { $ref: 'paths/sessions.yaml#/mySession' }
+  /me/offers: { $ref: 'paths/offers.yaml#/mine' }
   /me/device: { $ref: 'paths/app.yaml#/device' }
   /ai/suggestions: { $ref: 'paths/ai-suggestions.yaml#/list' }
   /ai/suggestions/{suggestionId}/decision: { $ref: 'paths/ai-suggestions.yaml#/decision' }
@@ -92,6 +98,8 @@ paths:
   /tasks/{taskId}/resident-messages: { $ref: 'paths/resident-messages.yaml#/messages' }
   /resident-messages/failed: { $ref: 'paths/resident-messages.yaml#/failed' }
   /resident-messages/failed/{messageId}/retry: { $ref: 'paths/resident-messages.yaml#/retry' }
+  /resident-messages/unparsed: { $ref: 'paths/incoming.yaml#/unparsed' }
+  /resident-messages/unparsed/{messageId}/close: { $ref: 'paths/incoming.yaml#/close' }
   /tasks/{taskId}/resident-messages/read: { $ref: 'paths/resident-messages.yaml#/read' }
   /tasks/{taskId}/resident-messages/photos/{photoId}: { $ref: 'paths/resident-messages.yaml#/photo' }
   /auth/messenger/channels: { $ref: 'paths/messenger-login.yaml#/channels' }
@@ -125,7 +133,15 @@ paths:
   /services/{serviceId}: { $ref: 'paths/services.yaml#/service' }
   /services/{serviceId}/duty: { $ref: 'paths/duty.yaml#/duty' }
   /services/{serviceId}/duty/now: { $ref: 'paths/duty.yaml#/now' }
+  /services/{serviceId}/duty/plan: { $ref: 'paths/duty.yaml#/plan' }
+  /services/{serviceId}/duty/plan/remove: { $ref: 'paths/duty.yaml#/planRemove' }
   /services/{serviceId}/duty/{shiftId}: { $ref: 'paths/duty.yaml#/shift' }
+  /delegations: { $ref: 'paths/delegations.yaml#/delegations' }
+  /delegations/{delegationId}/end: { $ref: 'paths/delegations.yaml#/end' }
+  /services/{serviceId}/stand-ins: { $ref: 'paths/stand-ins.yaml#/standIns' }
+  /services/{serviceId}/stand-ins/{standInId}/end: { $ref: 'paths/stand-ins.yaml#/end' }
+  /services/{serviceId}/deputy-order: { $ref: 'paths/stand-ins.yaml#/order' }
+  /services/{serviceId}/responsible: { $ref: 'paths/stand-ins.yaml#/responsible' }
   /absences: { $ref: 'paths/absences.yaml#/absences' }
   /absences/{absenceId}: { $ref: 'paths/absences.yaml#/absence' }
   /journal: { $ref: 'paths/journal.yaml#/journal' }
@@ -138,16 +154,51 @@ paths:
   /tasks/{taskId}/history: { $ref: 'paths/task-flow.yaml#/history' }
   /tasks/{taskId}/notes: { $ref: 'paths/task-notes.yaml#/notes' }
   /tasks/{taskId}/resolve: { $ref: 'paths/task-flow.yaml#/resolve' }
+  /tasks/{taskId}/referral: { $ref: 'paths/house-standing.yaml#/referral' }
+  /tasks/{taskId}/handovers: { $ref: 'paths/handovers.yaml#/request' }
+  /handovers: { $ref: 'paths/handovers.yaml#/list' }
+  /handovers/services: { $ref: 'paths/handovers.yaml#/services' }
+  /handovers/{handoverId}/accept: { $ref: 'paths/handovers.yaml#/accept' }
+  /handovers/{handoverId}/decline: { $ref: 'paths/handovers.yaml#/decline' }
+  /handovers/{handoverId}/withdraw: { $ref: 'paths/handovers.yaml#/withdraw' }
+  /handovers/{handoverId}/settle: { $ref: 'paths/handovers.yaml#/settle' }
   /tasks/{taskId}/transfer: { $ref: 'paths/task-flow.yaml#/transfer' }
   /tasks/{taskId}/return: { $ref: 'paths/task-flow.yaml#/return' }
   /tasks/{taskId}/take: { $ref: 'paths/task-flow.yaml#/take' }
+  /tasks/{taskId}/offers: { $ref: 'paths/offers.yaml#/offers' }
+  /tasks/{taskId}/offer/accept: { $ref: 'paths/offers.yaml#/accept' }
+  /tasks/{taskId}/offer/decline: { $ref: 'paths/offers.yaml#/decline' }
+  /tasks/{taskId}/complexity: { $ref: 'paths/offers.yaml#/complexity' }
   /tasks/{taskId}/photos: { $ref: 'paths/task-photos.yaml#/photos' }
   /tasks/{taskId}/photos/{photoId}: { $ref: 'paths/task-photos.yaml#/photo' }
+  /tasks/{taskId}/reports: { $ref: 'paths/task-reports.yaml#/ofTask' }
+  /task-reports: { $ref: 'paths/task-reports.yaml#/reports' }
+  /task-reports/{reportId}: { $ref: 'paths/task-reports.yaml#/report' }
+  /task-reports/{reportId}/photos/{photoId}: { $ref: 'paths/task-reports.yaml#/photo' }
+  /task-reports/{reportId}/confirm: { $ref: 'paths/task-reports.yaml#/confirm' }
+  /task-reports/{reportId}/take-over: { $ref: 'paths/task-report-review.yaml#/takeOver' }
+  /task-reports/{reportId}/opinion: { $ref: 'paths/task-report-review.yaml#/opinion' }
+  /task-reports/{reportId}/accept: { $ref: 'paths/task-report-review.yaml#/accept' }
+  /task-reports/{reportId}/reject: { $ref: 'paths/task-report-review.yaml#/reject' }
+  /task-reports/{reportId}/recheck: { $ref: 'paths/task-report-review.yaml#/recheck' }
   /tasks/{taskId}/assign: { $ref: 'paths/task-actions.yaml#/assign' }
   /tasks/{taskId}/start: { $ref: 'paths/task-actions.yaml#/start' }
   /tasks/{taskId}/complete: { $ref: 'paths/task-actions.yaml#/complete' }
   /tasks/{taskId}/confirm: { $ref: 'paths/task-actions.yaml#/confirm' }
   /tasks/{taskId}/classify: { $ref: 'paths/task-actions.yaml#/classify' }
+  /tasks/{taskId}/triage: { $ref: 'paths/task-triage.yaml#/triage' }
+  /tasks/{taskId}/triage/release: { $ref: 'paths/task-triage.yaml#/release' }
+  /signals: { $ref: 'paths/signals.yaml#/signals' }
+  /signals/digest: { $ref: 'paths/signals.yaml#/digest' }
+  /signals/{signalId}/accept: { $ref: 'paths/signals.yaml#/accept' }
+  /signals/{signalId}/release: { $ref: 'paths/signals.yaml#/release' }
+  /signals/{signalId}/confirm: { $ref: 'paths/signals.yaml#/confirm' }
+  /signals/{signalId}/dismiss: { $ref: 'paths/signals.yaml#/dismiss' }
+  /signals/{signalId}/resolve: { $ref: 'paths/signals.yaml#/resolve' }
+  /danger-kinds: { $ref: 'paths/dangers.yaml#/kinds' }
+  /tasks/{taskId}/dangers: { $ref: 'paths/dangers.yaml#/ofTask' }
+  /dangers/{dangerId}/merge: { $ref: 'paths/dangers.yaml#/merge' }
+  /dangers/{dangerId}/split: { $ref: 'paths/dangers.yaml#/split' }
   /tasks/{taskId}/cancel: { $ref: 'paths/task-actions.yaml#/cancel' }
   /integration/units: { $ref: 'paths/integration.yaml#/units' }
   /integration/houses: { $ref: 'paths/integration.yaml#/houses' }
@@ -183,13 +234,31 @@ paths:
   /integration/topic-hints/check: { $ref: 'paths/mappings.yaml#/topicHintsCheck' }
   /settings: { $ref: 'paths/settings.yaml#/settings' }
   /notices: { $ref: 'paths/notices.yaml#/notices' }
+  /outages: { $ref: 'paths/outages.yaml#/outages' }
+  /outages/{outageId}: { $ref: 'paths/outages.yaml#/outage' }
+  /outages/{outageId}/places: { $ref: 'paths/outages.yaml#/places' }
+  /outages/{outageId}/confirm: { $ref: 'paths/outage-actions.yaml#/confirm' }
+  /outages/{outageId}/terms: { $ref: 'paths/outage-actions.yaml#/terms' }
+  /outages/{outageId}/restore: { $ref: 'paths/outage-actions.yaml#/restore' }
+  /outages/{outageId}/cancel: { $ref: 'paths/outage-actions.yaml#/cancel' }
+  /outages/{outageId}/history: { $ref: 'paths/outage-actions.yaml#/history' }
+  /outages/{outageId}/tasks: { $ref: 'paths/outage-actions.yaml#/tasks' }
+  /tasks/{taskId}/outage-repair: { $ref: 'paths/outage-actions.yaml#/repair' }
   /houses: { $ref: 'paths/houses.yaml#/houses' }
   /houses/services: { $ref: 'paths/houses.yaml#/houseServices' }
+  /houses/{houseId}/standing: { $ref: 'paths/house-standing.yaml#/standing' }
+  /houses/{houseId}/now: { $ref: 'paths/house-now.yaml#/now' }
+  /houses/{houseId}/owner: { $ref: 'paths/house-standing.yaml#/owner' }
+  /partners: { $ref: 'paths/partners.yaml#/partners' }
+  /partners/{partnerId}: { $ref: 'paths/partners.yaml#/partner' }
+  /agreements: { $ref: 'paths/partners.yaml#/agreements' }
+  /agreements/{agreementId}/end: { $ref: 'paths/partners.yaml#/agreementEnd' }
   /channel/events: { $ref: 'paths/channel.yaml#/events' }
   /house-chats: { $ref: 'paths/house-chats.yaml#/chats' }
   /house-chats/{houseChatId}: { $ref: 'paths/house-chats.yaml#/chat' }
   /houses/{houseId}/chats: { $ref: 'paths/house-chats.yaml#/ofHouse' }
   /channel/photos: { $ref: 'paths/channel.yaml#/photo' }
+  /channel/memo: { $ref: 'paths/incoming.yaml#/memo' }
   /channel/outbox: { $ref: 'paths/channel.yaml#/outbox' }
   /channel/outbox/{messageId}/result: { $ref: 'paths/channel.yaml#/outboxResult' }
   /debts/summary: { $ref: 'paths/debts.yaml#/summary' }
@@ -215,10 +284,14 @@ components:
     ShiftId: { $ref: 'parameters.yaml#/ShiftId' }
     WorkTypeId: { $ref: 'parameters.yaml#/WorkTypeId' }
     TaskId: { $ref: 'parameters.yaml#/TaskId' }
+    OutageId: { $ref: 'parameters.yaml#/OutageId' }
+    SignalId: { $ref: 'parameters.yaml#/SignalId' }
+    DangerId: { $ref: 'parameters.yaml#/DangerId' }
     LoginRequestId: { $ref: 'parameters.yaml#/LoginRequestId' }
     DeviceId: { $ref: 'parameters.yaml#/DeviceId' }
     DeviceStateFilter: { $ref: 'parameters.yaml#/DeviceStateFilter' }
     SessionId: { $ref: 'parameters.yaml#/SessionId' }
+    ReportId: { $ref: 'parameters.yaml#/ReportId' }
     PhotoId: { $ref: 'parameters.yaml#/PhotoId' }
     Cursor: { $ref: 'parameters.yaml#/Cursor' }
     IdempotencyKey: { $ref: 'parameters.yaml#/IdempotencyKey' }

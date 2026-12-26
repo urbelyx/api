@@ -31,6 +31,11 @@ PersonCreate:
       type: array
       items:
         $ref: '#/Membership'
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: Основание (приказ, распоряжение) без личных подробностей. Попадает в журнал
 PersonUpdate:
   type: object
   minProperties: 1
@@ -54,6 +59,11 @@ PersonUpdate:
         $ref: '#/Membership'
     active:
       type: boolean
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: Основание (приказ, распоряжение) без личных подробностей. Попадает в журнал
 Person:
   type: object
   required: [id, orgId, name, roles, memberships, active, hasLogin, createdAt]
