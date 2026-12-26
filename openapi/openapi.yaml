@@ -37,8 +37,7 @@ tags:
   - name: tasks
     description: Единая задача
   - name: signals
-    description: |
-      Сигналы сотрудникам: кому, когда, кто принял. Открывает и закрывает их ядро; порядок и сроки — настройка `signalRules`
+    description: "Сигналы сотрудникам: кому, когда, кто принял. Открывает и закрывает их ядро; порядок и сроки — настройка `signalRules`"
   - name: settings
     description: Настройки организации
   - name: houses
@@ -135,6 +134,8 @@ paths:
   /services/{serviceId}: { $ref: 'paths/services.yaml#/service' }
   /services/{serviceId}/duty: { $ref: 'paths/duty.yaml#/duty' }
   /services/{serviceId}/duty/now: { $ref: 'paths/duty.yaml#/now' }
+  /services/{serviceId}/duty/plan: { $ref: 'paths/duty.yaml#/plan' }
+  /services/{serviceId}/duty/plan/remove: { $ref: 'paths/duty.yaml#/planRemove' }
   /services/{serviceId}/duty/{shiftId}: { $ref: 'paths/duty.yaml#/shift' }
   /delegations: { $ref: 'paths/delegations.yaml#/delegations' }
   /delegations/{delegationId}/end: { $ref: 'paths/delegations.yaml#/end' }
