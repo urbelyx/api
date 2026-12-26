@@ -1,0 +1,123 @@
+# Опасности: справочник видов, история по заявке, исправление ошибочного объединения и разделения.
+kinds:
+  get:
+    operationId: listDangerKinds
+    summary: "Виды опасностей"
+    tags: [signals]
+    x-permission: self.view
+    responses:
+      '200':
+        description: Справочник
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signal-dangers.yaml#/DangerKindList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+ofTask:
+  get:
+    operationId: listTaskDangers
+    summary: "Опасности заявки"
+    description: |
+      Идущие и прошлые: когда обнаружили, чем закончилось, кто решил и на каком основании.
+      Законченные до версии 0.44.0 — только в истории заявки.
+    tags: [signals]
+    x-permission: tasks.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+    responses:
+      '200':
+        description: Опасности
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signal-dangers.yaml#/TaskDangerList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+merge:
+  post:
+    operationId: mergeDanger
+    summary: "Это одна и та же опасность"
+    description: |
+      Все обращения об этой опасности переходят к `into`, эта заканчивается с отметкой `merged`; история обеих остаётся. Ядро само разные
+      опасности не объединяет. Аварии были разные — становятся одной. Ошибка исправляется разделением (`split`).
+      Право нужно в службах всех заявок обеих аварий, иначе 403. 409: `danger_ended` — одна уже закончилась; `other_kind` — разные виды
+      (к точному виду можно присоединить только `reported`); `other_house` — разные дома; `new_danger` — опасности уже не те, что на карточке
+      (`version`, `intoVersion`), обновите её.
+    tags: [signals]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/DangerId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/signal-dangers.yaml#/DangerMerge
+    responses:
+      '200':
+        description: Авария с объединённой опасностью
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/SignalList
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+split:
+  post:
+    operationId: splitDanger
+    summary: "Это разные опасности"
+    description: |
+      Указанные обращения становятся отдельной опасностью того же вида, о ней сразу оповещаются все положенные. Заявки, которые больше ничего
+      не связывает с прежней аварией, получают свою. У прежней остаётся запись, какие обращения ушли и почему.
+      Право нужно в службах всех заявок аварии, иначе 403. 409: `danger_ended` — опасность закончилась; `task_closed` — по одну из сторон
+      не осталось бы открытой заявки; `new_danger` — опасность уже не та, что на карточке (`version`), обновите её.
+    tags: [signals]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/DangerId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/signal-dangers.yaml#/DangerSplit
+    responses:
+      '200':
+        description: Одна или две аварии после разделения
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/signals.yaml#/SignalList
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
