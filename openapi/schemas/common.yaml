@@ -16,6 +16,11 @@ Error:
     requestId:
       type: string
       description: Номер запроса для поиска в журнале
+    dangerHeard:
+      type: boolean
+      description: |
+        true — действие отклонено, но в его словах названа опасность: слова сохранены записью в заявке, сигнал об аварии отправлен.
+        Скажите об этом человеку, даже если текст отказа заменяете своим. Поля нет — таких слов не было
 Health:
   type: object
   required: [status, version]
