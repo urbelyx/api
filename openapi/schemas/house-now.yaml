@@ -1,0 +1,73 @@
+# Что сейчас происходит по адресу.
+HouseNowTask:
+  type: object
+  description: Открытая заявка по адресу, в том числе сданная и ждущая приёмки
+  required: [id, number, visible, title, premise, entrance, serviceId, serviceName, status, assigned, assigneeName, away, startedAt, receivedAt, emergency, emergencyConfirmed]
+  properties:
+    id: { $ref: common.yaml#/Id }
+    number: { type: integer }
+    visible: { type: boolean, description: "Заявку можно открыть. Иначе квартиры, слов жителя и имени исполнителя в ответе нет" }
+    title: { type: string, description: "Заголовок заявки; у чужой — вид работ из справочника" }
+    premise: { type: [string, 'null'], description: "Квартира, как она записана в заявке. Пусто — не указана или заявка чужая" }
+    entrance: { type: [string, 'null'] }
+    serviceId: { $ref: common.yaml#/Id }
+    serviceName: { type: string }
+    status: { $ref: tasks.yaml#/TaskStatus }
+    assigned: { type: boolean, description: Исполнитель назначен }
+    assigneeName: { type: [string, 'null'], description: "Пусто, если не назначен или заявка чужая. Не спутать помогает `assigned`" }
+    away: { type: boolean, description: "Исполнитель назначен или начал, но сейчас отсутствует. Причина не сообщается. У сданной работы всегда false" }
+    startedAt: { type: [string, 'null'], format: date-time, description: "Когда исполнитель начал. Пусто — работа не начата" }
+    receivedAt: { type: string, format: date-time }
+    emergency: { type: boolean, description: "Авария или подозрение на неё сейчас, как `Task.emergency`" }
+    emergencyConfirmed: { type: boolean, description: Аварию подтвердил человек }
+HouseNowOutage:
+  type: object
+  required: [id, resource, kind, state, startsAt, endsAt, overdue, places]
+  properties:
+    id: { $ref: common.yaml#/Id }
+    resource: { $ref: outages.yaml#/OutageResource }
+    kind: { $ref: outages.yaml#/OutageKind }
+    state:
+      type: string
+      enum: [active, planned, unconfirmed]
+      description: active — идёт; planned — подтверждено и ещё не началось; unconfirmed — отключение или этот дом в нём ещё не подтвердили
+    startsAt: { type: [string, 'null'], format: date-time }
+    endsAt: { type: [string, 'null'], format: date-time, description: "Когда обещали восстановить. Пусто — неизвестно" }
+    overdue: { type: boolean, description: "Обещанный срок прошёл, восстановление не отмечено" }
+    places:
+      type: array
+      description: Какая часть дома («подъезд 2»), где ещё не восстановили. Пусто — весь дом
+      items: { type: string }
+HouseNow:
+  type: object
+  required: [complete, owner, outages, tasks, total, today]
+  properties:
+    complete: { type: boolean, description: "Показаны заявки всех служб. false — только те, что видны человеку: по остальным вывод «ничего нет» делать нельзя" }
+    owner:
+      type: object
+      description: Чей дом. Подробно — `GET /houses/{houseId}/standing`
+      required: [kind, partnerTitle]
+      properties:
+        kind: { type: string, enum: [own, foreign, unclear] }
+        partnerTitle: { type: [string, 'null'], description: "Управляющая организация чужого дома, если известна" }
+    outages:
+      description: Незаконченные отключения этого адреса, которые человек видит по `outages.view`. null — такого права нет
+      oneOf:
+        - type: array
+          items: { $ref: '#/HouseNowOutage' }
+        - type: 'null'
+    tasks:
+      type: array
+      maxItems: 200
+      description: Аварии первыми, дальше новые сверху
+      items: { $ref: '#/HouseNowTask' }
+    total: { type: integer, description: "Сколько открытых заявок всего; больше длины `tasks` — показаны не все" }
+    today:
+      description: Обращения по адресу за сегодня, вместе с уже закрытыми, без отменённых. null при `complete` = false
+      oneOf:
+        - type: object
+          required: [requests, premises]
+          properties:
+            requests: { type: integer, description: Обращений }
+            premises: { type: integer, description: "Из скольких квартир. Заявки без квартиры не считаются, телефон квартиру не определяет" }
+        - type: 'null'

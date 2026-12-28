@@ -1,0 +1,218 @@
+# Что присылают при работе с отключениями.
+ExpectedVersion:
+  type: integer
+  minimum: 1
+  description: Версия записи, которую видел человек (`Outage.version`). Не совпала — 409 `stale_version`
+Reason:
+  type: string
+  minLength: 1
+  maxLength: 500
+Moment:
+  type: [string, 'null']
+  format: date-time
+OutageCreate:
+  type: object
+  additionalProperties: false
+  required: [resource, kind, reason, source, places]
+  properties:
+    resource:
+      $ref: outages.yaml#/OutageResource
+    kind:
+      $ref: outages.yaml#/OutageKind
+    reason:
+      $ref: '#/Reason'
+      description: Причину бот сообщает жителям этими же словами — без имён и телефонов
+    source:
+      $ref: outages.yaml#/OutageSource
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Ответственная служба. Не указана — участок домов, если он один, иначе служба по умолчанию
+    plannedStartAt:
+      $ref: '#/Moment'
+      description: Обязательно для планового
+    actualStartAt:
+      $ref: '#/Moment'
+      description: Для аварийного не указано — сейчас
+    plannedEndAt:
+      $ref: '#/Moment'
+      description: Не указывайте, если срок неизвестен
+    places:
+      $ref: outages.yaml#/OutagePlaces
+    noticeId:
+      $ref: common.yaml#/Id
+      description: Черновик из учётной системы, по которому делается запись; второй раз — 409 `notice_used`
+OutageUpdate:
+  type: object
+  additionalProperties: false
+  properties:
+    resource:
+      $ref: outages.yaml#/OutageResource
+    kind:
+      $ref: outages.yaml#/OutageKind
+    reason:
+      $ref: '#/Reason'
+    source:
+      $ref: outages.yaml#/OutageSource
+    serviceId:
+      $ref: common.yaml#/Id
+    plannedStartAt:
+      $ref: '#/Moment'
+    actualStartAt:
+      $ref: '#/Moment'
+    plannedEndAt:
+      $ref: '#/Moment'
+    places:
+      $ref: outages.yaml#/OutagePlaces
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+OutageVersion:
+  type: object
+  additionalProperties: false
+  properties:
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+OutagePlacesAdd:
+  type: object
+  additionalProperties: false
+  required: [places]
+  properties:
+    places:
+      $ref: outages.yaml#/OutagePlaces
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+OutageTerms:
+  type: object
+  additionalProperties: false
+  properties:
+    reason:
+      $ref: '#/Reason'
+    plannedStartAt:
+      $ref: '#/Moment'
+    actualStartAt:
+      $ref: '#/Moment'
+    plannedEndAt:
+      $ref: '#/Moment'
+      description: Пусто (null) — срок стал неизвестен
+    note:
+      type: string
+      maxLength: 500
+      description: Почему меняется — в историю
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+OutageRestore:
+  type: object
+  additionalProperties: false
+  properties:
+    places:
+      $ref: outages.yaml#/OutagePlaces
+    restoredAt:
+      type: string
+      format: date-time
+      description: Когда восстановили; не указано — сейчас. Будущее время не принимается
+    note:
+      type: string
+      maxLength: 500
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+OutageCancel:
+  type: object
+  additionalProperties: false
+  required: [reason]
+  properties:
+    reason:
+      $ref: '#/Reason'
+    expectedVersion:
+      $ref: '#/ExpectedVersion'
+OutageTasksLink:
+  type: object
+  additionalProperties: false
+  required: [taskIds]
+  properties:
+    taskIds:
+      type: array
+      minItems: 1
+      maxItems: 200
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/Id
+    note:
+      type: string
+      maxLength: 400
+      description: Почему обращение относится к отключению. Обязательна при коде `reason_needed`, указывается для одного обращения, хранится в истории отключения
+    expectedVersion:
+      type: integer
+      minimum: 1
+      description: |
+        Версия заявки, которую видел сотрудник; только для одного обращения, вместе с `note` обязательна.
+        Житель успел дописать или заявку исправили — код `stale_version`, связь не ставится.
+OutageTasksResult:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [taskId, linked]
+        properties:
+          taskId:
+            $ref: common.yaml#/Id
+          linked:
+            type: boolean
+          code:
+            type: string
+            description: |
+              Почему пропущено. `hazard_open` — признаки опасности, сначала разобрать аварию. `other_resource` — другой ресурс.
+              `own_fault` — признаки отдельной неисправности. `not_covered` — дом, подъезд, стояк или время вне отключения.
+              Эти четыре причиной не снимаются. `reason_needed` — неоднозначно: повторить для одного обращения с `note`.
+              Дописанное жителем в переписке учитывается так же, как текст заявки; непонятное сообщение или фото — `reason_needed`.
+              `stale_version` — заявка изменилась, посмотреть её заново.
+              `emergency_active` — по заявке идёт авария: сначала решить это в сигнале, причина не помогает.
+              Другие коды — обращения нет, нет прав, не то состояние.
+          message:
+            type: string
+OutageHistory:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [at, action, actorName, changes]
+        properties:
+          at:
+            type: string
+            format: date-time
+          action:
+            type: string
+            description: |
+              registered, updated, places_added, confirmed, terms, restored (часть мест), finished, cancelled,
+              overdue (срок прошёл, отмечает ядро), tasks_linked
+          actorId:
+            oneOf:
+              - $ref: common.yaml#/Id
+              - type: 'null'
+          actorName:
+            type: [string, 'null']
+            description: Пусто — ядро само
+          note:
+            type: [string, 'null']
+          places:
+            type: array
+            description: Каких мест касается; пусто — всех
+            items:
+              type: string
+          changes:
+            type: array
+            description: Что изменили — прежнее и новое значение
+            items:
+              type: object
+              required: [field, from, to]
+              properties:
+                field:
+                  type: string
+                from:
+                  type: [string, 'null']
+                to:
+                  type: [string, 'null']

@@ -2,7 +2,7 @@ DeliveryMode:
   type: string
   description: |
     Как новая задача доходит до исполнителя (решается настройкой каждой службы):
-    on_duty — сразу дежурному по графику; via_master — в очередь службы, исполнителя назначает мастер;
+    on_duty — сразу дежурному по графику (с настройкой `taskOffers` — предложение дежурным, `GET /me/offers`); via_master — в очередь службы, исполнителя назначает мастер;
     manual — в очередь службы, назначает любой с правом назначения.
     Если дежурного нет, задача остаётся в очереди службы с пометкой «нужен человек».
   enum: [on_duty, via_master, manual]
@@ -43,6 +43,8 @@ ServiceCreate:
       description: Служба по умолчанию для задач без службы. В организации одна
     escalation:
       $ref: '#/Escalation'
+    offers:
+      $ref: offers.yaml#/OfferRules
     phone:
       type: [string, 'null']
       maxLength: 32
@@ -61,6 +63,8 @@ ServiceUpdate:
       type: boolean
     escalation:
       $ref: '#/Escalation'
+    offers:
+      $ref: offers.yaml#/OfferRules
     phone:
       type: [string, 'null']
       maxLength: 32
@@ -71,6 +75,8 @@ Service:
   properties:
     escalation:
       $ref: '#/Escalation'
+    offers:
+      $ref: offers.yaml#/OfferRules
     id:
       $ref: common.yaml#/Id
     orgId:

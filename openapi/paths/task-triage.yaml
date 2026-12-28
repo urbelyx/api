@@ -1,0 +1,64 @@
+# Разбор задачи с нераспознанной темой: кто взял, чтобы двое не делали одно и то же.
+triage:
+  post:
+    operationId: triageTask
+    summary: "Взять на разбор"
+    description: |
+      Для задачи в очереди. Пока она у одного диспетчера, другой не укажет вид работ и не передаст её: 409 `triage_taken`.
+      `takeOver` — забрать у другого осознанно (видно в истории).
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/signals.yaml#/TriageTake
+    responses:
+      '200':
+        description: Задача на разборе
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+release:
+  post:
+    operationId: releaseTriage
+    summary: "Вернуть с разбора"
+    description: |
+      Задача снова свободна для разбора, сигнал о ней открывается заново.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    responses:
+      '200':
+        description: Задача свободна для разбора
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

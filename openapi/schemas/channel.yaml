@@ -107,6 +107,7 @@ ChannelEventAccepted:
   properties:
     accepted:
       type: boolean
+      description: Событие записано в базу ядра. О заявке и о том, что её взял сотрудник, это ничего не говорит
     duplicate:
       type: boolean
 Button:

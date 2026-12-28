@@ -1,0 +1,181 @@
+# Единый реестр отключений: регистрация, подтверждение, сроки, восстановление (решения владельца 23.12).
+outages:
+  get:
+    operationId: listOutages
+    summary: "Отключения, новые сверху"
+    description: |
+      Охват org — все; охват службы — отключения своей службы и по домам своего участка.
+      `nextCursor` действует только с теми же отборами. `counts` — числа вкладок по своим правам, без отборов.
+    tags: [outages]
+    x-permission: outages.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - name: view
+        in: query
+        description: active — действуют; pending — ждут подтверждения (в том числе новые дома); planned — ещё не начались; finished — завершены и отменены
+        schema:
+          type: string
+          enum: [active, pending, planned, finished]
+      - name: resource
+        in: query
+        schema:
+          $ref: ../schemas/outages.yaml#/OutageResource
+      - name: houseId
+        in: query
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Страница списка
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/OutagePage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+  post:
+    operationId: registerOutage
+    summary: "Зарегистрировать отключение"
+    description: |
+      Запись ждёт подтверждения: до него бот и звонки её не учитывают.
+      Если по этому же ресурсу, дому и времени отключение уже есть — 409 `outage_exists` и сами записи:
+      дополните существующую (`POST /outages/{id}/places`). Разные подъезды одного дома повтором не считаются.
+    tags: [outages]
+    x-permission: outages.register
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutageCreate
+    responses:
+      '201':
+        description: Зарегистрировано
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        description: Такое отключение уже есть (`outage_exists`, список — в `existing`) или запись уже изменили
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/OutageConflict
+      default:
+        $ref: ../responses.yaml#/Error
+outage:
+  get:
+    operationId: getOutage
+    summary: "Карточка отключения"
+    tags: [outages]
+    x-permission: outages.view
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    responses:
+      '200':
+        description: Отключение
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error
+  patch:
+    operationId: updateOutage
+    summary: "Исправить запись до подтверждения"
+    description: |
+      Только пока запись ждёт подтверждения, иначе 409 `bad_state`. После подтверждения причину и сроки
+      меняет тот, кто подтверждает (`POST /outages/{id}/terms`). `places` заменяет список целиком.
+    tags: [outages]
+    x-permission: outages.register
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutageUpdate
+    responses:
+      '200':
+        description: Исправлено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        description: Такое отключение уже есть (`outage_exists`, список — в `existing`) или запись уже изменили
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/OutageConflict
+      default:
+        $ref: ../responses.yaml#/Error
+places:
+  post:
+    operationId: addOutagePlaces
+    summary: "Дополнить отключение домами, подъездами, стояками"
+    description: |
+      Если отключение уже подтверждено, новые места ждут своего подтверждения; прежние продолжают действовать.
+    tags: [outages]
+    x-permission: outages.register
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/OutageId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outage-inputs.yaml#/OutagePlacesAdd
+    responses:
+      '200':
+        description: Дополнено
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/Outage
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        description: Такое отключение уже есть (`outage_exists`, список — в `existing`) или запись уже изменили
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/outages.yaml#/OutageConflict
+      default:
+        $ref: ../responses.yaml#/Error

@@ -13,6 +13,23 @@ Grant:
       description: Код права из `rights/permissions.yaml`
     scope:
       $ref: '#/Scope'
+MyGrant:
+  type: object
+  description: Право сотрудника с учётом должностей, замещений и именных полномочий
+  required: [permission, scope]
+  properties:
+    permission:
+      type: string
+      description: Код права из `rights/permissions.yaml`
+    scope:
+      $ref: '#/Scope'
+    serviceIds:
+      type: array
+      description: |
+        Службы, где право действует: те же, что проверяет ядро. Есть всегда при охвате `service` и только при нём;
+        пустой список — нигде. Одной должности в службе мало: у мастера, который в другой службе работник, её здесь нет.
+      items:
+        $ref: common.yaml#/Id
 Me:
   type: object
   required: [userId, orgId, name, roles, grants]
@@ -33,7 +50,7 @@ Me:
     grants:
       type: array
       items:
-        $ref: '#/Grant'
+        $ref: '#/MyGrant'
     features:
       type: object
       description: Включённые функции организации (галочки настроек) — чтобы показывать кнопки без права менять настройки

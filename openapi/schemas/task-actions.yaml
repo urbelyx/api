@@ -1,0 +1,42 @@
+# Тела действий над задачей.
+TaskAssign:
+  type: object
+  required: [assigneeId]
+  properties:
+    assigneeId:
+      $ref: common.yaml#/Id
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
+TaskComplete:
+  type: object
+  properties:
+    note:
+      type: string
+      maxLength: 2000
+      description: Что сделано. Фото — отдельным запросом `POST /tasks/{taskId}/photos` до отметки. Каждая отметка сохраняется отдельной записью (`GET /tasks/{taskId}/notes`)
+    fieldResult:
+      $ref: power.yaml#/FieldResult
+      description: Для задач по электроэнергии обязателен
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
+TaskCancel:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 500
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion
+TaskClassify:
+  type: object
+  required: [workTypeId]
+  properties:
+    workTypeId:
+      $ref: common.yaml#/Id
+    serviceId:
+      $ref: common.yaml#/Id
+      description: Если не указана — служба вида работ, иначе служба по умолчанию
+    expectedVersion:
+      $ref: task-flow.yaml#/ExpectedVersion

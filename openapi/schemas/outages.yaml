@@ -1,0 +1,228 @@
+# Единый реестр отключений ресурсов (решения владельца 23.12).
+OutageResource:
+  type: string
+  enum: [cold_water, hot_water, heating, electricity, gas]
+OutageState:
+  type: string
+  description: |
+    draft — ждёт подтверждения; confirmed — подтверждено; finished — ресурс восстановлен везде;
+    cancelled — отменено. Начало и срок смотрите в датах: прошедший срок состояние не меняет.
+  enum: [draft, confirmed, finished, cancelled]
+OutageKind:
+  type: string
+  enum: [planned, emergency]
+OutageSource:
+  type: object
+  additionalProperties: false
+  required: [kind]
+  properties:
+    kind:
+      type: string
+      description: |
+        dispatcher — диспетчер или сотрудник; accounting — учётная система; resident — жители; supplier — поставщик
+        ресурса; production — ПТО; metering — приборы учёта. Последние два — место для будущих подключений.
+      enum: [dispatcher, accounting, resident, supplier, production, metering, other]
+    note:
+      type: [string, 'null']
+      maxLength: 300
+      description: Кто сообщил, номер телефонограммы
+OutagePlaceInput:
+  type: object
+  additionalProperties: false
+  required: [houseId]
+  properties:
+    houseId:
+      $ref: common.yaml#/Id
+    entrances:
+      type: array
+      maxItems: 30
+      description: Подъезды. Нет ни подъездов, ни стояков — весь дом
+      items:
+        type: string
+        minLength: 1
+        maxLength: 20
+    risers:
+      type: array
+      maxItems: 60
+      items:
+        type: string
+        minLength: 1
+        maxLength: 60
+OutagePlaces:
+  type: array
+  minItems: 1
+  maxItems: 500
+  items:
+    $ref: '#/OutagePlaceInput'
+OutagePlace:
+  type: object
+  required: [id, houseId, addressText, part, name, confirmed, restoredAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    houseId:
+      $ref: common.yaml#/Id
+    addressText:
+      type: string
+    part:
+      type: string
+      enum: [house, entrance, riser]
+    name:
+      type: [string, 'null']
+      description: Номер подъезда или название стояка
+    confirmed:
+      type: boolean
+      description: false — добавлено после подтверждения и ждёт своего
+    restoredAt:
+      type: [string, 'null']
+      format: date-time
+      description: |
+        Когда здесь восстановили. Подъезд с восстановлением внутри целиком отключённого дома —
+        исключение: там ресурс уже есть, в остальном доме ещё нет
+OutagePerson:
+  type: object
+  required: [name, at]
+  properties:
+    personId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    name:
+      type: [string, 'null']
+    at:
+      type: string
+      format: date-time
+Outage:
+  type: object
+  required: [id, version, resource, kind, state, reason, source, serviceId, serviceName, plannedStartAt, actualStartAt,
+    plannedEndAt, actualEndAt, active, overdue, places, reports, registered, confirmed, finished, noticeId, can]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    version:
+      type: integer
+      description: Передайте в действии как `expectedVersion`; запись уже изменили — 409 `stale_version`
+    resource:
+      $ref: '#/OutageResource'
+    kind:
+      $ref: '#/OutageKind'
+    state:
+      $ref: '#/OutageState'
+    reason:
+      type: string
+    source:
+      $ref: '#/OutageSource'
+    serviceId:
+      $ref: common.yaml#/Id
+    serviceName:
+      type: string
+    plannedStartAt:
+      type: [string, 'null']
+      format: date-time
+    actualStartAt:
+      type: [string, 'null']
+      format: date-time
+    plannedEndAt:
+      type: [string, 'null']
+      format: date-time
+      description: Срок восстановления; пусто — неизвестен
+    actualEndAt:
+      type: [string, 'null']
+      format: date-time
+    active:
+      type: boolean
+      description: Подтверждено, началось и ещё не завершено
+    overdue:
+      type: boolean
+      description: Срок восстановления прошёл, а восстановление не отметили — нужно уточнить
+    places:
+      type: array
+      items:
+        $ref: '#/OutagePlace'
+    reports:
+      type: object
+      description: Обращения жителей
+      required: [check, linked]
+      properties:
+        check:
+          type: integer
+          description: Ждут проверки диспетчером
+        linked:
+          type: integer
+          description: Связь подтверждена
+    registered:
+      $ref: '#/OutagePerson'
+    confirmed:
+      oneOf:
+        - $ref: '#/OutagePerson'
+        - type: 'null'
+    finished:
+      description: Кто отметил последнее восстановление или отменил
+      oneOf:
+        - $ref: '#/OutagePerson'
+        - type: 'null'
+    cancelReason:
+      type: [string, 'null']
+    noticeId:
+      description: Черновик из учётной системы, по которому сделана запись (`GET /notices`)
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    can:
+      type: object
+      description: Что вошедший может сделать с этой записью сейчас — по праву, службе и состоянию
+      required: [edit, supplement, confirm, terms, restore, cancel]
+      properties:
+        edit: { type: boolean }
+        supplement: { type: boolean }
+        confirm: { type: boolean }
+        terms: { type: boolean }
+        restore: { type: boolean }
+        cancel: { type: boolean }
+OutagePage:
+  type: object
+  required: [items, nextCursor, counts]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/Outage'
+    nextCursor:
+      type: [string, 'null']
+    counts:
+      type: object
+      required: [active, pending, planned, overdue]
+      properties:
+        active: { type: integer }
+        pending: { type: integer }
+        planned: { type: integer }
+        overdue: { type: integer }
+OutageConflict:
+  type: object
+  required: [code, message]
+  properties:
+    code:
+      type: string
+    message:
+      type: string
+    requestId:
+      type: string
+    existing:
+      type: array
+      description: Для `outage_exists` — действующие записи о том же (не больше 10)
+      items:
+        $ref: '#/Outage'
+TaskOutage:
+  type: object
+  required: [id, link]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    link:
+      $ref: '#/TaskOutageLink'
+TaskOutageLink:
+  type: string
+  description: |
+    check — совпало с отключением, ждёт проверки диспетчером, исполнитель не назначается;
+    linked — связь подтверждена, обращение закрыто с итогом `outage`
+  enum: [check, linked]

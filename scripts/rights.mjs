@@ -59,14 +59,32 @@ function checkRoles(roles, byCode) {
   return errors;
 }
 
-export function checkRights(spec, permissions, roles) {
+/** Права, которые нельзя раздавать поимённо: иначе полномочие открывает дорогу к чужим ролям и настройкам. */
+const NOT_DELEGATED = /^(people\.(manage|appoint|privileged)|standins\.manage|settings\.manage)$/;
+
+/** Именное полномочие: права существуют, допускают его охваты и не дают управлять ролями. */
+function checkStandIns(standIns, byCode) {
+  const errors = [];
+  for (const s of standIns) {
+    if (!s.scopes?.length || s.scopes.some((x) => !['service', 'org'].includes(x))) errors.push(`полномочие ${s.code}: охваты service или org`);
+    for (const code of s.grants ?? []) {
+      if (NOT_DELEGATED.test(code)) errors.push(`полномочие ${s.code}: право ${code} поимённо не даётся`);
+      for (const scope of s.scopes ?? []) {
+        if (!byCode.get(code)?.scopes.includes(scope)) errors.push(`полномочие ${s.code}: права ${code} с охватом ${scope} нет`);
+      }
+    }
+  }
+  return errors;
+}
+
+export function checkRights(spec, permissions, roles, standIns = []) {
   const byCode = new Map(permissions.map((p) => [p.code, p]));
   const known = new Set(byCode.keys());
   const opErrors = listOperations(spec).flatMap((o) => checkOperation(o, known));
-  return [...checkPermissions(permissions), ...checkRoles(roles, byCode), ...opErrors];
+  return [...checkPermissions(permissions), ...checkRoles(roles, byCode), ...checkStandIns(standIns, byCode), ...opErrors];
 }
 
-export function buildCatalog(spec, permissions, roles) {
+export function buildCatalog(spec, permissions, roles, standIns = []) {
   const operations = listOperations(spec).map(({ path, method, op }) => ({
     operationId: op.operationId,
     method: method.toUpperCase(),
@@ -74,5 +92,5 @@ export function buildCatalog(spec, permissions, roles) {
     permission: op['x-permission'] ?? null,
     public: op['x-public'] === true,
   }));
-  return { contract: spec.info.version, permissions, roles, operations };
+  return { contract: spec.info.version, permissions, roles, standIns, operations };
 }

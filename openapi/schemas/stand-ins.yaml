@@ -1,0 +1,144 @@
+# Замещение начальника службы и поручение приёмки мастеру.
+StandInKind:
+  type: string
+  description: deputy — заместитель начальника, acceptance — мастер, которому поручена приёмка
+  enum: [deputy, acceptance]
+Reason:
+  type: string
+  minLength: 1
+  maxLength: 200
+  description: Основание (приказ, распоряжение) без личных подробностей
+StandInCreate:
+  type: object
+  required: [personId, kind, reason]
+  properties:
+    personId:
+      $ref: common.yaml#/Id
+    kind:
+      $ref: '#/StandInKind'
+    startsAt:
+      type: string
+      format: date-time
+      description: По умолчанию сейчас. Задним числом нельзя
+    endsAt:
+      type: string
+      format: date-time
+      description: Нет — бессрочно (только при охвате org)
+    reason:
+      $ref: '#/Reason'
+StandInEnd:
+  type: object
+  required: [reason]
+  properties:
+    reason:
+      $ref: '#/Reason'
+StandIn:
+  type: object
+  required: [id, serviceId, personId, personName, kind, state, startsAt, endsAt, reason, createdAt, endedAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    serviceId:
+      $ref: common.yaml#/Id
+    personId:
+      $ref: common.yaml#/Id
+    personName:
+      type: string
+    kind:
+      $ref: '#/StandInKind'
+    state:
+      type: string
+      description: planned — ещё не началось, active — действует, ended — закончилось или прекращено
+      enum: [planned, active, ended]
+    startsAt:
+      type: string
+      format: date-time
+    endsAt:
+      type: [string, 'null']
+      format: date-time
+    reason:
+      $ref: '#/Reason'
+    createdBy:
+      type: [string, 'null']
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    endedAt:
+      type: [string, 'null']
+      format: date-time
+      description: Когда прекратили досрочно
+    endedBy:
+      type: [string, 'null']
+      format: uuid
+    endReason:
+      type: [string, 'null']
+StandInList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/StandIn'
+DeputyOrderUpdate:
+  type: object
+  required: [personIds, reason]
+  properties:
+    personIds:
+      type: array
+      maxItems: 20
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/Id
+      description: По порядку; первый доступный замещает при внезапном отсутствии начальника
+    reason:
+      $ref: '#/Reason'
+DeputyOrder:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [personId, personName]
+        properties:
+          personId:
+            $ref: common.yaml#/Id
+          personName:
+            type: string
+ResponsiblePerson:
+  type: object
+  required: [personId, personName, available, reason]
+  properties:
+    personId:
+      $ref: common.yaml#/Id
+    personName:
+      type: string
+    available:
+      type: boolean
+    reason:
+      type: [string, 'null']
+      description: Почему недоступен — вид отсутствия или offline («не на связи»)
+    automatic:
+      type: boolean
+      description: Замещает по утверждённому порядку, потому что начальник недоступен
+Responsible:
+  type: object
+  required: [chiefs, deputies, acceptors]
+  properties:
+    chiefs:
+      type: array
+      items:
+        $ref: '#/ResponsiblePerson'
+    deputies:
+      type: array
+      description: Назначенные заместители, затем замещающий по порядку
+      items:
+        $ref: '#/ResponsiblePerson'
+    acceptors:
+      type: array
+      description: Кто сейчас вправе принять работу (свою — никто)
+      items:
+        $ref: '#/ResponsiblePerson'

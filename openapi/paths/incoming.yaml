@@ -1,0 +1,98 @@
+# Сообщения жителей, которые ядро записало, но разобрать не смогло, и памятка на случай, когда не отвечает само ядро.
+
+unparsed:
+  get:
+    operationId: listUnparsedResidentMessages
+    summary: "Сообщения жителей, которые ядро не смогло разобрать"
+    description: |
+      Ядро несколько раз пробует разобрать сообщение само. Не вышло — оно здесь, пока его не прочитает человек: заведёт заявку
+      или закроет. Опасные первыми, потом по времени. О каждом ядро поднимает сигнал `unparsed`, об опасном — после первой же неудачи.
+      `waiting` — сколько сообщений записано, но ещё не разобрано, и с какого времени ждёт самое давнее: по ним видно, что разбор встал.
+      Видят те, кто настраивает организацию (`settings.manage`) или распределяет заявки по всей организации (`tasks.assign`).
+      У остальных с `tasks.assign` список пуст: чья это служба, по неразобранному сообщению не узнать. Без этих прав — 403.
+    tags: [tasks]
+    x-permission: self.view
+    parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+    responses:
+      '200':
+        description: Неразобранные сообщения
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/incoming.yaml#/UnparsedMessageList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+
+close:
+  post:
+    operationId: closeUnparsedResidentMessage
+    summary: "Неразобранное сообщение прочитал человек"
+    description: |
+      Завели по нему заявку — её номер в `taskId`: житель получит номер и новости о ней, а его слова и снимки попадут в переписку заявки.
+      Без `taskId` — заявка не нужна. После этого текст сообщения из очереди стирается, сигнал закрывается, в журнале остаётся,
+      кто и когда закрыл. Права — как у списка. Уже закрыто или разобрано — 409 `already_closed`; заявка уже связана с другим
+      обращением жителя — 409 `already_linked`.
+    tags: [tasks]
+    x-permission: self.view
+    parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/incoming.yaml#/UnparsedClose
+    responses:
+      '204':
+        description: Закрыто
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
+
+memo:
+  get:
+    operationId: channelMemo
+    summary: "Памятка жителю на случай, когда ядро не отвечает"
+    description: |
+      Бот берёт её заранее и хранит у себя. Ядро не отвечает дольше 30 секунд — бот сам отправляет её тем, кто пишет.
+      Телефоны — из согласованной темы справки `emergency_phones`; темы нет — только 112 и 104.
+    tags: [channel]
+    x-permission: channel.exchange
+    x-status: draft
+    responses:
+      '200':
+        description: Текст памятки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/incoming.yaml#/ChannelMemo
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error

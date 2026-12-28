@@ -31,6 +31,14 @@ WorkTypeCreate:
         Служба вида работ важнее участка дома (например, «Запах газа» → Аварийная, даже если дом за ЖЭУ).
         Без галочки дом с участком уходит в свой участок. Явная служба запроса и приоритетная передача
         внешней системы всё равно важнее.
+    specialties:
+      $ref: offers.yaml#/WorkSpecialties
+    universal:
+      type: boolean
+      default: false
+      description: Универсальная работа — может сделать любой исполнитель службы, специальность не нужна
+    complexity:
+      $ref: offers.yaml#/Complexity
 WorkTypeUpdate:
   type: object
   minProperties: 1
@@ -51,9 +59,16 @@ WorkTypeUpdate:
       type: boolean
     overHouse:
       type: boolean
+    specialties:
+      $ref: offers.yaml#/WorkSpecialties
+    universal:
+      type: boolean
+      description: Универсальная работа — может сделать любой исполнитель службы, специальность не нужна
+    complexity:
+      $ref: offers.yaml#/Complexity
 WorkType:
   type: object
-  required: [id, orgId, code, title, dueMinutes, notification, overHouse]
+  required: [id, orgId, code, title, dueMinutes, notification, overHouse, specialties, universal, complexity]
   properties:
     id:
       $ref: common.yaml#/Id
@@ -75,6 +90,13 @@ WorkType:
     overHouse:
       type: boolean
       description: Служба вида работ важнее участка дома
+    specialties:
+      $ref: offers.yaml#/WorkSpecialties
+    universal:
+      type: boolean
+      description: Универсальная работа — может сделать любой исполнитель службы, специальность не нужна
+    complexity:
+      $ref: offers.yaml#/Complexity
 WorkTypeList:
   type: object
   required: [items]

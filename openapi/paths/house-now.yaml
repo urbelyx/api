@@ -1,0 +1,37 @@
+# Что сейчас происходит по адресу.
+now:
+  get:
+    operationId: getHouseNow
+    summary: "Что сейчас происходит по адресу: открытые заявки всех служб и отключения"
+    description: |
+      Только показ: обращения не объединяются, на аварийные вызовы ответ не влияет. Адрес берётся целиком: если дом записан
+      в учётной системе несколько раз, видны заявки всех его записей.
+
+      Заявки, которые человек видит по `tasks.view`, приходят с квартирой и заголовком. О заявке другой службы — только номер,
+      вид работ, служба и состояние (`visible: false`): ни квартиры, ни слов жителя, ни имени исполнителя. Кому они показываются:
+      службе, за которой закреплён дом, и службе, у которой в этом доме есть открытая заявка. Остальным — только свои, `complete: false`.
+    tags: [houses]
+    x-permission: tasks.view
+    parameters:
+      - name: houseId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    responses:
+      '200':
+        description: Что происходит по адресу
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/house-now.yaml#/HouseNow
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      default:
+        $ref: ../responses.yaml#/Error

@@ -48,6 +48,7 @@ absences:
       Пока сотрудник отсутствует, ядро не отдаёт ему задачи само (дежурство не действует),
       в нагрузке службы он помечен `absent`. Назначить вручную можно — человек решает сам.
       Охват service — только сотрудникам своих служб.
+      Та же отметка ещё раз (сотрудник, причина, начало и конец) вторую запись не создаёт: ответ 201 с прежней.
     tags: [services]
     x-permission: duty.manage
     requestBody:
@@ -74,6 +75,46 @@ absences:
       default:
         $ref: ../responses.yaml#/Error
 absence:
+  patch:
+    operationId: updateAbsence
+    summary: "Продлить отсутствие или закончить раньше"
+    description: |
+      Меняется только конец той же записи, поэтому между старым и новым сроком нет дня, когда сотрудник считается на месте.
+      Повтор с тем же `endsAt` ничего не меняет и отвечает 200: после обрыва связи запрос можно отправить снова.
+      Ошибка в начале или причине исправляется удалением и новой отметкой.
+    tags: [services]
+    x-permission: duty.manage
+    parameters:
+      - name: absenceId
+        in: path
+        required: true
+        schema:
+          $ref: ../schemas/common.yaml#/Id
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/absences.yaml#/AbsenceUpdate
+    responses:
+      '200':
+        description: Отсутствие с новым концом
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/absences.yaml#/Absence
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
   delete:
     operationId: deleteAbsence
     summary: "Убрать отметку об отсутствии"

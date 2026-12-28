@@ -1,0 +1,79 @@
+UnparsedMessage:
+  type: object
+  required: [id, receivedAt, sentAt, text, about, photos, danger, attempts, reason, residentName, phone]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    receivedAt:
+      type: string
+      format: date-time
+      description: Когда ядро записало сообщение
+    sentAt:
+      type: [string, 'null']
+      format: date-time
+      description: Когда житель его написал; пусто — бот не сообщил
+    text:
+      type: [string, 'null']
+      description: Слова жителя; пусто — слов в сообщении нет
+    about:
+      type: string
+      enum: [message, button, contact, attachment, started, unknown]
+      description: |
+        `message` — слова; `button` — нажал кнопку; `contact` — прислал номер; `attachment` — только вложение;
+        `started` — открыл разговор; `unknown` — ядро не знает такого вида
+    photos:
+      type: integer
+      minimum: 0
+      description: Сколько снимков пришло. Они попадут в заявку, если закрыть сообщение с `taskId`
+    danger:
+      type: boolean
+      description: В словах есть признак опасности
+    attempts:
+      type: integer
+      minimum: 0
+    reason:
+      type: string
+      enum: [failed, bad_form, crashed]
+      description: |
+        `failed` — ядро ошиблось на нём несколько раз подряд; `bad_form` — вид сообщения ядру незнаком;
+        `crashed` — на нём ядро останавливалось
+    residentName:
+      type: [string, 'null']
+    phone:
+      type: [string, 'null']
+      description: Телефон жителя, если он известен
+UnparsedMessageList:
+  type: object
+  required: [items, waiting]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: '#/UnparsedMessage'
+    waiting:
+      type: object
+      required: [count, oldestAt]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+          description: Записано, но ещё не разобрано. Не входят те, что ядро уже отдало человеку (`items`)
+        oldestAt:
+          type: [string, 'null']
+          format: date-time
+          description: Когда записано самое давнее из них
+UnparsedClose:
+  type: object
+  additionalProperties: false
+  properties:
+    taskId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+ChannelMemo:
+  type: object
+  required: [text]
+  properties:
+    text:
+      type: string
+      maxLength: 4000

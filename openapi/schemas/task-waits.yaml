@@ -1,0 +1,40 @@
+# Ожидание: заявку нельзя сделать сразу. Это отметка на назначенной или начатой заявке, а не статус.
+TaskWaitReason:
+  type: string
+  description: |
+    От чего зависит продолжение. resident — не открыли или житель просит позже; material — нет материала или техники;
+    other_service — нужна ещё одна служба; contractor — нужен подрядчик; shutdown — нужно отключить стояк или ждать погоды;
+    decision — нужны деньги или решение руководства; no_time — не успели, сняли на срочную работу
+  enum: [resident, material, other_service, contractor, shutdown, decision, no_time]
+TaskWait:
+  type: object
+  description: |
+    Действующее ожидание. Срок заявки (`dueAt`) оно не двигает: просроченная заявка остаётся просроченной.
+    Пока заявка ждёт, сигналы «просрочено» и «не взяли» о ней не зовут; остальные сигналы (авария, исполнителя отключили) идут как обычно.
+    Ожидание кончилось — после времени, которое служба даёт взять заявку, обычный порядок начинается с первой ступени
+  required: [reason, until, note, since, by]
+  properties:
+    reason: { $ref: '#/TaskWaitReason' }
+    until: { type: string, format: date, description: "День возврата по времени организации. Утром этого дня ожидание кончается само" }
+    note: { type: [string, 'null'], description: "Чего именно ждём: «насос», «ключи от подвала»" }
+    since: { type: string, format: date-time, description: "С какого времени заявка ждёт без перерыва. Продление его не меняет" }
+    by:
+      type: object
+      required: [id, name]
+      description: Кто поставил нынешний день возврата
+      properties:
+        id: { $ref: common.yaml#/Id }
+        name: { type: string }
+TaskWaitOrNull:
+  oneOf:
+    - $ref: '#/TaskWait'
+    - type: 'null'
+  description: Чего ждёт заявка (`POST /tasks/{taskId}/wait`); пусто — не ждёт
+TaskWaitInput:
+  type: object
+  required: [reason, until]
+  properties:
+    reason: { $ref: '#/TaskWaitReason' }
+    until: { type: string, format: date, description: "День возврата: не раньше завтра по времени организации" }
+    note: { type: string, maxLength: 200, description: "Чего именно ждём. Необязательно" }
+    expectedVersion: { $ref: task-flow.yaml#/ExpectedVersion }
