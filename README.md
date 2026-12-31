@@ -47,7 +47,7 @@ npm run check   # размер файлов, проверка описания, 
 | Домовые чаты | `GET /house-chats`, `PUT /house-chats/{id}` — привязка чата к дому (`settings.manage`); `GET /houses/{id}/chats` — о чём пишут в чате дома за 7 дней, без имён и цитат; `GET /ai/house-batches`, `POST …/{id}/answer` — пачки обезличенных сообщений помощнику. Галочка `houseChats` (выключена по умолчанию) и пороги — в настройках |
 | Справка бота (черновик) | `GET /reference/topics`, `PUT /reference/topics/{code}` — готовые ответы организации; бот отвечает только темами «согласовано». Право `settings.manage` |
 | Ожидание | `POST /tasks/{id}/wait` (0.51.0) — отложить заявку: причина и день возврата, повтор продлевает; `DELETE` — продолжить раньше. Поле `Task.wait`, отбор `waiting`; срок прежний, просрочка видна, «просрочено» и «не взяли» до дня возврата не зовут |
-| Работу делает подрядчик | `POST /tasks/{id}/referral` с `passed` на нашем доме (0.54.0) заявку не закрывает: в `Task.partnerWork` видно, кто работает, результат проверяет и сдаёт наш сотрудник; `POST /tasks/{id}/partner-work/end` — закончил, отказался, не отвечает |
+| Работу делает подрядчик | `POST /tasks/{id}/referral` с `passed` на нашем доме (0.55.0) заявку не закрывает: в `Task.partnerWork` видно, кто работает, результат проверяет и сдаёт наш сотрудник; `POST /tasks/{id}/partner-work/end` — закончил, отказался, не отвечает |
 | Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`, `waiting`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
 
 ## Вход (решение владельца 11.12)
