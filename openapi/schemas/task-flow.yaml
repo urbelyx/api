@@ -76,7 +76,7 @@ TaskHistoryItem:
         в срок, решает диспетчер), handover_withdraw (просьбу отозвали), handover_keep (диспетчер оставил у прежней службы),
         handover_close (просьба закрыта вместе с задачей); принятая передача — transfer,
         offered (предложили исполнителям), offer_declined (отказ), offers_closed (предложения отозваны),
-        dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность),
+        dispatch_waiting (ждёт начала смены), dispatch_alerted (подбору нужен человек), complexity (поправили сложность), offer_note (написали работнику до принятия),
         report_received, report_held, report_confirmed, report_other_work, report_taken, report_opinion, report_accepted,
         report_rejected, report_recheck (отчёт с телефона, см. `GET /tasks/{taskId}/reports`),
         triage, triage_release (взяли на разбор, вернули), signal_accepted, signal_released, signal_handover (сигнал приняли,
@@ -220,7 +220,9 @@ Workload:
             type: boolean
             description: Сейчас отсутствует (отпуск, больничный, командировка, отгул)
           absenceKind:
-            $ref: absences.yaml#/AbsenceKind
+            allOf:
+              - $ref: absences.yaml#/AbsenceKind
+            description: Только тому, кому видна причина отсутствия (см. `Absence`)
           offline:
             type: boolean
             description: Начальник отметил «не на связи» (такой сотрудник тоже absent)

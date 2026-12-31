@@ -64,6 +64,9 @@
     - { permission: self.view, scope: own }
     - { permission: tasks.view, scope: org }
     - { permission: debts.view, scope: org }
+    - { permission: charges.view, scope: org }
+    - { permission: payments.view, scope: org }
+    - { permission: receipts.view, scope: org }
     - { permission: accounts.view, scope: org }
     - { permission: accounts.confirm, scope: org }
     - { permission: power.manage, scope: org }
