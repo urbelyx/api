@@ -93,8 +93,8 @@ FieldWork:
       type: string
       description: «Отключить электроэнергию» или «Подключить электроэнергию»
     debt:
-      type: number
-      description: Долг на день выдачи
+      type: [number, 'null']
+      description: Долг на день выдачи. Только тому, у кого есть `debts.view`; остальным null — долг есть, если `months` больше нуля
     months:
       type: integer
     powerOffSince:
