@@ -31,6 +31,7 @@ JournalItem:
       additionalProperties: true
       description: |
         `deputyIn` — номера служб, где сотрудник сделал это как заместитель начальника. Нет поля — действовал по своим правам.
+        `kind` у записей `absences.*` — только тому, кому видна причина отсутствия (см. `Absence`).
 JournalPage:
   type: object
   required: [items]

@@ -51,6 +51,7 @@ npm run check   # размер файлов, проверка описания, 
 | Работу делает подрядчик | `POST /tasks/{id}/referral` с `passed` на нашем доме (0.56.0) заявку не закрывает: в `Task.partnerWork` видно, кто работает, результат проверяет и сдаёт наш сотрудник; `POST /tasks/{id}/partner-work/end` — закончил, отказался, не отвечает |
 | Одно обращение, несколько заявок | `POST /tasks/{id}/split` (0.61.0) — диспетчер отделяет вторую неисправность: тот же адрес, телефон и время обращения, связь в `Task.linked`; в «возможной аварии» обращение остаётся одним |
 | Что сделать, до принятия | `PUT /tasks/{id}/offer-note` или `offerNote` при создании (0.63.0) — слова диспетчера в `MyOffer.note` и `OpenTask.note`; телефон и квартира не принимаются |
+| Отсутствия без причины | `Absence.kind` и `note`, `WorkloadItem.absenceKind`, `ResponsiblePerson.reason`, журнал `absences.*` (0.64.0) — причину видят те, кто ведёт график сотрудника, и он сам; остальным — «отсутствует» и срок |
 | Перевод сотрудника | `PATCH /people/{id}` с новыми `memberships`: отработанные смены остаются в графике прежней службы; впереди есть смены — 409 `shifts_ahead`, с `removeShifts: true` (0.62.0) они убираются |
 | Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`, `waiting`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
 
