@@ -1,0 +1,30 @@
+# Другая организация делает работу по нашей заявке (решение владельца 25.12.2026): заявка открыта, пока результат не проверил наш сотрудник.
+PartnerWorkOutcome:
+  type: string
+  description: finished — организация сообщила, что закончила; refused — отказалась; silent — не отвечает
+  enum: [finished, refused, silent]
+PartnerWork:
+  type: object
+  description: Кто сейчас делает работу. «Просрочено» и «не взяли» идут как обычно; отложить заявку можно с причиной `contractor`
+  required: [partnerId, partnerTitle, acceptedBy, acceptedAt, note, at, byName]
+  properties:
+    partnerId: { $ref: common.yaml#/Id }
+    partnerTitle: { type: string }
+    acceptedBy: { type: string, description: Кто принял работу в той организации }
+    acceptedAt: { type: string, format: date-time }
+    note: { type: [string, 'null'] }
+    at: { type: string, format: date-time, description: Когда отдали }
+    byName: { type: [string, 'null'], description: Кто отдал }
+PartnerWorkOrNull:
+  oneOf:
+    - $ref: '#/PartnerWork'
+    - type: 'null'
+  description: Работу делает другая организация, заявка при этом открыта и остаётся у службы; пусто — делаем сами
+PartnerWorkEnd:
+  type: object
+  additionalProperties: false
+  required: [outcome]
+  properties:
+    outcome: { $ref: '#/PartnerWorkOutcome' }
+    note: { type: string, minLength: 1, maxLength: 2000, description: "Что сказали. Остаётся записью в ходе заявки" }
+    expectedVersion: { $ref: task-flow.yaml#/ExpectedVersion }

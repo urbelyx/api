@@ -83,7 +83,8 @@ TaskHistoryItem:
         передали, передан со сменой), emergency_confirmed, emergency_dismissed (не авария),
         emergency_resolved (авария устранена), danger_resolved и danger_dismissed (устранена или снята одна из опасностей, авария идёт),
         dangers_merged (человек решил, что опасность одна), danger_split (что их несколько),
-        wait (отложили: причина и день возврата), wait_ended (ожидание кончилось само или нажали «Продолжить»)
+        wait (отложили: причина и день возврата), wait_ended (ожидание кончилось само или нажали «Продолжить»),
+        partner_work (работу отдали другой организации, заявка открыта), partner_work_ended (закончила, отказалась или не отвечает)
     actorId:
       oneOf:
         - $ref: common.yaml#/Id
@@ -126,7 +127,8 @@ TaskHistoryItem:
       description: |
         Для передачи (transfer, handover_*) — причина словами: передачи, отказа или решения диспетчера.
         Для offer_declined (`DeclineReason`), dispatch_alerted (`DispatchReason`) и offers_closed — код причины.
-        Для wait — `TaskWaitReason`; для wait_ended — returned (нажали «Продолжить»), expired (пришёл день), danger (авария)
+        Для wait — `TaskWaitReason`; для wait_ended — returned (нажали «Продолжить»), expired (пришёл день), danger (авария).
+        Для partner_work — название организации; для partner_work_ended — `PartnerWorkOutcome`
     until:
       type: [string, 'null']
       format: date-time

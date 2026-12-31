@@ -81,12 +81,15 @@ referral:
     operationId: referTask
     summary: "Дать контакты или передать другой организации"
     description: |
-      Закрывает задачу без нашего ремонта, результат — `contacts_given` или `passed_to_partner`. Из статусов new и assigned.
+      Дом не наш — закрывает задачу без нашего ремонта, результат — `contacts_given` или `passed_to_partner`. Из статусов new и assigned.
       `contacts` — жителю дали телефон организации; телефон должен быть проверен (иначе 409 `contact_not_checked`).
       Дом наш, а эта организация такие работы на нём по записи не делает — 409 `own_house`.
       `passed` — обращение приняла другая организация; нужна действующая договорённость с передачей
       по этому дому и виду работ (иначе 409 `no_agreement`) и кто принял.
-      Возможную аварию так закрыть нельзя (409 `emergency_task`).
+      Дом наш или неясно чей, `passed` (0.56.0) — заявка НЕ закрывается: статус, служба, исполнитель и срок прежние, в `partnerWork` видно,
+      какая организация делает работу. Результат проверяет наш сотрудник и сдаёт обычным порядком. Можно и из in_progress.
+      Организация уже работает по заявке — 409 `partner_works`: сначала `POST /tasks/{taskId}/partner-work/end`.
+      Возможную аварию отдать нельзя (409 `emergency_task`).
     tags: [tasks]
     x-permission: tasks.resolve
     parameters:
@@ -100,7 +103,7 @@ referral:
             $ref: ../schemas/house-standing.yaml#/ReferralInput
     responses:
       '200':
-        description: Задача закрыта
+        description: Задача после действия — закрыта, а на нашем доме открыта и с `partnerWork`
         content:
           application/json:
             schema:
