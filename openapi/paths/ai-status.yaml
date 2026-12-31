@@ -1,0 +1,23 @@
+# Отвечает ли внешний ИИ-сервис (договор 0.60.0): для администратора, в настройках. Без текста ответов сервиса и без ключа.
+status:
+  get:
+    operationId: getAiStatus
+    summary: "Отвечает ли ИИ-сервис помощнику"
+    description: |
+      Считается по последним обращениям к ИИ: разбор слов жителей (`residentAi`) и домовые чаты (`houseChats`).
+      Само ядро сервис не опрашивает: `lastTriedAt` — когда к нему обращались в последний раз. Починили после этого — видно станет со следующим обращением.
+    tags: [tasks]
+    x-permission: settings.manage
+    responses:
+      '200':
+        description: Состояние
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-requests.yaml#/AiStatus
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
