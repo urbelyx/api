@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.60.0
+  version: 0.67.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -25,23 +25,17 @@ tags:
   - { name: system, description: Состояние сервера }
   - { name: auth, description: Вход по логину и паролю }
   - { name: rights, description: Кто я и что мне можно }
-  - name: people
-    description: Сотрудники организации, их роли и службы
-  - name: services
-    description: Службы, порядок доставки задач и график дежурств
+  - { name: people, description: "Сотрудники организации, их роли и службы" }
+  - { name: services, description: "Службы, порядок доставки задач и график дежурств" }
   - { name: work-types, description: Виды работ и их сроки }
   - { name: tasks, description: Единая задача }
   - name: signals
     description: "Сигналы сотрудникам: кому, когда, кто принял. Открывает и закрывает их ядро; порядок и сроки — настройка `signalRules`"
   - { name: settings, description: Настройки организации }
-  - name: houses
-    description: Справочник домов (копия из учётной системы)
-  - name: partners
-    description: Обслуживающие организации и подрядчики, договорённости с ними, чей дом
-  - name: notices
-    description: Оповещения жителям по дому (плановые работы, отключения)
-  - name: outages
-    description: Единый реестр отключений воды, тепла, света и газа
+  - { name: houses, description: "Справочник домов (копия из учётной системы)" }
+  - { name: partners, description: "Обслуживающие организации и подрядчики, договорённости с ними, чей дом" }
+  - { name: notices, description: "Оповещения жителям по дому (плановые работы, отключения)" }
+  - { name: outages, description: "Единый реестр отключений воды, тепла, света и газа" }
   - name: integration
     description: |
       Приём данных от агента подключений (учётная система организации и другие).
@@ -51,16 +45,12 @@ tags:
     description: |
       Канал жителей (мессенджер MAX). Бот входит ключом организации (роль `messenger`), передаёт
       события жителей и забирает из очереди ответы. Диалог, справку и создание заявки ведёт ядро.
-  - name: debts
-    description: Долги жителей из учётной системы — сводки по домам и участкам, без личных данных
-  - name: power
-    description: Отключение и подключение электроэнергии должникам — задачи электромонтёру
+  - { name: debts, description: "Долги жителей из учётной системы — сводки по домам и участкам, без личных данных" }
+  - { name: power, description: "Отключение и подключение электроэнергии должникам — задачи электромонтёру" }
   - name: accounts
     description: Карточка жителя (лицевой счёт) и дома, привязки жителей из бота к счетам. Личные данные — по праву accounts.view
-  - name: readings
-    description: Показания приборов от жителей из бота и файл показаний для штатной загрузки в учётную систему сотрудником (сами не пишем)
-  - name: reference
-    description: Справка бота — готовые ответы организации на общие вопросы жителей
+  - { name: readings, description: "Показания приборов от жителей из бота и файл показаний для штатной загрузки в учётную систему сотрудником (сами не пишем)" }
+  - { name: reference, description: "Справка бота — готовые ответы организации на общие вопросы жителей" }
 paths:
   /health: { $ref: 'paths/system.yaml#/health' }
   /auth/login: { $ref: 'paths/auth.yaml#/login' }
@@ -85,6 +75,9 @@ paths:
   /ai/tasks: { $ref: 'paths/ai-suggestions.yaml#/tasks' }
   /ai/suggestions/{suggestionId}/decision: { $ref: 'paths/ai-suggestions.yaml#/decision' }
   /ai/status: { $ref: 'paths/ai-status.yaml#/status' }
+  /ai/budget: { $ref: 'paths/ai-status.yaml#/budget' }
+  /ai/balance: { $ref: 'paths/ai-status.yaml#/balance' }
+  /ai/usage: { $ref: 'paths/ai-status.yaml#/usage' }
   /ai/requests: { $ref: 'paths/ai-requests.yaml#/take' }
   /ai/requests/{requestId}/answer: { $ref: 'paths/ai-requests.yaml#/answer' }
   /ai/house-batches: { $ref: 'paths/house-batches.yaml#/take' }
