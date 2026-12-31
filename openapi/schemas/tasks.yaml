@@ -60,6 +60,12 @@ TaskCreate:
       description: Видят только те, кому нужен для связи
     serviceId:
       $ref: common.yaml#/Id
+    receivedAt:
+      type: string
+      format: date-time
+      description: |
+        Когда житель сообщил, если не сейчас: от этого времени считается срок. «Никто не взял» считается от создания заявки.
+        Не позже нынешнего времени и не раньше 31 дня назад, иначе 400
 Task:
   type: object
   required: [id, number, version, orgId, workTypeId, title, address, serviceId, status, source, needsAttention, escalationLevel, dueAt, receivedAt, createdAt, emergency]
