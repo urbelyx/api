@@ -59,6 +59,11 @@ PersonUpdate:
         $ref: '#/Membership'
     active:
       type: boolean
+    removeShifts:
+      type: boolean
+      description: |
+        Подтверждение при переводе (0.62.0): смены впереди в службах, из которых сотрудника убирают, убрать,
+        идущую закончить сейчас. Отработанные смены остаются в графике всегда.
     reason:
       type: string
       minLength: 1
