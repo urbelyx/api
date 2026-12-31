@@ -1,0 +1,114 @@
+# Состояние ИИ-сервиса и расход: видит и меняет администратор (settings.manage).
+AiStatus:
+  type: object
+  required: [state, reason, since, lastTriedAt, spend]
+  properties:
+    state:
+      type: string
+      enum: ['off', unknown, ok, failing]
+      description: off — обе галочки выключены; unknown — за 30 дней не обращались; failing — не отвечает
+    reason:
+      type: [string, 'null']
+      enum: [quota, auth, refused, network, helper, null]
+      description: |
+        Только при failing. quota — кончился лимит; auth — ключ не принят; refused — сервис отклоняет запросы;
+        network — нет связи или отвечает слишком долго; helper — программа помощника не забирает запросы
+    since:
+      type: [string, 'null']
+      format: date-time
+      description: Первая неудача после последнего ответа; только при failing
+    lastTriedAt:
+      type: [string, 'null']
+      format: date-time
+    spend:
+      $ref: '#/AiSpend'
+AiSpend:
+  type: object
+  description: |
+    Расход по данным самого ядра, в токенах ключа (как в кабинете ИИ-сервиса). Это оценка: за ответ, который не дошёл, сервис мог списать токены,
+    а ядро о них не знает.
+  required: [todayTokens, dailyTokens, limited, tokenRate, warnPercent, balanceTokens, balanceAt, serviceTokens, serviceAt, leftTokens, daysLeft, low]
+  properties:
+    todayTokens:
+      type: integer
+    dailyTokens:
+      type: integer
+      description: Предел на сутки по времени организации (вначале 1 000 000). Подсказки в заявках останавливаются на половине, разбор слов жителей — на всём
+    limited:
+      type: boolean
+      description: Предел на сегодня исчерпан — до полуночи ИИ не зовём, бот отвечает по правилам
+    tokenRate:
+      type: number
+      description: Сколько токенов ключа стоит один токен модели
+    warnPercent:
+      type: integer
+    balanceTokens:
+      type: [integer, 'null']
+      description: Остаток, который вписал администратор; null — не вписан
+    balanceAt:
+      type: [string, 'null']
+      format: date-time
+    serviceTokens:
+      type: [integer, 'null']
+      description: Остаток по ответу самого сервиса; null — не сообщал или больше суток назад. У ключа может быть свой, меньший лимит, поэтому вписанный остаток тоже считаем
+    serviceAt:
+      type: [string, 'null']
+      format: date-time
+    leftTokens:
+      type: [integer, 'null']
+      description: Меньшее из двух — вписанный остаток минус расход с этого времени и serviceTokens; null — неизвестно ни то ни другое, заранее предупредить нельзя
+    daysLeft:
+      type: [integer, 'null']
+      description: На сколько дней хватит при среднем расходе за последние 7 дней; null — расхода не было
+    low:
+      type: boolean
+      description: Осталось не больше warnPercent от вписанного или меньше чем на 3 дня; для serviceTokens — меньше трёх суточных пределов
+AiBalance:
+  type: object
+  additionalProperties: false
+  required: [tokens]
+  properties:
+    tokens:
+      type: integer
+      minimum: 0
+      maximum: 1000000000000000
+AiBudgetChange:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    dailyTokens:
+      type: integer
+      minimum: 1000
+      maximum: 1000000000
+    tokenRate:
+      type: number
+      minimum: 0.001
+      maximum: 100
+    warnPercent:
+      type: integer
+      minimum: 1
+      maximum: 90
+    balanceTokens:
+      type: [integer, 'null']
+      minimum: 0
+      maximum: 2000000000
+      description: Остаток из кабинета сервиса прямо сейчас; расход считается от этого времени
+AiUsage:
+  type: object
+  additionalProperties: false
+  required: [ok]
+  properties:
+    ok:
+      type: boolean
+    error:
+      type: string
+      pattern: '^[a-z_]{1,40}$'
+    inputTokens:
+      type: integer
+      minimum: 0
+      maximum: 10000000
+    outputTokens:
+      type: integer
+      minimum: 0
+      maximum: 10000000

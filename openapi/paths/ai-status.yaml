@@ -1,4 +1,4 @@
-# Отвечает ли внешний ИИ-сервис (договор 0.60.0): для администратора, в настройках. Без текста ответов сервиса и без ключа.
+# Отвечает ли внешний ИИ-сервис (договор 0.60.0) и сколько тратим (0.68.0): для администратора, в настройках. Без текста ответов сервиса и без ключа.
 status:
   get:
     operationId: getAiStatus
@@ -14,7 +14,84 @@ status:
         content:
           application/json:
             schema:
-              $ref: ../schemas/ai-requests.yaml#/AiStatus
+              $ref: ../schemas/ai-status.yaml#/AiStatus
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+budget:
+  patch:
+    operationId: updateAiBudget
+    summary: "Предел расхода ИИ на сутки, остаток на ключе и порог предупреждения"
+    description: Поля, которых нет в запросе, не меняются. Каждая правка в журнале.
+    tags: [tasks]
+    x-permission: settings.manage
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ai-status.yaml#/AiBudgetChange
+    responses:
+      '200':
+        description: Состояние после правки
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-status.yaml#/AiStatus
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+balance:
+  post:
+    operationId: reportAiBalance
+    summary: "Остаток, который ответил сам ИИ-сервис (только учётка помощника)"
+    description: Помощник спрашивает сервис сам, раз в 15 минут; сервис может остатка не отдавать — тогда ядро живёт по вписанному. Старше суток не учитывается.
+    tags: [tasks]
+    x-permission: ai.propose
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ai-status.yaml#/AiBalance
+    responses:
+      '204':
+        description: Записано
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
+usage:
+  post:
+    operationId: reportAiUsage
+    summary: "Сколько токенов ушло на обращение к ИИ по заявке (только учётка помощника)"
+    description: |
+      Для подсказок вида работ: у них нет ответа ядру, если подсказать нечего. Расход на слова жителей и домовые чаты ядро берёт из ответов помощника.
+    tags: [tasks]
+    x-permission: ai.propose
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ai-status.yaml#/AiUsage
+    responses:
+      '204':
+        description: Записано
+      '400':
+        $ref: ../responses.yaml#/BadRequest
       '401':
         $ref: ../responses.yaml#/Unauthorized
       '403':

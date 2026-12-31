@@ -107,24 +107,3 @@ AiAnswerAccepted:
   properties:
     accepted:
       type: boolean
-AiStatus:
-  type: object
-  required: [state, reason, since, lastTriedAt]
-  properties:
-    state:
-      type: string
-      enum: ['off', unknown, ok, failing]
-      description: off — обе галочки выключены; unknown — за 30 дней не обращались; failing — не отвечает
-    reason:
-      type: [string, 'null']
-      enum: [quota, auth, refused, network, helper, null]
-      description: |
-        Только при failing. quota — кончился лимит; auth — ключ не принят; refused — сервис отклоняет запросы;
-        network — нет связи или отвечает слишком долго; helper — программа помощника не забирает запросы
-    since:
-      type: [string, 'null']
-      format: date-time
-      description: Первая неудача после последнего ответа; только при failing
-    lastTriedAt:
-      type: [string, 'null']
-      format: date-time
