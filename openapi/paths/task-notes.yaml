@@ -13,7 +13,7 @@ notes:
         content:
           application/json:
             schema:
-              $ref: ../schemas/task-flow.yaml#/TaskNoteList
+              $ref: ../schemas/task-notes.yaml#/TaskNoteList
       '401':
         $ref: ../responses.yaml#/Unauthorized
       '404':
@@ -36,14 +36,14 @@ notes:
       content:
         application/json:
           schema:
-            $ref: ../schemas/task-flow.yaml#/TaskNoteInput
+            $ref: ../schemas/task-notes.yaml#/TaskNoteInput
     responses:
       '201':
         description: Запись добавлена
         content:
           application/json:
             schema:
-              $ref: ../schemas/task-flow.yaml#/TaskNote
+              $ref: ../schemas/task-notes.yaml#/TaskNote
       '400':
         $ref: ../responses.yaml#/BadRequest
       '401':

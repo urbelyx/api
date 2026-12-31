@@ -1,0 +1,63 @@
+# Записи к задаче: промежуточные отчёты, отчёты о выполнении, причины возврата.
+TaskNoteInput:
+  type: object
+  required: [text]
+  properties:
+    text:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      description: Что сделано или чего ждём (например, «заменил вентиль, жду прокладку»)
+    composedAt:
+      type: string
+      format: date-time
+      description: Когда запись сделана, по часам телефона. Присылают вместе с `sentAt`, если запись ждала связи
+    sentAt:
+      type: string
+      format: date-time
+      description: Когда телефон отправил этот запрос, по его часам. При повторе может быть другим
+TaskNote:
+  type: object
+  description: |
+    Запись к задаче. `progress` — промежуточный отчёт исполнителя; `complete` — отчёт при отметке
+    «выполнено» (каждая попытка отдельно); `return` — причина возврата на доработку.
+  required: [id, kind, text, authorId, authorName, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    kind:
+      type: string
+      enum: [progress, complete, return]
+    text:
+      type: string
+    authorId:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    authorName:
+      type: [string, 'null']
+    createdAt:
+      type: string
+      format: date-time
+    reportId:
+      type: [string, 'null']
+      format: uuid
+      description: Отчёт с телефона, из которого сделана запись
+    performedAt: { type: [string, 'null'], format: date-time }
+    composedAt: { type: [string, 'null'], format: date-time }
+    sentAt: { type: [string, 'null'], format: date-time }
+    writtenAt:
+      type: [string, 'null']
+      format: date-time
+      description: |
+        Когда запись сделана на самом деле, по часам ядра, если она ждала связи дольше минуты. Считается от времени прихода
+        (`createdAt`) назад на столько, сколько она пролежала в телефоне: сбитые часы телефона не мешают
+TaskNoteList:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      description: Старые сверху
+      items:
+        $ref: '#/TaskNote'
