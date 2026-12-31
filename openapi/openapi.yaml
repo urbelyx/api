@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.62.0
+  version: 0.63.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -167,6 +167,7 @@ paths:
   /tasks/{taskId}/offers: { $ref: 'paths/offers.yaml#/offers' }
   /tasks/{taskId}/offer/accept: { $ref: 'paths/offers.yaml#/accept' }
   /tasks/{taskId}/offer/decline: { $ref: 'paths/offers.yaml#/decline' }
+  /tasks/{taskId}/offer-note: { $ref: 'paths/offers.yaml#/note' }
   /tasks/{taskId}/complexity: { $ref: 'paths/offers.yaml#/complexity' }
   /tasks/{taskId}/photos: { $ref: 'paths/task-photos.yaml#/photos' }
   /tasks/{taskId}/photos/{photoId}: { $ref: 'paths/task-photos.yaml#/photo' }

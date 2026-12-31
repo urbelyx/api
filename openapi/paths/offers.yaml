@@ -127,6 +127,44 @@ decline:
         $ref: ../responses.yaml#/Conflict
       default:
         $ref: ../responses.yaml#/Error
+note:
+  put:
+    operationId: setTaskOfferNote
+    summary: "Написать работнику, что сделать, до того как он примет заявку"
+    description: |
+      Диспетчер или начальник — пока заявку никто не взял (`new`), иначе 409 `bad_status`: принявший видит её целиком.
+      Текст жителя сам сюда не попадает. Телефон или квартира в тексте — 400 `private_in_note`. Ждёт проверки связи
+      с отключением — 409 `outage_check`. Названная опасность зовёт людей, как в описании заявки.
+    tags: [tasks]
+    x-permission: tasks.assign
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/offers.yaml#/OfferNote
+    responses:
+      '200':
+        description: Заявка с новым текстом
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error
 complexity:
   put:
     operationId: setTaskComplexity
