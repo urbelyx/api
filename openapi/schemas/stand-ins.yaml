@@ -120,7 +120,7 @@ ResponsiblePerson:
       type: boolean
     reason:
       type: [string, 'null']
-      description: Почему недоступен — вид отсутствия или offline («не на связи»)
+      description: Почему недоступен — вид отсутствия или offline («не на связи»). Причину видно не всем (см. `Absence`), остальным absent
     automatic:
       type: boolean
       description: Замещает по утверждённому порядку, потому что начальник недоступен

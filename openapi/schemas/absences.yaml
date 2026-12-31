@@ -23,22 +23,36 @@ AbsenceCreate:
       maxLength: 200
       description: Пояснение без личных подробностей (не диагноз)
 Absence:
-  allOf:
-    - $ref: '#/AbsenceCreate'
-    - type: object
-      required: [id, personName, createdAt]
-      properties:
-        id:
-          $ref: common.yaml#/Id
-        personName:
-          type: string
-        createdBy:
-          oneOf:
-            - $ref: common.yaml#/Id
-            - type: 'null'
-        createdAt:
-          type: string
-          format: date-time
+  type: object
+  description: |
+    Причину (`kind`) и пояснение (`note`) ядро отдаёт тому, кто ведёт график этого сотрудника (`duty.manage` в его службе
+    или во всей организации), и ему самому. Остальным полей нет: известно только, что человек отсутствует и до какого времени.
+  required: [id, personId, personName, startsAt, endsAt, createdAt]
+  properties:
+    id:
+      $ref: common.yaml#/Id
+    personId:
+      $ref: common.yaml#/Id
+    personName:
+      type: string
+    kind:
+      $ref: '#/AbsenceKind'
+    startsAt:
+      type: string
+      format: date-time
+    endsAt:
+      type: string
+      format: date-time
+    note:
+      type: string
+      maxLength: 200
+    createdBy:
+      oneOf:
+        - $ref: common.yaml#/Id
+        - type: 'null'
+    createdAt:
+      type: string
+      format: date-time
 AbsenceUpdate:
   type: object
   additionalProperties: false

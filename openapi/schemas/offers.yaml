@@ -143,6 +143,9 @@ MyOffer:
     detail:
       type: [string, 'null']
       description: Уточнение из справочника тем («Протекает стояк»); текст жителя и оператора сюда не попадает
+    note:
+      type: [string, 'null']
+      description: Что написал диспетчер для тех, кто ещё не принял (0.63.0); текста жителя здесь нет
     urgency:
       $ref: '#/Urgency'
     serviceName:
@@ -193,6 +196,9 @@ OpenTask:
     detail:
       type: [string, 'null']
       description: Уточнение из справочника тем («Протекает стояк»); текст жителя и оператора сюда не попадает
+    note:
+      type: [string, 'null']
+      description: Что написал диспетчер для тех, кто ещё не принял (0.63.0); текста жителя здесь нет
     urgency:
       $ref: '#/Urgency'
     serviceName:
@@ -259,6 +265,22 @@ TaskOfferList:
       description: Предложения текущего подбора, по времени
       items:
         $ref: '#/TaskOffer'
+OfferNoteText:
+  type: string
+  minLength: 1
+  maxLength: 200
+  description: |
+    Коротко, что сделать: «Капает кран на кухне, нужна прокладка». Видят и те, кто заявку ещё не принял, поэтому телефон и
+    номер квартиры ядро не примет: 400 `private_in_note`. Имя жителя ядро не узнает, об этом предупреждает форма (0.63.0)
+OfferNote:
+  type: object
+  required: [note]
+  properties:
+    note:
+      oneOf:
+        - $ref: '#/OfferNoteText'
+        - type: 'null'
+      description: null — убрать
 TaskComplexity:
   type: object
   required: [complexity]

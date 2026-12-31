@@ -125,6 +125,9 @@ DutyShift:
           $ref: common.yaml#/Id
         serviceId:
           $ref: common.yaml#/Id
+        personName:
+          type: string
+          description: Есть в графике за период у тех, кто вправе видеть сотрудников службы. Нужно для переведённых, их в списке службы уже нет (0.62.0)
 DutyShiftList:
   type: object
   required: [items]

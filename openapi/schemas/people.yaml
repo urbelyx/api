@@ -27,6 +27,12 @@ PersonCreate:
       items:
         type: string
       description: Коды ролей из справочника прав
+    employerId:
+      type: [string, 'null']
+      format: uuid
+      description: |
+        Где сотрудник оформлен (0.66.0): организация из `GET /partners`, null — в своей организации. Простая отметка:
+        на заявки, смены и права не влияет. Меняет только people.appoint
     memberships:
       type: array
       items:
@@ -57,8 +63,19 @@ PersonUpdate:
       type: array
       items:
         $ref: '#/Membership'
+    employerId:
+      type: [string, 'null']
+      format: uuid
+      description: |
+        Где сотрудник оформлен (0.66.0): организация из `GET /partners`, null — в своей организации. Простая отметка:
+        на заявки, смены и права не влияет. Меняет только people.appoint
     active:
       type: boolean
+    removeShifts:
+      type: boolean
+      description: |
+        Подтверждение при переводе (0.62.0): смены впереди в службах, из которых сотрудника убирают, убрать,
+        идущую закончить сейчас. Отработанные смены остаются в графике всегда.
     reason:
       type: string
       minLength: 1
@@ -97,6 +114,15 @@ Person:
       description: Вход закрыт до этого времени после неверных паролей; снять — `DELETE /people/{personId}/lock`
     availability:
       $ref: people-extras.yaml#/Availability
+    employer:
+      type: [object, 'null']
+      description: Где сотрудник оформлен (0.66.0); null — в своей организации
+      required: [id, title]
+      properties:
+        id:
+          $ref: common.yaml#/Id
+        title:
+          type: string
     specialties:
       type: array
       description: Коды специальностей (`GET /people/specialties`)

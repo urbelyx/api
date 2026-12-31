@@ -60,6 +60,7 @@ TaskCreate:
       description: Видят только те, кому нужен для связи
     serviceId:
       $ref: common.yaml#/Id
+    offerNote: { $ref: offers.yaml#/OfferNoteText }
     receivedAt:
       type: string
       format: date-time
@@ -143,6 +144,7 @@ Task:
       description: Подбор исполнителя, пока он идёт или ждёт человека; пусто — подбора нет или он закончен
     complexity:
       $ref: offers.yaml#/Complexity
+    offerNote: { type: [string, 'null'], description: "Что диспетчер написал работнику, который заявку ещё не принял (`setTaskOfferNote`)" }
     complexityManual:
       type: boolean
       description: Сложность этой заявки поправил человек (`PUT /tasks/{taskId}/complexity`); иначе она по виду работ
@@ -175,6 +177,7 @@ Task:
     startedAt: { type: [string, 'null'], format: date-time, description: Когда взяли в работу }
     wait: { $ref: task-waits.yaml#/TaskWaitOrNull }
     partnerWork: { $ref: partner-works.yaml#/PartnerWorkOrNull }
+    linked: { type: array, items: { $ref: task-split.yaml#/LinkedTask }, description: "Другие заявки из того же обращения (`splitTask`)" }
     dueAt:
       type: string
       format: date-time

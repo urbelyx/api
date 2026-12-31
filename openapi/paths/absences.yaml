@@ -2,7 +2,7 @@ absences:
   get:
     operationId: listAbsences
     summary: "Отсутствия сотрудников за период"
-    description: Охват service — сотрудники своих служб, org — все
+    description: Охват service — сотрудники своих служб, org — все. Причина и пояснение видны не всем (см. `Absence`)
     tags: [services]
     x-permission: services.view
     parameters:
