@@ -91,3 +91,32 @@ ResidentReplyQueued:
   properties:
     queued:
       type: boolean
+AiTaskList:
+  type: object
+  required: [items, workTypes, next]
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        required: [taskId, text]
+        properties:
+          taskId:
+            $ref: common.yaml#/Id
+          text:
+            type: string
+            description: Слова заявки без телефонов, адресов и имён
+    workTypes:
+      type: array
+      items:
+        type: object
+        required: [id, title]
+        properties:
+          id:
+            $ref: common.yaml#/Id
+          title:
+            type: string
+    next:
+      type: integer
+      minimum: 0
+      description: Номер последней просмотренной заявки, для `after`

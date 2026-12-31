@@ -147,3 +147,40 @@ residentReply:
         $ref: ../responses.yaml#/Conflict
       default:
         $ref: ../responses.yaml#/Error
+tasks:
+  get:
+    operationId: listTasksForAssistant
+    summary: "Новые заявки без вида работ — помощнику, чтобы он предложил вид (только учётка помощника)"
+    description: |
+      Обезличенные слова новых заявок за сутки, у которых вид работ не указан и подсказки ещё не было. По возрастанию номера, после `after`:
+      прочитанное помощник помнит сам и передаёт `next` в следующем запросе. Текст, из которого личное не убрать, не отдаётся.
+      Галочка организации aiSuggestions выключена — пустые списки, наружу не уходит ничего.
+    tags: [tasks]
+    x-permission: ai.propose
+    parameters:
+      - name: after
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+    responses:
+      '200':
+        description: Заявки и виды работ, из которых выбирать
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ai-suggestions.yaml#/AiTaskList
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      default:
+        $ref: ../responses.yaml#/Error
