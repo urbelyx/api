@@ -1,0 +1,39 @@
+# Работа другой организации по нашей заявке: она не закрывает заявку, её результат проверяет наш сотрудник.
+end:
+  post:
+    operationId: endPartnerWork
+    summary: "Организация закончила, отказалась или не отвечает"
+    description: |
+      Снимает `partnerWork`. Заявка остаётся открытой у ответственной службы в прежнем статусе: `finished` — это слова организации,
+      сделанное проверяет и сдаёт наш сотрудник. После отказа или молчания заявку можно отдать другой организации или сделать самим.
+      По заявке никто не работает — 409 `no_partner_work`. Сдача, закрытие и отмена заявки заканчивают работу организации сами.
+    tags: [tasks]
+    x-permission: tasks.resolve
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/TaskId
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/partner-works.yaml#/PartnerWorkEnd
+    responses:
+      '200':
+        description: Задача после действия
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/tasks.yaml#/Task
+      '400':
+        $ref: ../responses.yaml#/BadRequest
+      '401':
+        $ref: ../responses.yaml#/Unauthorized
+      '403':
+        $ref: ../responses.yaml#/Forbidden
+      '404':
+        $ref: ../responses.yaml#/NotFound
+      '409':
+        $ref: ../responses.yaml#/Conflict
+      default:
+        $ref: ../responses.yaml#/Error

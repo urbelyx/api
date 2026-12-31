@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Договор платформы
-  version: 0.53.1
+  version: 0.54.0
   description: |
     Общий список запросов и ответов между клиентами (панель, приложение) и ядром.
     Каждый запрос либо открыт (`x-public: true`), либо требует право (`x-permission`).
@@ -23,22 +23,17 @@ security:
   - bearer: []
 tags:
   - { name: system, description: Состояние сервера }
-  - name: auth
-    description: Вход по логину и паролю
-  - name: rights
-    description: Кто я и что мне можно
+  - { name: auth, description: Вход по логину и паролю }
+  - { name: rights, description: Кто я и что мне можно }
   - name: people
     description: Сотрудники организации, их роли и службы
   - name: services
     description: Службы, порядок доставки задач и график дежурств
-  - name: work-types
-    description: Виды работ и их сроки
-  - name: tasks
-    description: Единая задача
+  - { name: work-types, description: Виды работ и их сроки }
+  - { name: tasks, description: Единая задача }
   - name: signals
     description: "Сигналы сотрудникам: кому, когда, кто принял. Открывает и закрывает их ядро; порядок и сроки — настройка `signalRules`"
-  - name: settings
-    description: Настройки организации
+  - { name: settings, description: Настройки организации }
   - name: houses
     description: Справочник домов (копия из учётной системы)
   - name: partners
@@ -155,6 +150,7 @@ paths:
   /tasks/{taskId}/wait: { $ref: 'paths/task-waits.yaml#/wait' }
   /tasks/{taskId}/resolve: { $ref: 'paths/task-flow.yaml#/resolve' }
   /tasks/{taskId}/referral: { $ref: 'paths/house-standing.yaml#/referral' }
+  /tasks/{taskId}/partner-work/end: { $ref: 'paths/partner-works.yaml#/end' }
   /tasks/{taskId}/handovers: { $ref: 'paths/handovers.yaml#/request' }
   /handovers: { $ref: 'paths/handovers.yaml#/list' }
   /handovers/services: { $ref: 'paths/handovers.yaml#/services' }

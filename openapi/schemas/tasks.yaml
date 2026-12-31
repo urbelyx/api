@@ -168,6 +168,7 @@ Task:
     escalatedAt: { type: [string, 'null'], format: date-time }
     startedAt: { type: [string, 'null'], format: date-time, description: Когда взяли в работу }
     wait: { $ref: task-waits.yaml#/TaskWaitOrNull }
+    partnerWork: { $ref: partner-works.yaml#/PartnerWorkOrNull }
     dueAt:
       type: string
       format: date-time
