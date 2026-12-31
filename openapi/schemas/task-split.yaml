@@ -1,0 +1,20 @@
+TaskSplit:
+  type: object
+  additionalProperties: false
+  required: [workTypeId, description]
+  properties:
+    workTypeId: { $ref: common.yaml#/Id }
+    description: { type: string, minLength: 1, maxLength: 2000, description: Что именно не так. Слова первой заявки сами не переносятся }
+    serviceId: { $ref: common.yaml#/Id }
+    expectedVersion: { $ref: task-flow.yaml#/ExpectedVersion }
+LinkedTask:
+  type: object
+  description: Другая заявка из того же обращения. Без адреса, телефона и слов жителя — их видит тот, кто видит саму заявку
+  required: [id, number, title, serviceName, status, first]
+  properties:
+    id: { $ref: common.yaml#/Id }
+    number: { type: integer }
+    title: { type: string, description: Вид работ по справочнику }
+    serviceName: { type: string }
+    status: { $ref: tasks.yaml#/TaskStatus }
+    first: { type: boolean, description: С неё началось обращение; переписка с жителем — у неё }
