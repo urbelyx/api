@@ -33,15 +33,18 @@ UnparsedMessage:
       minimum: 0
     reason:
       type: string
-      enum: [failed, bad_form, crashed]
+      enum: [failed, bad_form, crashed, asked]
       description: |
         `failed` — ядро ошиблось на нём несколько раз подряд; `bad_form` — вид сообщения ядру незнаком;
-        `crashed` — на нём ядро останавливалось
+        `crashed` — на нём ядро останавливалось; `asked` — ошибки нет: бот не понял жителя, и тот попросил передать его слова диспетчеру
     residentName:
       type: [string, 'null']
     phone:
       type: [string, 'null']
       description: Телефон жителя, если он известен
+    waitsAnswer:
+      type: boolean
+      description: Житель что-то написал или прислал снимок, и ответить ему есть куда. Закрыть такое сообщение без заявки можно только с причиной (`reason`)
 UnparsedMessageList:
   type: object
   required: [items, waiting]
@@ -70,6 +73,20 @@ UnparsedClose:
       oneOf:
         - $ref: common.yaml#/Id
         - type: 'null'
+    reason:
+      $ref: '#/UnparsedCloseReason'
+    text:
+      type: string
+      maxLength: 1000
+      description: Слова диспетчера жителю. Обязательны для `answered` и `clarify`, для `no_work` — вместо готовых, в остальных случаях не отправляются
+UnparsedCloseReason:
+  type: string
+  enum: [answered, by_phone, already_registered, clarify, no_work]
+  description: |
+    Почему заявка не нужна; житель получит ответ бота. `answered` — вопрос, ответ в `text`; `by_phone` — решили по телефону;
+    `already_registered` — об этой неисправности заявка уже есть (чужой номер жителю не называется);
+    `clarify` — непонятно, о чём речь: вопрос в `text`, следующие слова жителя в течение трёх суток придут сюда же новым сообщением;
+    `no_work` — работы для мастера здесь нет
 ChannelMemo:
   type: object
   required: [text]
