@@ -32,7 +32,8 @@ PowerCandidate:
     serviceName:
       type: [string, 'null']
     amount:
-      type: number
+      type: [number, 'null']
+      description: Только с правом debts.view, иначе null (0.67.0)
     months:
       type: integer
     powerOffSince:

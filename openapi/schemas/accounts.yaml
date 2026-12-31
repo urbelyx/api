@@ -52,7 +52,8 @@ CardDebt:
     period:
       type: string
     amount:
-      $ref: '#/Money'
+      description: Только с правом debts.view, иначе null (0.67.0)
+      oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
     months:
       type: integer
     powerOffSince:
@@ -60,6 +61,9 @@ CardDebt:
       format: date
 CardReceipt:
   type: object
+  description: |
+    С правом receipts.view видна целиком. Без него `charged` — только с charges.view, `paid` — только с payments.view,
+    остальное null (0.67.0)
   required: [period, openingBalance, charged, paid, toPay, closingBalance]
   properties:
     period:
@@ -71,7 +75,7 @@ CardReceipt:
     paid:
       oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
     toPay:
-      $ref: '#/Money'
+      oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
     closingBalance:
       oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
 CardPayment:
@@ -161,9 +165,15 @@ AccountCard:
           oneOf: [{ $ref: '#/CardReceipt' }, { type: 'null' }]
         payments:
           type: array
-          description: Последние 12 оплат, новые сверху
+          description: Последние 12 оплат, новые сверху; без права payments.view список пуст (0.67.0)
           items:
             $ref: '#/CardPayment'
+        hidden:
+          type: array
+          description: Что скрыто от вошедшего по правам, чтобы пустое не читалось как «нет» (0.67.0)
+          items:
+            type: string
+            enum: [debt, charges, payments, receipts]
         meters:
           type: array
           description: Действующие приборы
@@ -208,7 +218,8 @@ HouseCard:
         accounts:
           type: integer
         amount:
-          $ref: '#/Money'
+          description: Только с правом debts.view, иначе null (0.67.0)
+          oneOf: [{ $ref: '#/Money' }, { type: 'null' }]
     metersOverdue:
       type: integer
       description: Действующих приборов с прошедшим сроком поверки
