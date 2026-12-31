@@ -1,0 +1,43 @@
+# Одно обращение, несколько связанных заявок: разделяет диспетчер (решение владельца 25.12.2026).
+post:
+  operationId: splitTask
+  summary: "Отделить вторую неисправность в свою заявку"
+  description: |
+    Житель сказал сразу о двух бедах: вторая становится отдельной заявкой с тем же адресом, телефоном и временем обращения и связана
+    с первой (`Task.linked`). Срок — по виду работ от времени обращения. Дальше заявки живут сами: у каждой своя служба и свой статус.
+    Разделяет только диспетчер (`tasks.create` и `tasks.handover` на всю организацию), иначе 403.
+    Обращение остаётся одним: в «возможной аварии» и в числе обращений дома новая заявка не считается. Опасность, о которой по первой
+    заявке уже позвали, второй раз людей не зовёт; о новой опасности в `description` зовут, как обычно.
+    Жителю об этом ничего не отправляется, переписка остаётся у первой заявки.
+    409: `bad_status` (первая закрыта или отменена), `quiet_task`, `org_work` (работу выдала сама организация), `outage_check` (сначала
+    решение по отключению), `no_address` (адрес не подтверждён), `stale_version`; служба не может вести дом — как в `createTask`.
+  tags: [tasks]
+  x-permission: tasks.create
+  parameters:
+    - $ref: ../openapi.yaml#/components/parameters/TaskId
+    - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/task-split.yaml#/TaskSplit
+  responses:
+    '201':
+      description: Новая заявка
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/tasks.yaml#/Task
+    '400':
+      $ref: ../responses.yaml#/BadRequest
+    '401':
+      $ref: ../responses.yaml#/Unauthorized
+    '403':
+      $ref: ../responses.yaml#/Forbidden
+    '404':
+      $ref: ../responses.yaml#/NotFound
+    '409':
+      $ref: ../responses.yaml#/Conflict
+    default:
+      $ref: ../responses.yaml#/Error

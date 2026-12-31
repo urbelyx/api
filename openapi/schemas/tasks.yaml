@@ -175,6 +175,7 @@ Task:
     startedAt: { type: [string, 'null'], format: date-time, description: Когда взяли в работу }
     wait: { $ref: task-waits.yaml#/TaskWaitOrNull }
     partnerWork: { $ref: partner-works.yaml#/PartnerWorkOrNull }
+    linked: { type: array, items: { $ref: task-split.yaml#/LinkedTask }, description: "Другие заявки из того же обращения (`splitTask`)" }
     dueAt:
       type: string
       format: date-time
