@@ -53,6 +53,7 @@ npm run check   # размер файлов, проверка описания, 
 | Что сделать, до принятия | `PUT /tasks/{id}/offer-note` или `offerNote` при создании (0.63.0) — слова диспетчера в `MyOffer.note` и `OpenTask.note`; телефон и квартира не принимаются |
 | Отсутствия без причины | `Absence.kind` и `note`, `WorkloadItem.absenceKind`, `ResponsiblePerson.reason`, журнал `absences.*` (0.64.0) — причину видят те, кто ведёт график сотрудника, и он сам; остальным — «отсутствует» и срок |
 | Сумма долга в заявке | `FieldWork.debt` (0.65.0) — только с правом `debts.view`, остальным null и число месяцев; в описание заявки сумма не пишется |
+| Где сотрудник оформлен | `Person.employer`, меняется `employerId` (0.66.0) из `GET /partners` — простая отметка, только `people.appoint`; на заявки, смены и права не влияет |
 | Перевод сотрудника | `PATCH /people/{id}` с новыми `memberships`: отработанные смены остаются в графике прежней службы; впереди есть смены — 409 `shifts_ahead`, с `removeShifts: true` (0.62.0) они убираются |
 | Задачи | `GET/POST /tasks` (фильтры `status`, `needsAttention`, `escalated`, `emergency`, `waiting`), `GET /tasks/{id}`, действия `assign`, `start`, `complete`, `confirm`, `cancel`, `classify` (вид работ для нераспознанной темы); уровень подъёма `escalationLevel`; срок и состояние внешней системы `externalDueAt`, `externalState` — только для показа |
 

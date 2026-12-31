@@ -90,6 +90,7 @@ person:
       Роли с пометкой `privileged` и сотрудников с ними ведёт только `people.privileged`:
       403 `privileged_role` и `privileged_person`. В журнал пишутся значения до и после.
       Перевод из службы, где у сотрудника впереди есть смены, без `removeShifts: true` — 409 `shifts_ahead`.
+      Где оформлен (`employerId`) — `people.appoint`, без основания; организация из архива — 409 `employer_archived`.
     tags: [people]
     x-permission: people.manage
     parameters:
