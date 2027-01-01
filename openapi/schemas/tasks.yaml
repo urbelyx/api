@@ -293,4 +293,4 @@ TaskPage:
     total:
       type: integer
       minimum: 0
-      description: Сколько всего задач по этим отборам
+      description: Сколько всего задач по этим отборам. Нет, если запрошено `total=false`

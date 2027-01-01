@@ -6,7 +6,7 @@ tasks:
     x-permission: tasks.view
     description: |
       Метка продолжения (`nextCursor`) действует только с теми же отборами и тем же порядком.
-      `total` — сколько всего задач по этим отборам.
+      `total` — сколько всего задач по этим отборам; с `total=false` ядро его не считает и не присылает.
     parameters:
       - $ref: ../openapi.yaml#/components/parameters/Cursor
       - $ref: ../openapi.yaml#/components/parameters/Limit
@@ -132,6 +132,14 @@ tasks:
         description: Только открытые задачи, по которым авария идёт сейчас (`Task.emergency`); false — остальные
         schema:
           type: boolean
+      - name: total
+        in: query
+        description: |
+          Считать ли общее число (`TaskPage.total`). По умолчанию считается. false — число не нужно: на большой базе
+          подсчёт закрытых дороже самой страницы
+        schema:
+          type: boolean
+          default: true
     responses:
       '200':
         description: Страница задач
